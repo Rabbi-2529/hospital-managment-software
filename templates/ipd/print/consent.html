@@ -1,0 +1,18 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Consent" %}: {{ consent.title }}</h1>
+{% include "ipd/print/_patient.html" %}
+<section class="sheet-body"><p>{{ consent.body|linebreaksbr }}</p></section>
+{% if consent.signed_at %}
+  <p class="sheet-note"><strong>{% if consent.is_refused %}{% trans "Refused" %}{% else %}{% trans "Agreed" %}{% endif %}</strong>
+    {{ consent.signed_at|date:"j M Y, H:i" }}, {{ consent.signed_by_name }}{% if consent.signed_by_relation %} ({{ consent.signed_by_relation }}){% endif %}.
+    {% trans "Witness" %}: {{ consent.witness_name }}</p>
+{% endif %}
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">&nbsp;</p><p class="sheet-sign-sub">{% trans "Patient or guardian, relationship, date" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">&nbsp;</p><p class="sheet-sign-sub">{% trans "Witness" %}</p></div>
+</footer>
+{% endblock %}

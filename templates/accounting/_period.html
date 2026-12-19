@@ -1,0 +1,7 @@
+{% load i18n %}
+<form method="get" class="inline-form books-period">
+  {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+  <input type="date" class="form-control" name="since" value="{{ since|date:'Y-m-d' }}" aria-label="{% trans 'From' %}">
+  <input type="date" class="form-control" name="until" value="{{ until|date:'Y-m-d' }}" aria-label="{% trans 'Until' %}">
+  <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+</form>

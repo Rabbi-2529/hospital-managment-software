@@ -1,0 +1,86 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <p class="form-hint">{% blocktrans with registered=registered|floatformat:"0g" ours=ours %}DGDA's register: {{ registered }} medicines. {{ ours }} of them are in your own list. Tick the ones you stock and add them: they join your medicine list, where you can give them a price, a rack and a barcode.{% endblocktrans %}</p>
+    <form method="post" action="{% url 'pharmacy:catalog_adopt' %}" id="adopt-form">{% csrf_token %}</form>
+    <div class="table-toolbar">
+      <select id="filter-form" class="form-select catalog-filter" aria-label="{% trans 'Form' %}">
+        <option value="">{% trans "Every form" %}</option>
+        {% for value, label in forms %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <label class="form-check"><input class="form-check-input" type="checkbox" id="filter-missing" value="1"> {% trans "Only what we do not have" %}</label>
+      <div class="spacer"></div>
+      <span class="text-muted small" id="picked-count" aria-live="polite"></span>
+      <button class="btn btn-primary" type="submit" form="adopt-form" id="adopt-button" disabled>{% trans "Add to our list" %}</button>
+    </div>
+    <table class="table" id="catalog-table" style="width:100%">
+      <thead><tr><th><input class="form-check-input" type="checkbox" id="pick-page" aria-label="{% trans 'Tick this page' %}"></th>
+        <th>{% trans "Brand" %}</th><th>{% trans "Strength" %}</th><th>{% trans "Form" %}</th><th>{% trans "Generic" %}</th>
+        <th>{% trans "Maker" %}</th><th>{% trans "MRP" %}</th><th></th></tr></thead>
+    </table>
+    <p class="form-hint">{% blocktrans %}Search by brand, generic, maker or DAR number: "napa 500", "beximco paracetamol". At most {{ most }} at a time.{% endblocktrans %}</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var form = document.getElementById("adopt-form");
+    var button = document.getElementById("adopt-button");
+    var count = document.getElementById("picked-count");
+    var formFilter = document.getElementById("filter-form");
+    var missing = document.getElementById("filter-missing");
+    var most = {{ most }};
+    var picked = {};  // kept across pages and searches
+
+    function refresh() {
+      var ids = Object.keys(picked);
+      Array.prototype.forEach.call(form.querySelectorAll("input[name=pick]"), function (el) { el.remove(); });
+      ids.forEach(function (id) {
+        var input = document.createElement("input");
+        input.type = "hidden"; input.name = "pick"; input.value = id;
+        form.appendChild(input);
+      });
+      button.disabled = ids.length === 0;
+      count.textContent = ids.length ? "{% trans 'Ticked:' %} " + ids.length : "";
+    }
+
+    var table = HMS.dataTable("#catalog-table", {
+      url: "{% url 'pharmacy:catalog_data' %}",
+      columns: [
+        { data: "pick", orderable: false, searchable: false,
+          render: function (id, type, row) {
+            if (row.ours) { return ""; }
+            return '<input class="form-check-input pick" type="checkbox" value="' + id + '"' + (picked[id] ? " checked" : "") + ' aria-label="{% trans "Tick" %}">';
+          } },
+        { data: "brand_name" }, { data: "strength" }, { data: "form_as_registered" }, { data: "generic_name" },
+        { data: "manufacturer" }, { data: "unit_price", defaultContent: "" },
+        { data: "ours", orderable: false, searchable: false,
+          render: function (ours) { return ours ? '<span class="badge badge-success">{% trans "In our list" %}</span>' : ""; } }
+      ],
+      extraParams: function (d) { d.form = formFilter.value; d.missing = missing.checked ? "1" : ""; }
+    });
+
+    document.getElementById("catalog-table").addEventListener("change", function (event) {
+      var box = event.target;
+      if (box.id === "pick-page") {
+        Array.prototype.forEach.call(document.querySelectorAll("#catalog-table input.pick"), function (el) {
+          if (el.checked !== box.checked) { el.checked = box.checked; el.dispatchEvent(new Event("change", { bubbles: true })); }
+        });
+        return;
+      }
+      if (!box.classList.contains("pick")) { return; }
+      if (box.checked && Object.keys(picked).length >= most) { box.checked = false; return; }
+      if (box.checked) { picked[box.value] = true; } else { delete picked[box.value]; }
+      refresh();
+    });
+    formFilter.addEventListener("change", function () { table.ajax.reload(); });
+    missing.addEventListener("change", function () { table.ajax.reload(); });
+    table.on("draw", function () { document.getElementById("pick-page").checked = false; });
+  })();
+</script>
+{% endblock %}

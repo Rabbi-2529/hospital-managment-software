@@ -1,0 +1,2 @@
+{% load i18n %}
+<select class="form-select" name="department" aria-label="{% trans 'Department' %}"><option value="">{% trans "Every department" %}</option>{% for one in departments %}<option value="{{ one.pk }}"{% if one == department %} selected{% endif %}>{{ one.name }}</option>{% endfor %}</select>

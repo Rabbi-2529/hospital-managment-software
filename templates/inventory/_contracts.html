@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "With" %}</th><th>{% trans "Covers" %}</th><th>{% trans "From" %}</th><th>{% trans "Until" %}</th><th>{% trans "Parts" %}</th><th class="num">{% trans "Visits" %}</th><th class="num">{% trans "Cost" %}</th><th></th></tr></thead>
+  <tbody>
+    {% for c in rows %}
+      <tr><td>{{ c.supplier }}{% if c.phone %}<br><small class="text-muted">{{ c.phone }}</small>{% endif %}</td><td>{% for a in c.assets.all %}<a href="{{ a.get_absolute_url }}">{{ a }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="date-cell">{{ c.starts_on|date:"j M Y" }}</td><td class="date-cell">{{ c.ends_on|date:"j M Y" }} {% if c.is_running and c.ends_on <= soon %}<span class="badge badge-warning">{% trans "Ending" %}</span>{% endif %}</td>
+        <td>{% if c.includes_parts %}{% trans "Included" %}{% else %}{% trans "Extra" %}{% endif %}</td><td class="num">{{ c.visits }}</td><td class="num">{{ c.cost }}</td>
+        <td>{% if perms.inventory.change_servicecontract %}<a class="btn btn-ghost btn-xs" href="{% url 'inventory:contract' c.pk %}">{% trans "Edit" %}</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="8" class="text-muted">{% trans "None." %}</td></tr>{% endfor %}
+  </tbody>
+</table></div>

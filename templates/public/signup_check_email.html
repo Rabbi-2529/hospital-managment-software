@@ -1,0 +1,16 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Check your email" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow center">
+  <h1>{% trans "Check your email" %}</h1>
+  <p class="lead">
+    {% trans "We have sent you a link. Open it and you will be able to finish setting up your hospital." %}
+  </p>
+  <p class="muted">
+    {% trans "Nothing has been created yet -- the hospital is built once you confirm the address." %}
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if refund.status != "paid" %}<p class="sheet-draft">{{ refund.get_status_display }}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Refund" %} {{ refund.number }}</h1>
+{% include "billing/print/_patient.html" with patient=refund.patient when=refund.paid_at|default:refund.asked_at %}
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "From" %}</th><td>{% if refund.bill %}{{ refund.bill }}{% else %}{% trans "Deposit" %} {{ refund.deposit }}{% endif %}</td></tr>
+  <tr><th>{% trans "Why" %}</th><td>{{ refund.reason }}</td></tr>
+  <tr><th>{% trans "Paid by" %}</th><td>{{ refund.mode|default_if_none:"" }} {{ refund.reference }}</td></tr>
+  <tr><th>{% trans "Amount" %}</th><td class="sheet-value">{{ refund.amount }}</td></tr>
+</tbody></table>
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ refund.paid_to }}</p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ refund.decided_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Approved by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ refund.paid_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Paid by" %}</p></div>
+</footer>
+{% endblock %}

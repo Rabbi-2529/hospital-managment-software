@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <div class="spacer"></div>
+      <a class="btn btn-secondary btn-sm" href="#" id="export-activity">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="activity-table" style="width:100%">
+      <thead>
+        <tr><th>{% trans "When" %}</th><th>{% trans "Email" %}</th><th>{% trans "Result" %}</th><th>{% trans "IP" %}</th><th>{% trans "Browser" %}</th></tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#activity-table", {
+    url: "{% url 'accounts:login_activity_table' %}",
+    exportButton: "#export-activity",
+    columns: [
+      { data: "created_at" },
+      { data: "email_attempted" },
+      { data: "result" },
+      { data: "ip_address", defaultContent: "" },
+      { data: "user_agent", defaultContent: "" }
+    ],
+    dt: { order: [[0, "desc"]] }
+  });
+</script>
+{% endblock %}

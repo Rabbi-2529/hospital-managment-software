@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.inventory.add_asset %}<a class="btn btn-primary" href="{% url 'inventory:asset_add' %}">{% trans "Add an asset" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All we have" %}</a>
+    {% for value, label in states %}<a class="btn btn-sm {% if show == value %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show={{ value }}">{{ label }}</a>{% endfor %}
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="asset-table" style="width:100%">
+    <thead><tr><th>{% trans "Tag" %}</th><th>{% trans "What" %}</th><th>{% trans "Make" %}</th><th>{% trans "Serial" %}</th><th>{% trans "Category" %}</th><th>{% trans "Department" %}</th><th>{% trans "Where" %}</th><th>{% trans "Cost" %}</th><th>{% trans "Worth now" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "To look at" %}</span></div>
+  <div class="card-body">{% include "inventory/_attention.html" %}</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#asset-table", {
+    url: "{% url 'inventory:assets_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "name" }, { data: "make" }, { data: "serial_no" }, { data: "category" },
+      { data: "department", defaultContent: "" }, { data: "place" }, { data: "cost", searchable: false },
+      { data: "worth", orderable: false, searchable: false }, { data: "status", searchable: false, render: HMS.badge },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

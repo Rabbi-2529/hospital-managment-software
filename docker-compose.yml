@@ -1,0 +1,83 @@
+# Production on one machine: docker compose --env-file .env.production up -d
+# Caddy in front gets certificates by itself (wildcard via DNS, custom domains on demand).
+# To use nginx instead, see deploy/nginx/hms.conf and docs/DEPLOY.md.
+x-app: &app
+  image: hms:latest
+  build: .
+  env_file: .env.production
+  restart: unless-stopped
+  volumes:
+    - media:/app/media
+    - backups:/var/backups/hms
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hms}
+      POSTGRES_USER: ${POSTGRES_USER:-hms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hms}"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+
+  web:
+    <<: *app
+    environment:
+      RUN_MIGRATIONS: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      retries: 5
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "4"]
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+
+  backup:
+    <<: *app
+    # Once a night: a copy of the database and the uploads, kept on a rota.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do python manage.py backup_db --media; sleep 86400; done"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    env_file: .env.production
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddydata:/data
+    depends_on: [web]
+
+  # docker compose --profile scan up -d, then UPLOAD_SCANNER=apps.core.uploads.clamd, CLAMD_HOST=clamav
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["scan"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  backups:
+  caddydata:

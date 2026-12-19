@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Who it is for" %}</span></div>
+      <div class="card-body">
+        {% for field in form %}
+          {% if field.name != "tests" and field.name != "packages" %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "What to run" %}</span></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label class="form-label" for="{{ form.packages.id_for_label }}">{{ form.packages.label }}</label>
+          {{ form.packages }}
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="{{ form.tests.id_for_label }}">{{ form.tests.label }}</label>
+          {{ form.tests }}
+          {% if form.tests.errors %}<div class="field-error">{{ form.tests.errors.0 }}</div>{% endif %}
+        </div>
+        {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top:1.25rem">
+    <button class="btn btn-primary" type="submit">{% trans "Take the order" %}</button>
+    <a class="btn btn-ghost" href="{% url 'lab:order_list' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(document);</script>{% endblock %}

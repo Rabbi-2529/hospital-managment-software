@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load i18n report_tags %}
+
+{% block page_actions %}{% if perms.portal.change_onlinepayment and row.state == "started" %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="check" type="submit">{% trans "Ask the company now" %}</button></form>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card narrow"><div class="card-head"><h2>{{ row.bill.number }}</h2><span class="badge {{ row.state_class }}">{{ row.get_state_display }}</span></div><div class="card-body">
+  {% if row.error %}<div class="alert {% if row.state == 'held' %}alert-warning{% else %}alert-info{% endif %}">{{ row.error }}</div>{% endif %}
+  <dl class="detail-list">
+    <dt>{% trans "Patient" %}</dt><dd>{{ row.patient.full_name }}, {{ row.patient.mrn }}</dd>
+    <dt>{% trans "Bill" %}</dt><dd>{% if perms.billing.view_bill %}<a href="{{ row.bill.get_absolute_url }}">{{ row.bill }}</a>{% else %}{{ row.bill }}{% endif %}</dd>
+    <dt>{% trans "Asked for" %}</dt><dd>{{ row.amount|cash }} {{ row.currency }}</dd>
+    {% if row.they_say is not None %}<dt>{% trans "They say" %}</dt><dd>{{ row.they_say|cash }} {{ row.their_currency }}</dd>{% endif %}
+    <dt>{% trans "Through" %}</dt><dd>{{ row.get_pay_by_display }}{% if not row.is_live %} <span class="badge badge-warning">{% trans "Test system" %}</span>{% endif %}</dd>
+    <dt>{% trans "Our reference" %}</dt><dd>{{ row.reference.hex }}</dd>
+    {% if row.their_ref %}<dt>{% trans "The company's number" %}</dt><dd>{{ row.their_ref }}</dd>{% endif %}
+    <dt>{% trans "Started" %}</dt><dd>{{ row.created_at|date:"j M Y, H:i" }}{% if row.account %}, {{ row.account.full_name }}{% endif %}</dd>
+    {% if row.receipt %}<dt>{% trans "Receipt" %}</dt><dd>{% if perms.billing.view_receipt %}<a href="{% url 'billing:receipt' row.receipt_id %}">{{ row.receipt.number }}</a>{% else %}{{ row.receipt.number }}{% endif %}</dd>{% endif %}
+  </dl>
+  {% if row.state == "held" and perms.portal.change_onlinepayment %}<form method="post" class="button-row">{% csrf_token %}<button class="btn btn-primary" name="action" value="accept" type="submit">{% trans "The money is there: put it on the bill" %}</button><button class="btn btn-danger-ghost" name="action" value="refuse" type="submit">{% trans "It is not" %}</button></form>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "core/form_page.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+<form method="post">{% csrf_token %}<button class="btn btn-secondary" name="action" value="send" type="submit">{% trans "Send it now" %}</button>
+{% if perms.reports.delete_reportschedule %}<button class="btn btn-danger-ghost" name="action" value="delete" type="submit" onclick="return confirm('{% trans "Stop sending this report?" %}')">{% trans "Delete" %}</button>{% endif %}</form>
+{% endblock %}
+
+{% block content %}
+{{ block.super }}
+<div class="card report-after"><div class="card-head"><h2>{% trans "Sent so far" %}</h2></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "When" %}</th><th>{% trans "Covers" %}</th><th>{% trans "To" %}</th><th>{% trans "Left out" %}</th><th>{% trans "Problem" %}</th></tr></thead>
+  <tbody>{% for row in deliveries %}<tr><td>{{ row.created_at|date:"j M Y, H:i" }}</td><td>{{ row.covers_from|date:"j M" }} - {{ row.covers_to|date:"j M Y" }}</td><td>{{ row.sent_to }}</td><td>{{ row.left_out }}</td><td>{{ row.error }}</td></tr>{% empty %}<tr><td colspan="5" class="text-muted">{% trans "Not sent yet." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endblock %}

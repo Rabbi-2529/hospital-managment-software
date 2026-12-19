@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'radiology:worklist' %}">{% trans "Worklist" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'radiology:add' %}">{% trans "Request imaging" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="filter-status" class="form-select" style="max-width:190px" aria-label="{% trans 'Status' %}">
+        <option value="">{% trans "Any status" %}</option>
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <select id="filter-modality" class="form-select" style="max-width:190px" aria-label="{% trans 'Modality' %}">
+        <option value="">{% trans "Any modality" %}</option>
+        {% for m in modalities %}<option value="{{ m.pk }}">{{ m.name }}</option>{% endfor %}
+      </select>
+      <label class="form-check">
+        <input type="checkbox" id="filter-overdue" class="form-check-input">
+        <span>{% trans "Only late reports" %}</span>
+      </label>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="study-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "No." %}</th><th>{% trans "Ordered" %}</th><th>{% trans "Patient" %}</th>
+          <th>{% trans "MRN" %}</th><th>{% trans "Procedure" %}</th><th>{% trans "Referred by" %}</th>
+          <th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#study-table", {
+      url: "{% url 'radiology:data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "number", defaultContent: "" }, { data: "ordered_at" }, { data: "patient" },
+        { data: "mrn" }, { data: "procedure" }, { data: "doctor", defaultContent: "" },
+        { data: "status", render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) {
+        d.status = document.getElementById("filter-status").value;
+        d.modality = document.getElementById("filter-modality").value;
+        d.overdue = document.getElementById("filter-overdue").checked ? "1" : "";
+      }
+    });
+    ["filter-status", "filter-modality", "filter-overdue"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

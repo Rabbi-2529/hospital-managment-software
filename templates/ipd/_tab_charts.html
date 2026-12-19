@@ -1,0 +1,109 @@
+{% load i18n %}
+<div class="consult-layout">
+  <div class="consult-main">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Vitals" %}</span></div>
+      <div class="card-body">
+        {% if vitals_rows|length > 1 %}<div class="chart-box"><canvas id="vitals-chart"></canvas></div>{% endif %}
+        {% if readings %}
+          <div class="table-wrap">
+            <table class="table table-plain">
+              <thead><tr>
+                <th>{% trans "When" %}</th><th>{% trans "BP" %}</th><th>{% trans "Pulse" %}</th><th>{% trans "Temp" %}</th>
+                <th>{% trans "Resp." %}</th><th>{% trans "SpO2" %}</th><th>{% trans "Sugar" %}</th><th>{% trans "By" %}</th>
+              </tr></thead>
+              <tbody>
+                {% for v in readings %}
+                  <tr {% if v.is_concerning %}class="result-high"{% endif %}>
+                    <td>{{ v.taken_at|date:"j M, H:i" }}</td><td>{{ v.blood_pressure|default:"--" }}</td>
+                    <td>{{ v.pulse|default_if_none:"--" }}</td><td>{{ v.temperature|default_if_none:"--" }}</td>
+                    <td>{{ v.respiratory_rate|default_if_none:"--" }}</td><td>{{ v.spo2|default_if_none:"--" }}</td>
+                    <td>{{ v.blood_sugar|default_if_none:"--" }}</td><td>{{ v.taken_by.full_name }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">{% trans "No readings this stay." %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Fluid balance" %}</span></div>
+      <div class="card-body">
+        {% if balance %}
+          <table class="table table-plain">
+            <thead><tr><th>{% trans "Day" %}</th><th>{% trans "In (ml)" %}</th><th>{% trans "Out (ml)" %}</th><th>{% trans "Balance" %}</th></tr></thead>
+            <tbody>
+              {% for row in balance %}
+                <tr><td>{{ row.day|date:"j M" }}</td><td>{{ row.in }}</td><td>{{ row.out }}</td>
+                  <td><strong>{% if row.balance > 0 %}+{% endif %}{{ row.balance }}</strong></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+        <ul class="panel-list">
+          {% for f in fluids %}
+            <li class="panel-row">
+              <div class="panel-row-text">
+                <span class="panel-row-title">
+                  {% if f.struck_at %}<s>{{ f.get_kind_display }}, {{ f.millilitres }} ml</s>{% else %}{{ f.get_kind_display }}, {{ f.millilitres }} ml{% endif %}
+                  <span class="badge {% if f.direction == 'in' %}badge-info{% else %}badge-muted{% endif %}">{{ f.get_direction_display }}</span>
+                </span>
+                <span class="panel-row-note">
+                  {{ f.recorded_at|date:"j M, H:i" }} &middot; {{ f.recorded_by.full_name }}
+                  {% if f.note %}&middot; {{ f.note }}{% endif %}
+                  {% if f.strike_reason %}&middot; {% trans "struck out" %}: {{ f.strike_reason }}{% endif %}
+                </span>
+              </div>
+              {% if not f.struck_at and perms.ipd.add_fluidentry %}
+                <details class="bed-more">
+                  <summary>{% trans "Wrong?" %}</summary>
+                  <form method="post" action="{% url 'ipd:fluid_strike' admission.pk f.pk %}">
+                    {% csrf_token %}
+                    <input type="text" name="reason" class="form-control" required maxlength="200"
+                           aria-label="{% trans 'What was wrong' %}" placeholder="{% trans 'what was wrong' %}">
+                    <button class="btn btn-danger-ghost btn-xs" type="submit">{% trans "Strike out" %}</button>
+                  </form>
+                </details>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="panel-empty text-muted small">{% trans "Nothing recorded." %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="consult-side">
+    {% if admission.is_in_house and can_take_vitals %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Record vitals" %}</span></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'ipd:vitals_add' admission.pk %}" novalidate>
+            {% csrf_token %}
+            {% if vitals_form.non_field_errors %}<div class="alert alert-error">{{ vitals_form.non_field_errors.0 }}</div>{% endif %}
+            <div class="vitals-grid">{% include "ipd/_fields.html" with fields=vitals_form %}</div>
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Save the readings" %}</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+    {% if admission.is_in_house and perms.ipd.add_fluidentry %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Record fluid" %}</span></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'ipd:fluid_add' admission.pk %}" novalidate>
+            {% csrf_token %}
+            {% if fluid_form.non_field_errors %}<div class="alert alert-error">{{ fluid_form.non_field_errors.0 }}</div>{% endif %}
+            {% include "ipd/_fields.html" with fields=fluid_form %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Record" %}</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>

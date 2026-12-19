@@ -1,0 +1,55 @@
+{% load i18n %}
+<div class="consult-layout">
+  <div class="consult-main">
+    {% for entry in entries %}
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">
+            {% if entry.round %}{% trans "Round" %}: {{ entry.who }}{% else %}{% trans "Nursing" %}: {{ entry.who }}{% endif %}
+          </span>
+          <span class="text-muted small">{{ entry.when }}
+            {% if entry.note %}&middot; {{ entry.note.get_shift_display }}{% endif %}</span>
+          {% if entry.note.is_handover %}<span class="badge badge-info">{% trans "handover" %}</span>{% endif %}
+        </div>
+        <div class="card-body">
+          {% if entry.round %}
+            <p>{{ entry.round.note|linebreaksbr }}</p>
+            {% if entry.round.plan %}<p><strong>{% trans "Plan" %}:</strong> {{ entry.round.plan|linebreaksbr }}</p>{% endif %}
+          {% else %}
+            <p>{{ entry.note.note|linebreaksbr }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="card"><div class="card-body"><p class="text-muted">{% trans "Nothing written yet." %}</p></div></div>
+    {% endfor %}
+  </div>
+  <div class="consult-side">
+    {% if admission.is_in_house and perms.ipd.add_wardround %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Doctor's round" %}</span></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'ipd:round_add' admission.pk %}" novalidate>
+            {% csrf_token %}
+            {% if round_form.non_field_errors %}<div class="alert alert-error">{{ round_form.non_field_errors.0 }}</div>{% endif %}
+            {% include "ipd/_fields.html" with fields=round_form %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Record the round" %}</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+    {% if admission.is_in_house and perms.ipd.add_nursingnote %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Nursing note" %}</span></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'ipd:note_add' admission.pk %}" novalidate>
+            {% csrf_token %}
+            {% if note_form.non_field_errors %}<div class="alert alert-error">{{ note_form.non_field_errors.0 }}</div>{% endif %}
+            {% include "ipd/_fields.html" with fields=note_form %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Add the note" %}</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card tone-danger"><span class="stat-rule"></span><span class="stat-label">{% trans "Owed by patients" %}</span><span class="stat-value">{{ total|default:"0.00" }}</span></div>
+  {% for age in ages %}<div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{{ age.label }}</span><span class="stat-value">{{ age.amount }}</span></div>{% endfor %}
+</div>
+<div class="card"><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Bill" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Phone" %}</th><th class="num">{% trans "Days" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Owed" %}</th><th>{% trans "Last said" %}</th></tr></thead>
+  <tbody>{% for bill in rows %}<tr><td><a href="{{ bill.get_absolute_url }}">{{ bill }}</a></td><td>{{ bill.patient.full_name }}</td><td>{{ bill.patient.phone }}</td><td class="num">{{ bill.days }}</td><td class="num">{{ bill.net }}</td><td class="num"><strong>{{ bill.due }}</strong></td><td>{% if bill.last_note %}{{ bill.last_note.note }}{% if bill.last_note.promised_on %} <span class="badge {% if bill.broke_promise %}badge-danger{% else %}badge-info{% endif %}">{% blocktrans with day=bill.last_note.promised_on|date:"j M" %}promised {{ day }}{% endblocktrans %}</span>{% endif %}{% else %}<span class="text-muted">{% trans "Not followed up" %}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nobody owes anything." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endblock %}

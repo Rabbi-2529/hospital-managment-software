@@ -1,0 +1,33 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" with doctor=certificate.doctor doctor_name=certificate.doctor_name doctor_qualifications=certificate.doctor_qualifications doctor_registration=certificate.doctor_registration %}
+
+<h1 class="sheet-title">{{ certificate.get_kind_display }}</h1>
+<p class="sheet-meta">{% trans "No." %} {{ certificate.number }} &middot; {{ certificate.issued_on|date:"j F Y" }}</p>
+
+<section class="sheet-body">
+  <p>{{ certificate.body|linebreaksbr }}</p>
+  {% if certificate.from_date %}
+    <p>
+      <strong>{% trans "From" %}</strong> {{ certificate.from_date|date:"j F Y" }}
+      {% if certificate.to_date %}<strong>{% trans "to" %}</strong> {{ certificate.to_date|date:"j F Y" }}{% endif %}
+      {% if certificate.days %}({{ certificate.days }} {% trans "day(s)" %}){% endif %}
+    </p>
+  {% endif %}
+</section>
+
+<footer class="sheet-foot">
+  <div class="sheet-sign">
+    {% if certificate.doctor.signature %}
+      <img src="{{ certificate.doctor.signature.url }}" alt="" class="sheet-signature">
+    {% endif %}
+    <p class="sheet-sign-line">{{ certificate.doctor_name }}</p>
+    <p class="sheet-sign-sub">{{ certificate.doctor_qualifications }}</p>
+    {% if certificate.doctor_registration %}
+      <p class="sheet-sign-sub">{% trans "Reg." %} {{ certificate.doctor_registration }}</p>
+    {% endif %}
+  </div>
+</footer>
+{% endblock %}

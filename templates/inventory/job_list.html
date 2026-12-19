@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if perms.inventory.add_maintenancejob %}
+  <details class="card" style="margin-bottom:1.25rem"{% if form.is_bound %} open{% endif %}>
+    <summary class="card-head"><span class="card-title">{% trans "Report something broken, or a service that is due" %}</span></summary>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "inventory/_errors.html" %}
+        {% include "ipd/_fields.html" with fields=form %}
+        <button class="btn btn-primary" type="submit">{% trans "Report it" %}</button>
+      </form>
+    </div>
+  </details>
+{% endif %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Waiting to be done" %}</span></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Asset" %}</th><th>{% trans "Where" %}</th><th>{% trans "What" %}</th><th>{% trans "Reported" %}</th><th>{% trans "Who fixes it" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for job in waiting %}
+        <tr><td>{% if perms.inventory.view_asset %}<a href="{{ job.asset.get_absolute_url }}">{{ job.asset }}</a>{% else %}{{ job.asset }}{% endif %}</td><td>{{ job.asset.department|default_if_none:"" }} {{ job.asset.place }}</td><td>{{ job.get_kind_display }}: {{ job.problem }}</td>
+          <td class="date-cell">{{ job.reported_at|date:"j M Y" }}<br><small class="text-muted">{{ job.reported_by.full_name }}</small></td>
+          <td>{% if job.asset.under_warranty %}{% trans "Under warranty" %}{% elif job.has_contract %}{% trans "Under a service contract" %}{% else %}{% trans "We pay" %}{% endif %}</td>
+          <td>{% if job.stops_use %}<span class="badge badge-danger">{% trans "Out of order" %}</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing is broken." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div></div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Services coming up" %}</span></div>
+  <div class="card-body">
+    {% for asset in due %}<div class="panel-row"><div class="panel-row-text">{% if perms.inventory.view_asset %}<a class="panel-row-title" href="{{ asset.get_absolute_url }}">{{ asset }}</a>{% else %}<span class="panel-row-title">{{ asset }}</span>{% endif %}<span class="panel-row-note">{{ asset.department|default_if_none:"" }} {{ asset.place }}</span></div><span class="badge {% if asset.service_due_on < today %}badge-danger{% else %}badge-warning{% endif %}">{{ asset.service_due_on|date:"j M Y" }}</span></div>{% empty %}<p class="text-muted">{% trans "None in the next few weeks." %}</p>{% endfor %}
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Done lately" %}</span></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Done" %}</th><th>{% trans "Asset" %}</th><th>{% trans "Work" %}</th><th>{% trans "By" %}</th><th class="num">{% trans "Days" %}</th><th class="num">{% trans "Cost" %}</th></tr></thead>
+    <tbody>{% for job in done %}<tr><td class="date-cell">{{ job.done_at|date:"j M Y" }}</td><td>{% if perms.inventory.view_asset %}<a href="{{ job.asset.get_absolute_url }}">{{ job.asset }}</a>{% else %}{{ job.asset }}{% endif %}</td><td>{{ job.work_done }}</td><td>{{ job.done_by_name }}</td><td class="num">{{ job.days_down }}</td><td class="num">{{ job.cost }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

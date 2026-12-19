@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if not person %}
+  <div class="card"><div class="card-body"><p>{% trans 'Your sign-in is not joined to a staff record yet. Ask HR to choose your name under "sign-in" on it.' %}</p></div></div>
+{% else %}
+{% if clock %}{% include "hrm/_clock.html" %}{% endif %}
+{% if team %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Your team is asking for leave" %}</span></div><div class="card-body">{% include "hrm/_leave_rows.html" with rows=team none="" %}</div></div>{% endif %}
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Leave you have left" %}</span></div><div class="card-body">{% include "hrm/_balances.html" %}{% include "hrm/_leave_rows.html" with rows=leave hide_name=True none="" %}</div></div>
+  {% if can_ask %}{% trans "Ask for leave" as title %}{% trans "Ask" as button %}{% include "core/_action.html" with name="leave" %}{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ month|date:"F Y" }}</span><span class="spacer"></span><form method="get" class="inline-form"><input type="month" class="form-control" name="month" value="{{ month|date:'Y-m' }}" aria-label="{% trans 'Month' %}"><button class="btn btn-ghost btn-sm" type="submit">{% trans "Show" %}</button></form></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain register-table"><thead><tr>{% for day, state in days %}<th>{{ day.day }}</th>{% endfor %}</tr></thead><tbody><tr>{% for day, state in days %}<td><span class="day-mark {{ state.css }}" title="{{ state.label }}">{{ state.code }}</span></td>{% endfor %}</tr></tbody></table></div>
+  <p class="text-muted small">{% trans "P present, L late, ½ half day, A absent, H holiday, - day off. If a day is wrong, tell HR before the month is paid." %}</p></div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Payslips" %}</span></div><div class="card-body">{% for slip in slips %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'hrm:slip_print' slip.pk %}" target="_blank">{{ slip.run.month|date:"F Y" }}</a><span class="panel-row-note">{% if slip.paid_on %}{% blocktrans with d=slip.paid_on|date:"j M Y" %}paid {{ d }}{% endblocktrans %}{% else %}{% trans "not paid yet" %}{% endif %}</span></div><strong>{{ slip.net }}</strong></div>{% empty %}<p class="text-muted">{% trans "None yet." %}</p>{% endfor %}</div></div>
+  {% if loans %}<div class="card"><div class="card-head"><span class="card-title">{% trans "What you are paying back" %}</span></div><div class="card-body">{% for loan in loans %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ loan.get_kind_display }} {{ loan }}</span><span class="panel-row-note">{% blocktrans with n=loan.instalment %}{{ n }} a month{% endblocktrans %}</span></div><strong>{{ loan.left }}</strong></div>{% endfor %}</div></div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

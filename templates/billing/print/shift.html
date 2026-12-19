@@ -1,0 +1,14 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Counter closing" %} {{ counter.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Counter" %}</span>{{ counter.user.full_name }}{% if counter.counter %}, {{ counter.counter }}{% endif %}</div>
+  <div><span class="sheet-label">{% trans "Opened" %}</span>{{ counter.opened_at|date:"j M Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Closed" %}</span>{% if counter.closed_at %}{{ counter.closed_at|date:"j M Y, H:i" }}{% else %}{% trans "still open" %}{% endif %}</div>
+</section>
+{% include "billing/_shift_figures.html" with table_class="sheet-table" %}
+<footer class="sheet-foot sheet-foot-split"><div class="sheet-sign"><p class="sheet-sign-line">{{ counter.user.full_name }}</p><p class="sheet-sign-sub">{% trans "Counted by" %}</p></div><div class="sheet-sign"><p class="sheet-sign-line">{% firstof counter.checked_by.full_name counter.handed_to "" %}</p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div></footer>
+{% endblock %}

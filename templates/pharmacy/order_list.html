@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if can_receive %}<a class="btn btn-secondary" href="{% url 'pharmacy:receive' %}">{% trans "Receive without an order" %}</a>{% endif %}
+  {% if can_order %}<a class="btn btn-primary" href="{% url 'pharmacy:order_add' %}">{% trans "New order" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Orders" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "Ordered" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Expected" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+          <tr><td class="date-cell">{{ o.number }}</td><td class="date-cell">{{ o.ordered_on|date:"j M Y" }}</td><td>{{ o.supplier }}</td><td class="date-cell">{{ o.expected_on|date:"j M Y" }}</td><td class="num">{{ o.total }}</td>
+            <td><span class="badge {{ o.status_class }}">{{ o.get_status_display }}</span></td><td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:order' o.pk %}">{% trans "Open" %}</a></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No orders yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Deliveries" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "Received" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Order" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "Bill" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for r in receipts %}
+          <tr><td class="date-cell">{{ r.number }}</td><td class="date-cell">{{ r.received_at|date:"j M Y, H:i" }}</td><td>{{ r.supplier }}</td><td>{{ r.order|default_if_none:"--" }}</td><td class="num">{{ r.total }}</td>
+            <td>{% if r.invoice %}{{ r.invoice.invoice_no }}{% else %}<span class="badge badge-warning">{% trans "Not billed" %}</span>{% endif %}</td><td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:receipt' r.pk %}">{% trans "Open" %}</a></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No deliveries yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% if returns %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Sent back to suppliers" %}</span></div>
+    <div class="card-body"><div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Batch" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Credit" %}</th><th>{% trans "Why" %}</th></tr></thead>
+        <tbody>{% for r in returns %}<tr><td class="date-cell">{{ r.number }}</td><td class="date-cell">{{ r.returned_at|date:"j M Y" }}</td><td>{{ r.supplier }}</td><td>{{ r.batch }}</td><td class="num">{{ r.quantity }}</td><td class="num">{{ r.credit }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div></div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Collection" %} {{ start|date:"j F Y" }}{% if start != end %} - {{ end|date:"j F Y" }}{% endif %}</h1>
+<section class="sheet-block">{% include "billing/_collections.html" with table_class="sheet-table" %}</section>
+<section class="sheet-block"><h3>{% trans "By who took it, at the billing counters" %}</h3>{% include "billing/_people.html" with table_class="sheet-table" %}</section>
+<section class="sheet-block"><table class="sheet-table"><tbody>
+  <tr><th>{% trans "Bills issued" %}</th><td class="num">{{ book.billed }}</td></tr><tr><th>{% trans "Discounts" %}</th><td class="num">{{ book.discount }}</td></tr>
+  <tr><th>{% trans "Credit notes" %}</th><td class="num">{{ book.credited }}</td></tr><tr><th>{% trans "From insurers" %}</th><td class="num">{{ book.settled }}</td></tr>
+  <tr><th>{% trans "Commission paid to doctors" %}</th><td class="num">{{ book.commission }}</td></tr>
+</tbody></table></section>
+{% endblock %}

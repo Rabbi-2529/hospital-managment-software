@@ -1,0 +1,10 @@
+{% extends "errors/_base.html" %}
+{% load i18n %}
+
+{% block title %}500 &mdash; {% trans "Something went wrong" %}{% endblock %}
+
+{% block content %}
+<p class="err-code">500</p>
+<h1>{% trans "Something went wrong" %}</h1>
+<p class="muted">{% trans "The error has been logged. Please try again in a moment." %}</p>
+{% endblock %}

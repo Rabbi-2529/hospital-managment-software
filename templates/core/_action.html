@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}One thing that can be done to the record on this page. Needs `name`, `form`, `title` and `button`.{% endcomment %}
+<div class="card" id="{{ name }}">
+  <div class="card-head"><span class="card-title">{{ title }}</span></div>
+  <div class="card-body">
+    {% if hint %}<p class="text-muted">{{ hint }}</p>{% endif %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}<input type="hidden" name="action" value="{{ name }}">
+      {% include "inventory/_errors.html" %}
+      {% include "ipd/_fields.html" with fields=form %}
+      <button class="btn {{ style|default:'btn-primary' }}" type="submit">{{ button }}</button>
+    </form>
+  </div>
+</div>

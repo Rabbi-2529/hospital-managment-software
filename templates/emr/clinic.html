@@ -1,0 +1,98 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Waiting for you" %}</p><p class="stat-value">{{ waiting|length }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Seen today" %}</p><p class="stat-value">{{ seen_today }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Notes still open" %}</p>
+    <p class="stat-value {% if drafts %}text-warning{% endif %}">{{ drafts|length }}</p>
+  </div></div>
+</div>
+
+{% if drafts %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head">
+      <span class="card-title">{% trans "Unfinished notes" %}</span>
+      <span class="badge badge-warning">{{ drafts|length }}</span>
+    </div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "An unsigned note is the thing most likely to be forgotten, so it sits at the top." %}
+      </p>
+      <ul class="panel-list">
+        {% for note in drafts %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <a class="panel-row-title" href="{% url 'emr:edit' note.pk %}">{{ note.patient.full_name }}</a>
+              <span class="panel-row-note">{{ note.seen_at }} &middot; {{ note.number }}</span>
+            </div>
+            <a class="btn btn-primary btn-xs" href="{% url 'emr:edit' note.pk %}">{% trans "Finish" %}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "In the waiting hall" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for appointment in waiting %}
+          <li class="queue-row">
+            <div class="queue-token">{% if appointment.token_no %}{{ appointment.token_no }}{% else %}&mdash;{% endif %}</div>
+            <div class="queue-text">
+              <span class="queue-name">{{ appointment.patient.full_name }}</span>
+              <span class="queue-note">
+                {{ appointment.patient.mrn }} &middot; {{ appointment.patient.age_display }}
+                &middot; {{ appointment.get_visit_kind_display }}
+                {% if appointment.waited_minutes %}
+                  <span class="queue-wait">{% blocktrans with m=appointment.waited_minutes %}waited {{ m }}m{% endblocktrans %}</span>
+                {% endif %}
+              </span>
+            </div>
+            <form method="post" action="{% url 'emr:start' %}">
+              {% csrf_token %}
+              <input type="hidden" name="appointment" value="{{ appointment.pk }}">
+              <button class="btn btn-primary btn-xs" type="submit">{% trans "See" %}</button>
+            </form>
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">
+            {% if doctor %}{% trans "Nobody is waiting." %}
+            {% else %}{% trans "Your account is not linked to a doctor profile, so there is no clinic to show." %}{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Somebody who walked in" %}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "An emergency or a walk-in never had an appointment. Open a note for them here." %}
+      </p>
+      <form method="post" action="{% url 'emr:start' %}">
+        {% csrf_token %}
+        {% for field in start_form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Open a note" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(document);</script>{% endblock %}

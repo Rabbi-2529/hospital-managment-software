@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-secondary" href="{% url 'inventory:count_sheet' count.pk %}" target="_blank">{% trans "Print the list" %}</a>{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ count.store }}{% if count.category %}, {{ count.category }}{% endif %}</span><span class="badge {{ count.status_class }}">{{ count.get_status_display }}</span><span class="spacer"></span>
+      {% if is_open %}<span class="text-muted small">{% blocktrans count n=left %}{{ n }} item left to count{% plural %}{{ n }} items left to count{% endblocktrans %}</span>{% endif %}</div>
+    <div class="card-body">
+      {% if is_open %}<p class="text-muted">{% trans "Type what is really there and save. What the book says appears once you have counted, not before. Leave a box empty for anything not counted." %}</p>{% endif %}
+      <div class="table-wrap"><table class="table table-plain">
+        <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Unit" %}</th><th>{% trans "Counted" %}</th><th class="num">{% trans "Book" %}</th><th class="num">{% trans "Difference" %}</th><th class="num">{% trans "Worth" %}</th><th>{% trans "Why" %}</th></tr></thead>
+        <tbody>
+          {% for line in lines %}
+            <tr><td>{{ line.item }}<br><small class="text-muted">{{ line.item.code }}</small></td><td>{{ line.item.unit|default_if_none:"" }}</td>
+              <td>{% if is_open and can_count %}<input type="number" min="0" name="counted-{{ line.pk }}" value="{{ line.counted|default_if_none:'' }}" class="form-control" style="max-width:110px" aria-label="{{ line.item }}">{% else %}{{ line.counted|default_if_none:"--" }}{% endif %}</td>
+              <td class="num">{{ line.book|default_if_none:"" }}</td>
+              <td class="num">{% if line.variance %}<span class="badge {% if line.variance < 0 %}badge-danger{% else %}badge-warning{% endif %}">{% if line.variance > 0 %}+{% endif %}{{ line.variance }}</span>{% elif line.counted is not None %}0{% endif %}</td>
+              <td class="num">{% if line.variance %}{{ line.variance_value }}{% endif %}</td>
+              <td>{% if is_open and can_count and line.variance %}<input type="text" maxlength="200" name="reason-{{ line.pk }}" value="{{ line.reason }}" class="form-control" aria-label="{% trans 'Why it differs' %}">{% else %}{{ line.reason }}{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="5">{% trans "Gained or lost" %}</th><th class="num">{{ worth }}</th><th></th></tr></tfoot>
+      </table></div>
+      {% if is_open %}
+        <div class="form-actions">
+          {% if can_count %}<button class="btn btn-primary" type="submit">{% trans "Save" %}</button>{% endif %}
+          {% if can_close %}
+            <button class="btn btn-secondary" name="close" value="1" type="submit">{% trans "Accept it and correct the stock" %}</button>
+            <button class="btn btn-danger-ghost" name="abandon" value="1" type="submit">{% trans "Abandon" %}</button>
+          {% endif %}
+        </div>
+      {% elif count.closed_at %}<p class="form-hint">{% blocktrans with who=count.closed_by.full_name when=count.closed_at|date:"j M Y, H:i" %}Ended by {{ who }}, {{ when }}.{% endblocktrans %}</p>{% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}

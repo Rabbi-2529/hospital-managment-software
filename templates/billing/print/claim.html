@@ -1,0 +1,18 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Claim" %} {{ claim.number }}</h1>
+<p class="sheet-note">{% trans "To" %}: {{ claim.payer }}{% if claim.payer.contact_name %}, {{ claim.payer.contact_name }}{% endif %}{% if claim.payer.address %}, {{ claim.payer.address }}{% endif %}</p>
+{% include "billing/print/_patient.html" with patient=claim.patient when=claim.created_at %}
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "Policy" %}</th><td>{{ claim.policy.provider }}, {{ claim.policy.policy_no }}</td></tr>
+  {% if claim.preauth_ref %}<tr><th>{% trans "Your approval" %}</th><td>{{ claim.preauth_ref }}, {{ claim.preauth_amount }}</td></tr>{% endif %}
+  {% if claim.claim_ref %}<tr><th>{% trans "Your reference" %}</th><td>{{ claim.claim_ref }}</td></tr>{% endif %}
+  {% if claim.admission %}<tr><th>{% trans "Stay" %}</th><td>{{ claim.admission.number }}, {{ claim.admission.admitted_at|date:"j M Y" }}{% if claim.admission.discharged_at %} - {{ claim.admission.discharged_at|date:"j M Y" }}{% endif %}</td></tr>{% endif %}
+  {% if claim.bill %}<tr><th>{% trans "Bill" %}</th><td>{{ claim.bill }}, {{ claim.bill.net }}</td></tr><tr><th>{% trans "The patient's part" %}</th><td>{{ claim.bill.patient_share }}</td></tr>{% endif %}
+  <tr><th>{% trans "Claimed" %}</th><td class="sheet-value">{{ claim.claimed }}</td></tr>
+</tbody></table>
+<footer class="sheet-foot sheet-foot-split"><div class="sheet-sign"><p class="sheet-sign-line">&nbsp;</p><p class="sheet-sign-sub">{% trans "Patient" %}</p></div><div class="sheet-sign"><p class="sheet-sign-line">&nbsp;</p><p class="sheet-sign-sub">{% trans "For the hospital" %}</p></div></footer>
+{% endblock %}

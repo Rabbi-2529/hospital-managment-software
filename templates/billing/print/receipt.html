@@ -1,0 +1,16 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if receipt.voided_at %}<p class="sheet-draft">{% trans "STRUCK OUT" %}</p>{% endif %}
+<h1 class="sheet-title">{% if receipt.kind == "deposit" %}{% trans "Deposit receipt" %}{% else %}{% trans "Receipt" %}{% endif %} {{ receipt.number }}</h1>
+{% include "billing/print/_patient.html" with patient=receipt.patient when=receipt.taken_at %}
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Paid by" %}</th><th>{% trans "Number" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>{% for part in receipt.parts.all %}<tr><td>{{ part.mode }}</td><td>{{ part.reference }}</td><td class="num">{{ part.amount }}</td></tr>{% endfor %}<tr><th colspan="2">{% trans "Received" %}</th><th class="num sheet-value">{{ receipt.amount }}</th></tr></tbody>
+</table>
+{% if receipt.paid_by_name %}<p class="sheet-note">{% blocktrans with who=receipt.paid_by_name %}Received from {{ who }}.{% endblocktrans %}</p>{% endif %}
+{% if receipt.bill %}<p class="sheet-note">{% blocktrans with bill=receipt.bill total=receipt.bill.net %}For bill {{ bill }} of {{ total }}.{% endblocktrans %} {% if receipt.bill.due > 0 %}{% blocktrans with due=receipt.bill.due %}Still to pay: {{ due }}.{% endblocktrans %}{% else %}{% trans "Nothing more to pay." %}{% endif %}</p>{% else %}<p class="sheet-note">{% trans "Held against a later bill. Bring this receipt if any of it is to be given back." %}</p>{% endif %}
+{% if receipt.shift_id %}<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ receipt.taken_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div></footer>{% else %}<p class="sheet-note">{% trans "Paid online. No signature is needed." %}</p>{% endif %}
+{% endblock %}

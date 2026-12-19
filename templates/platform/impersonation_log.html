@@ -1,0 +1,34 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Who viewed what" %}</h2></div>
+  <div class="card-body">
+    <p class="muted">
+      {% trans "Every time platform staff look at a hospital, it is recorded here and on the hospital's own page." %}
+    </p>
+    <table class="table">
+      <thead><tr>
+        <th>{% trans "Started" %}</th><th>{% trans "Who" %}</th><th>{% trans "Hospital" %}</th>
+        <th>{% trans "Reason" %}</th><th>{% trans "Ended" %}</th><th>{% trans "From" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for session in sessions %}
+        <tr>
+          <td>{{ session.started_at|date:"d M Y H:i" }}</td>
+          <td>{{ session.actor.full_name }}</td>
+          <td><a href="{% url 'platform:tenant_detail' session.tenant_id %}">{{ session.tenant.name }}</a></td>
+          <td>{{ session.reason }}</td>
+          <td>{% if session.ended_at %}{{ session.ended_at|date:"H:i" }}
+              {% else %}<span class="badge badge-warning">{% trans "in progress" %}</span>{% endif %}</td>
+          <td class="muted">{{ session.ip_address|default:"--" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">{% trans "Nobody has viewed a hospital yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

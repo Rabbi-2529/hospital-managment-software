@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'pharmacy:statement' customer.pk %}" target="_blank">{% trans "Print statement" %}</a>
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'pharmacy:customer_edit' customer.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card {% if balance > 0 %}tone-warning{% else %}tone-success{% endif %}"><span class="stat-rule"></span>
+    <span class="stat-label">{% if balance < 0 %}{% trans "In credit" %}{% else %}{% trans "Owes" %}{% endif %}</span><span class="stat-value">{{ balance }}</span></div>
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "Credit limit" %}</span><span class="stat-value">{{ customer.credit_limit }}</span></div>
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "Usual discount %" %}</span><span class="stat-value">{{ customer.discount_percent|floatformat:"-2" }}</span></div>
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Points" %}</span><span class="stat-value">{{ customer.points }}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Details" %}</span>{% if not customer.is_active %}<span class="badge badge-muted">{% trans "Closed" %}</span>{% endif %}</div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Phone" %}</dt><dd>{{ customer.phone|default:"--" }}</dd>
+      <dt>{% trans "Address" %}</dt><dd>{{ customer.address|default:"--" }}</dd>
+      {% if customer.patient %}<dt>{% trans "Patient" %}</dt><dd><a href="{{ customer.patient.get_absolute_url }}">{{ customer.patient }}</a></dd>{% endif %}
+      {% if customer.note %}<dt>{% trans "Note" %}</dt><dd>{{ customer.note }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if form %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Take a payment" %}</span></div>
+      <div class="card-body">
+        <form method="post" novalidate>{% csrf_token %}{% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}
+          <button class="btn btn-primary" type="submit"{% if balance <= 0 %} disabled{% endif %}>{% trans "Take it" %}</button></form>
+        <p class="form-hint">{% trans "It goes in your open cash register, like a sale." %}</p>
+        {% if last_payment %}<p><a href="{% url 'pharmacy:due_print' last_payment.pk %}" target="_blank">{% blocktrans with number=last_payment.number %}Print the receipt for {{ number }}{% endblocktrans %}</a></p>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Account" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "When" %}</th><th>{% trans "No." %}</th><th>{% trans "What" %}</th><th class="num">{% trans "Owed" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+      <tbody>
+        {% for row in ledger %}
+          <tr><td class="date-cell">{{ row.when|date:"j M Y" }}</td>
+            <td class="ledger-no">{% if row.url %}<a href="{{ row.url }}">{{ row.number }}</a>{% else %}{{ row.number }}{% endif %}</td>
+            <td>{{ row.what }}</td><td class="num">{% if row.owed %}{{ row.owed }}{% endif %}</td><td class="num">{% if row.paid %}{{ row.paid }}{% endif %}</td><td class="num">{{ row.balance }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing on account yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Recent sales" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Store" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Left on account" %}</th><th class="num">{% trans "Points" %}</th></tr></thead>
+      <tbody>
+        {% for sale in sales %}
+          <tr><td><a href="{% url 'pharmacy:sale' sale.pk %}">{{ sale.number }}</a></td><td class="date-cell">{{ sale.sold_at|date:"j M Y, H:i" }}</td><td>{{ sale.store }}</td>
+            <td class="num">{{ sale.total }}</td><td class="num">{% if sale.due %}{{ sale.due }}{% endif %}</td>
+            <td class="num">{% if sale.points_earned %}+{{ sale.points_earned }}{% endif %}{% if sale.points_used %} &minus;{{ sale.points_used }}{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">{% trans "No sales yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

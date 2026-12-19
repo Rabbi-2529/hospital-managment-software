@@ -1,0 +1,12 @@
+[Unit]
+Description=HMS backup (database and uploads, on a rota)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=hms
+Group=hms
+WorkingDirectory=/srv/hms/app
+EnvironmentFile=/srv/hms/.env.production
+ExecStart=/srv/hms/venv/bin/python manage.py backup_db --media
+ExecStartPost=/srv/hms/venv/bin/python manage.py restore_drill

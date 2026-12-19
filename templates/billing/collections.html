@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-secondary" target="_blank" href="{% url 'billing:collections_print' %}?from={{ start|date:'Y-m-d' }}&amp;to={{ end|date:'Y-m-d' }}">{% trans "Print" %}</a>{% endblock %}
+
+{% block content %}
+<form method="get" class="table-toolbar">
+  <label class="form-label" for="from">{% trans "From" %}</label><input type="date" id="from" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control" style="max-width:170px">
+  <label class="form-label" for="to">{% trans "To" %}</label><input type="date" id="to" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control" style="max-width:170px">
+  <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+</form>
+<div class="stat-row">
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Kept" %}</span><span class="stat-value">{{ book.total.net }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% blocktrans count n=book.bill_count %}{{ n }} bill issued{% plural %}{{ n }} bills issued{% endblocktrans %}</span><span class="stat-value">{{ book.billed }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Discounts" %}</span><span class="stat-value">{{ book.discount }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Credit notes" %}</span><span class="stat-value">{{ book.credited }}</span></div>
+</div>
+<div class="card"><div class="card-head"><span class="card-title">{% trans "By how it was paid" %}</span></div><div class="card-body"><div class="table-wrap">{% include "billing/_collections.html" with table_class="table table-plain" %}</div></div></div>
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "By who took it, at the billing counters" %}</span></div><div class="card-body">{% include "billing/_people.html" with table_class="table table-plain" %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Not through a counter" %}</span></div><div class="card-body">
+    {% for row in book.settlements %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.payer }}</span><span class="panel-row-note">{{ row.number }}, {{ row.mode }} {{ row.reference }}</span></div><strong>{{ row.amount }}</strong></div>{% endfor %}
+    {% if book.commission %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% trans "Commission paid to doctors" %}</span></div><strong>-{{ book.commission }}</strong></div>{% endif %}
+    {% if not book.settlements and not book.commission %}<p class="text-muted">{% trans "Nothing from insurers, and no commission paid." %}</p>{% endif %}
+  </div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Counters opened" %}</span></div><div class="card-body">
+    {% for row in book.shifts %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.user.full_name }}</a><span class="panel-row-note">{{ row.number }}, {{ row.opened_at|date:"j M, H:i" }}{% if row.closed_at %} - {{ row.closed_at|date:"H:i" }}{% endif %}</span></div><span class="badge {% if row.is_open %}badge-info{% elif row.difference %}badge-danger{% else %}badge-success{% endif %}">{% if row.is_open %}{% trans "Open" %}{% elif row.difference %}{{ row.difference }}{% else %}{% trans "Agreed" %}{% endif %}</span></div>{% empty %}<p class="text-muted">{% trans "None." %}</p>{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

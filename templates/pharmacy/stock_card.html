@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if can_adjust %}<a class="btn btn-secondary" href="{% url 'pharmacy:opening' %}?medicine={{ medicine.pk }}">{% trans "Opening stock" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ medicine.full_label }}</span>{% if medicine.is_controlled %}<span class="badge badge-warning">{% trans "Controlled drug" %}</span>{% endif %}</div>
+    <div class="card-body">
+      <p class="lead-figure">{{ units }} <small class="text-muted">{% blocktrans %}units in {{ store }}{% endblocktrans %}</small></p>
+      {% if elsewhere %}<p class="form-hint">{% trans "Elsewhere" %}: {% for row in elsewhere %}{{ row.store__name }} {{ row.units }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% if can_rule %}
+        <form method="post" class="panel-form" novalidate>
+          {% csrf_token %}<input type="hidden" name="rule" value="1"><input type="hidden" name="store" value="{{ store.pk }}">
+          <div class="form-grid">{% include "ipd/_fields.html" with fields=rule_form %}</div>
+          <button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button>
+        </form>
+      {% elif rule_form.instance.rack %}<p>{% trans "Rack" %}: {{ rule_form.instance.rack }}</p>{% endif %}
+    </div>
+  </div>
+  {% if can_adjust and levels %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Correct the shelf" %}</span></div>
+      <div class="card-body">
+        {% if action_form.non_field_errors %}<div class="alert alert-error">{{ action_form.non_field_errors.0 }}</div>{% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="store" value="{{ store.pk }}">
+          <div class="form-grid">{% include "ipd/_fields.html" with fields=action_form %}</div>
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Save" %}</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Batches here" %}</span><span class="text-muted small">{% trans "The top one is sold first." %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th>{% trans "Supplier" %}</th>{% if can_see_cost %}<th class="num">{% trans "Cost" %}</th>{% endif %}<th class="num">{% trans "Price" %}</th><th class="num">{% trans "Units" %}</th></tr></thead>
+      <tbody>
+        {% for level in levels %}
+          <tr><td>{{ level.batch.batch_no }}</td>
+            <td class="date-cell">{{ level.batch.expires_on|date:"j M Y" }} {% if level.batch.is_expired %}<span class="badge badge-danger">{% trans "Expired" %}</span>{% elif level.batch.days_left <= 90 %}<span class="badge badge-warning">{% blocktrans count n=level.batch.days_left %}{{ n }} day{% plural %}{{ n }} days{% endblocktrans %}</span>{% endif %}</td>
+            <td>{{ level.batch.supplier|default_if_none:"--" }}</td>{% if can_see_cost %}<td class="num">{{ level.batch.unit_cost|floatformat:2 }}</td>{% endif %}<td class="num">{{ level.batch.sale_price }}</td><td class="num">{{ level.quantity }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">{% trans "None here." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Ledger" %}</span><span class="text-muted small">{% trans "the last hundred" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "When" %}</th><th>{% trans "What" %}</th><th>{% trans "Batch" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Left in batch" %}</th><th>{% trans "Reference" %}</th><th>{% trans "By" %}</th></tr></thead>
+      <tbody>
+        {% for m in moves %}
+          <tr><td class="date-cell">{{ m.moved_at|date:"j M Y, H:i" }}</td><td>{{ m.get_kind_display }}{% if m.note %}<br><small class="text-muted">{{ m.note }}</small>{% endif %}</td><td>{{ m.batch.batch_no }}</td>
+            <td class="num">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity }}</td><td class="num">{{ m.balance }}</td><td>{{ m.reference }}</td><td>{{ m.moved_by.full_name|default:"--" }}</td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nothing has moved." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

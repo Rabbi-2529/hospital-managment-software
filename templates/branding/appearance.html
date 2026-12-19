@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'branding:preset_list' %}">{% trans "Palette library" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid cols-2">
+  <div>
+    <div class="card">
+      <div class="card-head"><h2>{% trans "Active palette" %}</h2></div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-row">
+              {% if field.field.widget.input_type == "checkbox" %}
+                <div class="form-check">
+                  {{ field }}
+                  <label class="form-label" style="margin:0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </div>
+              {% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              {% endif %}
+              {% if field.help_text %}<span class="form-text">{{ field.help_text }}</span>{% endif %}
+              {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+            </div>
+          {% endfor %}
+          <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Apply" %}</button></div>
+        </form>
+
+        <hr>
+        <p class="small text-muted" style="margin:0">
+          {% if is_builtin_active %}
+            {% blocktrans with name=active_label %}"{{ name }}" is a built-in palette, so its colours cannot be edited directly. Clone it to change them.{% endblocktrans %}
+          {% else %}
+            {% blocktrans with name=active_label %}"{{ name }}" belongs to this hospital, so you can edit every colour.{% endblocktrans %}
+          {% endif %}
+        </p>
+        <div class="form-actions">
+          {% if is_builtin_active %}
+            <form method="post" action="{% url 'branding:preset_clone' object.builtin_key %}">
+              {% csrf_token %}
+              <button class="btn btn-outline btn-sm" type="submit">{% trans "Clone & customise colours" %}</button>
+            </form>
+          {% else %}
+            <a class="btn btn-outline btn-sm" href="{% url 'branding:preset_edit' object.preset_id %}">{% trans "Edit colours" %}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% include "branding/_contrast.html" %}
+  </div>
+
+  <div>{% include "branding/_preview_pane.html" %}</div>
+</div>
+{% endblock %}

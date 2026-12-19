@@ -1,0 +1,43 @@
+{% load i18n %}
+<div class="card queue-column">
+  <div class="card-head">
+    <span class="card-title">{{ title }}</span>
+    <span class="badge badge-{{ tone }}">{{ rows|length }}</span>
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for order in rows %}
+        <li class="queue-row">
+          <div class="queue-text">
+            <a class="queue-name" href="{% url 'lab:order_detail' order.pk %}">{{ order.patient.full_name }}</a>
+            <span class="queue-note">
+              {{ order.number }}
+              {% for item in order.items.all|slice:":3" %}&middot; {{ item.test.short_name|default:item.test.name }}{% endfor %}
+              {% if order.urgency != "routine" %}<span class="badge badge-danger">{{ order.get_urgency_display }}</span>{% endif %}
+              {% if order.is_overdue %}<span class="badge badge-warning">{% trans "late" %}</span>{% endif %}
+            </span>
+          </div>
+          {% if can_change and action %}
+            <div class="queue-actions">
+              {% if action == "collect" %}
+                <form method="post" action="{% url 'lab:collect' order.pk %}">
+                  {% csrf_token %}<button class="btn btn-primary btn-xs" type="submit">{% trans "Collect" %}</button>
+                </form>
+              {% elif action == "verify" %}
+                <form method="post" action="{% url 'lab:verify_order' order.pk %}">
+                  {% csrf_token %}<button class="btn btn-primary btn-xs" type="submit">{% trans "Verify" %}</button>
+                </form>
+              {% elif action == "release" %}
+                <form method="post" action="{% url 'lab:release' order.pk %}">
+                  {% csrf_token %}<button class="btn btn-primary btn-xs" type="submit">{% trans "Release" %}</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{{ empty }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

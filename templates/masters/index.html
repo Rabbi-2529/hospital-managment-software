@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if steps %}
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Getting set up" %}</span></div>
+  <div class="card-body">
+    <ol class="setup-steps">
+      {% for step in steps %}
+        <li class="setup-step{% if step.done %} is-done{% endif %}">
+          <span class="setup-tick" aria-hidden="true"></span>
+          <a href="{{ step.url }}">{{ step.label }}</a>
+          {% if step.done %}<span class="badge badge-success">{% trans "done" %}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+{% endif %}
+
+{% for group, entries in groups.items %}
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="card-head"><span class="card-title">{{ group }}</span></div>
+  <div class="card-body">
+    <div class="master-grid">
+      {% for entry in entries %}
+        <a class="master-tile" href="{% url 'masters:list' slug=entry.spec.slug %}">
+          <span class="master-tile-name">{{ entry.spec.plural }}</span>
+          <span class="master-tile-count">{{ entry.count }}</span>
+          {% if entry.spec.hint %}<span class="master-tile-hint">{{ entry.spec.hint }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% empty %}
+  <div class="card"><div class="card-body"><p class="text-muted">{% trans "You do not have access to any master lists." %}</p></div></div>
+{% endfor %}
+
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Also here" %}</span></div>
+  <div class="card-body">
+    <div class="master-grid">
+      {% if perms.masters.view_documentseries %}
+        <a class="master-tile" href="{% url 'masters:series' %}">
+          <span class="master-tile-name">{% trans "Document numbering" %}</span>
+          <span class="master-tile-hint">{% trans "What MRNs, bills and receipts are numbered." %}</span>
+        </a>
+      {% endif %}
+      {% if perms.masters.view_bed %}
+        <a class="master-tile" href="{% url 'masters:ward_board' %}">
+          <span class="master-tile-name">{% trans "Wards & beds" %}</span>
+          <span class="master-tile-hint">{% trans "Every bed in this branch and its state." %}</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

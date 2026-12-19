@@ -1,0 +1,27 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if issue.returned_at %}<p class="sheet-draft">{% trans "BROUGHT BACK" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Blood issue slip" %} {{ issue.number }}</h1>
+{% include "billing/print/_patient.html" with patient=row.patient when=issue.issued_at %}
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "Patient's group" %}</th><td class="sheet-value">{{ row.get_blood_group_display }}</td></tr>
+  <tr><th>{% trans "Unit" %}</th><td>{{ issue.unit.number }}{% if bars %}<div class="tube-bars">{{ bars }}</div>{% endif %}</td></tr>
+  <tr><th>{% trans "What" %}</th><td>{{ issue.unit.component }}, {{ issue.unit.volume }} ml</td></tr>
+  <tr><th>{% trans "Unit's group" %}</th><td class="sheet-value">{{ issue.unit.blood_group }}</td></tr>
+  <tr><th>{% trans "Use before the end of" %}</th><td>{{ issue.unit.expires_on|date:"j F Y" }}</td></tr>
+  <tr><th>{% trans "Cross-match" %}</th><td>{% if issue.match %}{% trans "Compatible" %}, {{ issue.match.tested_at|date:"j M Y, H:i" }}{% elif issue.unmatched_reason %}<strong>{% trans "NOT DONE" %}</strong>. {{ issue.unmatched_reason }}{% else %}{% trans "Not needed for this component" %}{% endif %}</td></tr>
+  <tr><th>{% trans "Why it is needed" %}</th><td>{{ row.reason }}</td></tr>
+</tbody></table>
+<p class="sheet-note">{% trans "Two people check the patient's name, number and group against this slip and the bag, at the bedside, before it is started. Start it within 30 minutes. Stop at once for fever, rash, breathlessness or pain, and tell the blood bank." %}</p>
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "Started at" %}</th><td></td><th>{% trans "Finished at" %}</th><td></td></tr>
+  <tr><th>{% trans "Checked by" %}</th><td></td><th>{% trans "And by" %}</th><td></td></tr>
+</tbody></table>
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ issue.taken_by }}</p><p class="sheet-sign-sub">{% trans "Taken by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ issue.issued_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Issued by" %}</p></div>
+</footer>
+{% endblock %}

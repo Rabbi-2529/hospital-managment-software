@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="card-head"><h2>{% trans "Account" %}</h2></div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="form-text">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if profile_form %}
+      <div class="card">
+        <div class="card-head"><h2>{% trans "Employment details" %}</h2></div>
+        <div class="card-body">
+          {% for field in profile_form %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="form-actions" style="margin-top: var(--gap)">
+    <button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+    <a class="btn btn-secondary" href="{% url 'accounts:user_list' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

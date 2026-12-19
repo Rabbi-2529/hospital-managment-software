@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.hrm.add_leaveapplication and not person.left_on %}<a class="btn btn-secondary" href="{% url 'hrm:leave_add' %}?employee={{ person.pk }}">{% trans "Leave" %}</a>{% endif %}
+  {% if perms.hrm.add_loan and not person.left_on %}<a class="btn btn-secondary" href="{% url 'hrm:loan_add' %}?employee={{ person.pk }}">{% trans "Loan or advance" %}</a>{% endif %}
+  {% if perms.hrm.change_employee %}<a class="btn btn-primary" href="{% url 'hrm:employee_edit' person.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not person.user and not person.left_on %}<p class="text-muted">{% trans "They have no sign-in, so HR writes down their leave for them." %}</p>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ person.full_name }}</span><span class="badge {{ person.status_class }}">{{ person.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Number" %}</dt><dd>{{ person.number }}</dd>
+      <dt>{% trans "Job" %}</dt><dd>{{ person.designation|default_if_none:"--" }}{% if person.department %}, {{ person.department }}{% endif %}</dd>
+      <dt>{% trans "Branch" %}</dt><dd>{{ person.branch }}</dd>
+      <dt>{% trans "Employed as" %}</dt><dd>{{ person.get_kind_display }}</dd>
+      <dt>{% trans "Joined" %}</dt><dd>{{ person.joined_on|date:"j M Y" }}{% if person.confirmed_on %}, {% blocktrans with d=person.confirmed_on|date:"j M Y" %}confirmed {{ d }}{% endblocktrans %}{% endif %}</dd>
+      {% if person.manager %}<dt>{% trans "Reports to" %}</dt><dd><a href="{{ person.manager.get_absolute_url }}">{{ person.manager.full_name }}</a></dd>{% endif %}
+      {% if team %}<dt>{% trans "Their team" %}</dt><dd>{% for one in team %}<a href="{{ one.get_absolute_url }}">{{ one.full_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      <dt>{% trans "Hours" %}</dt><dd>{% if person.follows_roster %}{% trans "By the duty roster" %}{% else %}{{ person.shift|default_if_none:_("No shift set") }}{% if person.weekly_off is not None %}, {% blocktrans with day=person.get_weekly_off_display %}off on {{ day }}{% endblocktrans %}{% endif %}{% endif %}</dd>
+      <dt>{% trans "Phone" %}</dt><dd>{{ person.phone }}{% if person.email %}, {{ person.email }}{% endif %}</dd>
+      {% if person.emergency_name %}<dt>{% trans "In an emergency" %}</dt><dd>{{ person.emergency_name }}, {{ person.emergency_phone }}</dd>{% endif %}
+      {% if person.left_on %}<dt>{% trans "Last day" %}</dt><dd>{{ person.left_on|date:"j M Y" }}, {{ person.get_exit_kind_display }}{% if person.exit_note %}. {{ person.exit_note }}{% endif %}</dd>{% endif %}
+    </dl></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "This month" %}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Worked" %}</dt><dd>{{ month.worked }}</dd>
+      <dt>{% trans "Late" %}</dt><dd>{{ month.late }}</dd>
+      <dt>{% trans "Absent" %}</dt><dd>{{ month.absent }}</dd>
+      <dt>{% trans "On leave" %}</dt><dd>{{ month.leave }}</dd>
+    </dl>
+    <p class="card-title">{% trans "Leave left" %}</p>
+    {% include "hrm/_balances.html" %}
+    {% include "hrm/_leave_rows.html" with rows=leave hide_name=True none="" %}</div>
+  </div>
+  {% if sees_pay %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Salary" %}</span></div>
+    <div class="card-body">
+      {% if salary %}<dl class="detail-list"><dt>{% trans "Basic" %}</dt><dd><strong>{{ salary.basic }}</strong></dd><dt>{% trans "With allowances" %}</dt><dd>{{ salary.gross }} ({{ salary.structure }})</dd></dl>{% else %}<p class="text-muted">{% trans "No salary is set, so they are left out of the payroll." %}</p>{% endif %}
+      {% for row in salaries %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.basic }}</span><span class="panel-row-note">{{ row.get_reason_display }}, {% blocktrans with d=row.starts_on|date:"j M Y" %}from {{ d }}{% endblocktrans %}{% if row.note %}. {{ row.note }}{% endif %}</span></div></div>{% endfor %}
+      {% for slip in slips %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ slip.get_absolute_url }}">{{ slip.run.month|date:"F Y" }}</a></div><strong>{{ slip.net }}</strong></div>{% endfor %}
+      {% for loan in loans %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ loan.get_absolute_url }}">{{ loan.get_kind_display }} {{ loan }}</a><span class="panel-row-note">{% blocktrans with n=loan.instalment %}{{ n }} a month{% endblocktrans %}</span></div><strong>{{ loan.left }}</strong></div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Contracts and papers" %}</span></div>
+    <div class="card-body">
+      {% for row in contracts %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% trans "Contract" %}, {{ row.get_kind_display }}</span><span class="panel-row-note">{{ row.starts_on|date:"j M Y" }} - {{ row.ends_on|date:"j M Y"|default:_("no end") }}{% if row.terms %}. {{ row.terms|truncatechars:120 }}{% endif %}</span></div>{% if row.file and perms.hrm.view_contract %}<a class="btn btn-ghost btn-xs" href="{% url 'hrm:contract_file' row.pk %}" target="_blank">{% trans "Open" %}</a>{% endif %}</div>{% endfor %}
+      {% for row in documents %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.title }}</span><span class="panel-row-note">{{ row.get_kind_display }}{% if row.expires_on %}, {% blocktrans with d=row.expires_on|date:"j M Y" %}until {{ d }}{% endblocktrans %}{% endif %}</span></div>{% if perms.hrm.view_staffdocument %}<a class="btn btn-ghost btn-xs" href="{% url 'hrm:document_file' row.pk %}" target="_blank">{% trans "Open" %}</a>{% endif %}</div>{% endfor %}
+      {% if not contracts and not documents %}<p class="text-muted">{% trans "Nothing is on file." %}</p>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="grid-2">
+  {% if not person.left_on %}
+    {% if "salary" in may %}{% trans "Set or raise their salary" as title %}{% trans "Save the salary" as button %}{% include "core/_action.html" with name="salary" form=salary_form %}{% endif %}
+    {% if "contract" in may %}{% trans "Add a contract" as title %}{% trans "Save the contract" as button %}{% include "core/_action.html" with name="contract" form=contract_form style="btn-secondary" %}{% endif %}
+  {% endif %}
+  {% if "document" in may %}{% trans "Add a paper" as title %}{% trans "Save the paper" as button %}{% include "core/_action.html" with name="document" form=document_form style="btn-secondary" %}{% endif %}
+  {% if "adjust" in may and not person.left_on %}{% trans "Correct a leave balance" as title %}{% trans "Save the days" as button %}{% include "core/_action.html" with name="adjust" form=adjust_form style="btn-secondary" %}{% endif %}
+  {% if "exit" in may %}
+    {% if person.left_on %}{% trans "They are not leaving after all" as title %}{% trans "Put them back" as button %}{% include "core/_action.html" with name="return" form=return_form style="btn-secondary" %}
+    {% else %}{% trans "They are leaving" as title %}{% trans "Record their last day" as button %}{% if owes %}{% blocktrans with n=owes asvar hint %}They still owe {{ n }} on loans. It comes off their last salary as far as that goes.{% endblocktrans %}{% else %}{% trans "From the day after, they cannot sign in and come off the duty roster." as hint %}{% endif %}{% include "core/_action.html" with name="exit" form=exit_form style="btn-danger-ghost" %}{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

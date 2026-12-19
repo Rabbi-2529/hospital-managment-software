@@ -1,0 +1,106 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="stat-card"><span class="stat-label">{% trans "Hospitals" %}</span>
+    <span class="stat-value">{{ snapshot.total_hospitals }}</span>
+    <span class="stat-note">{{ snapshot.working }} {% trans "working normally" %}</span></div>
+  <div class="stat-card"><span class="stat-label">{% trans "MRR" %}</span>
+    <span class="stat-value">{{ snapshot.mrr }}</span>
+    <span class="stat-note">{% trans "ARR" %} {{ snapshot.arr }}</span></div>
+  <div class="stat-card"><span class="stat-label">{% trans "Outstanding" %}</span>
+    <span class="stat-value">{{ snapshot.receivables.outstanding }}</span>
+    <span class="stat-note">{{ snapshot.receivables.overdue }} {% trans "overdue" %}</span></div>
+  <div class="stat-card"><span class="stat-label">{% trans "Churn (30 days)" %}</span>
+    <span class="stat-value">{{ snapshot.churn.percent }}%</span>
+    <span class="stat-note">{{ snapshot.churn.lost }} {% trans "of" %} {{ snapshot.churn.base }}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "New hospitals" %}</h2></div>
+    <div class="card-body"><canvas id="signupChart" height="200"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Payments received" %}</h2></div>
+    <div class="card-body"><canvas id="revenueChart" height="200"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{% trans "By state" %}</h2>
+      <a class="btn btn-ghost btn-sm" href="{% url 'platform:tenant_list' %}">{% trans "All hospitals" %}</a>
+    </div>
+    <div class="card-body">
+      <table class="table table-plain">
+        <tbody>
+        {% for state, count in snapshot.states.items %}
+          <tr><th scope="row">{{ state|capfirst }}</th><td class="text-end">{{ count }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Needs attention" %}</h2></div>
+    <div class="card-body">
+      <ul class="action-list">
+        <li><a href="{% url 'platform:ticket_list' %}">{{ open_tickets }} {% trans "open support tickets" %}</a></li>
+        <li><a href="{% url 'platform:signup_list' %}">{{ pending_signups }} {% trans "verified signups awaiting a hospital" %}</a></li>
+        <li><a href="{% url 'platform:invoice_list' %}?status=overdue">{{ snapshot.receivables.count }} {% trans "unpaid invoices" %}</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Latest changes" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <tbody>
+      {% for event in recent_events %}
+        <tr>
+          <td>{{ event.created_at|date:"d M H:i" }}</td>
+          <td><a href="{% url 'platform:tenant_detail' event.tenant_id %}">{{ event.tenant.name }}</a></td>
+          <td>{{ event.get_kind_display }}</td>
+          <td>{{ event.summary }}</td>
+          <td class="muted">{{ event.actor.full_name|default:"--" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td class="muted">{% trans "Nothing has happened yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Colours come from the active theme, so the console follows dark mode like
+  // everything else. HMS.chartPalette() is the same bridge the hospital dashboard uses.
+  (function () {
+    fetch("{% url 'platform:chart_data' %}").then(function (r) { return r.json(); }).then(function (data) {
+      var palette = HMS.chartPalette();
+      var primary = palette[0];
+      new Chart(document.getElementById("signupChart"), {
+        type: "bar",
+        data: { labels: data.signups.labels,
+                datasets: [{ data: data.signups.values, backgroundColor: primary }] },
+        options: { plugins: { legend: { display: false } }, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("revenueChart"), {
+        type: "line",
+        data: { labels: data.revenue.labels,
+                datasets: [{ data: data.revenue.values, borderColor: primary,
+                             backgroundColor: HMS.token("primary-subtle"), fill: true, tension: 0.3 }] },
+        options: { plugins: { legend: { display: false } }, maintainAspectRatio: false }
+      });
+    });
+  })();
+</script>
+{% endblock %}

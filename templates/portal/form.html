@@ -1,0 +1,15 @@
+{% extends "accounts/_auth_base.html" %}
+{% load i18n %}
+
+{% block vendor_js %}{% endblock %}
+{% block title %}{{ page_title }}, {{ brand.site_name }}{% endblock %}
+{% block auth_subtitle %}{{ page_title }}{% endblock %}
+
+{% block auth_content %}
+{% block before %}{% if intro %}<p class="text-muted">{{ intro }}</p>{% endif %}{% endblock %}
+<form method="post" novalidate>{% csrf_token %}
+  {% include "portal/_fields.html" %}
+  <button class="btn btn-primary w-100" type="submit">{{ button }}</button>
+</form>
+<p class="portal-links">{% block links %}<a href="{% url 'portal:sign_in' slug %}">{% trans "Back to sign in" %}</a>{% endblock %}</p>
+{% endblock %}

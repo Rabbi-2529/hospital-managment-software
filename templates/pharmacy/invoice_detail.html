@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ invoice.supplier }}</span>{% if invoice.is_overdue %}<span class="badge badge-danger">{% trans "Overdue" %}</span>{% elif not invoice.balance %}<span class="badge badge-success">{% trans "Paid" %}</span>{% endif %}</div>
+    <div class="card-body">
+      <p class="lead-figure">{{ invoice.balance }} <small class="text-muted">{% trans "still owed" %}</small></p>
+      <dl class="detail-list">
+        <dt>{% trans "Their number" %}</dt><dd>{{ invoice.invoice_no }}</dd>
+        <dt>{% trans "Dated" %}</dt><dd>{{ invoice.invoice_date|date:"j M Y" }}</dd>
+        <dt>{% trans "Pay by" %}</dt><dd>{{ invoice.due_on|date:"j M Y" }}</dd>
+        <dt>{% trans "Amount" %}</dt><dd>{{ invoice.amount }}</dd>
+        <dt>{% trans "Paid" %}</dt><dd>{{ invoice.paid }}</dd>
+        {% if invoice.credited %}<dt>{% trans "Credit for returns" %}</dt><dd>{{ invoice.credited }}</dd>{% endif %}
+        {% for r in invoice.receipts.all %}<dt>{% trans "Delivery" %}</dt><dd><a href="{% url 'pharmacy:receipt' r.pk %}">{{ r.number }}</a>, {{ r.total }}</dd>{% endfor %}
+        {% if invoice.note %}<dt>{% trans "Note" %}</dt><dd>{{ invoice.note }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Payments" %}</span></div>
+    <div class="card-body">
+      {% for p in invoice.payments.all %}
+        <div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ p.paid_on|date:"j M Y" }}</span><span class="panel-row-note">{{ p.mode }}{% if p.reference %}, {{ p.reference }}{% endif %}, {{ p.paid_by.full_name }}</span></div><span>{{ p.amount }}</span></div>
+      {% empty %}<p class="text-muted">{% trans "None yet." %}</p>{% endfor %}
+      {% if can_pay %}
+        <form method="post" class="panel-form" novalidate>{% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+          {% include "ipd/_fields.html" with fields=form %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Record the payment" %}</button>
+          <p class="form-hint">{% trans "This records a payment you have made. It does not move any money." %}</p>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

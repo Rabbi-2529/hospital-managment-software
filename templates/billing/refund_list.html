@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'asked' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=asked">{% trans "To approve" %}</a>
+    <a class="btn btn-sm {% if show == 'approved' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=approved">{% trans "To pay out" %}</a>
+    <a class="btn btn-sm {% if show == 'paid' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=paid">{% trans "Paid out" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="refund-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Asked" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Why" %}</th><th>{% trans "Amount" %}</th><th>{% trans "By" %}</th><th>{% trans "Paid out" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#refund-table", {
+    url: "{% url 'billing:refunds_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "asked_at", searchable: false }, { data: "patient" }, { data: "reason" }, { data: "amount", searchable: false, className: "text-end" },
+      { data: "asked_by", defaultContent: "" }, { data: "paid_at", searchable: false, defaultContent: "" }, { data: "status", searchable: false, render: HMS.badge },
+      { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

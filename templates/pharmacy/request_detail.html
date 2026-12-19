@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% blocktrans with wanted=asked.wanted_at of=asked.asked_of %}{{ wanted }} asks {{ of }}{% endblocktrans %}</span>
+    <span class="badge {% if asked.status == 'open' %}badge-info{% elif asked.status == 'sent' %}badge-success{% elif asked.status == 'refused' %}badge-danger{% else %}badge-muted{% endif %}">{{ asked.get_status_display }}</span></div>
+  <div class="card-body">
+    <dl class="detail-list">
+      <dt>{% trans "Asked" %}</dt><dd>{{ asked.asked_at|date:"j M Y, H:i" }}, {{ asked.asked_by.full_name|default:"--" }}</dd>
+      {% if asked.note %}<dt>{% trans "Note" %}</dt><dd>{{ asked.note }}</dd>{% endif %}
+      {% if asked.answered_at %}<dt>{% trans "Answered" %}</dt><dd>{{ asked.answered_at|date:"j M Y, H:i" }}, {{ asked.answered_by.full_name|default:"--" }}{% if asked.answer %}: {{ asked.answer }}{% endif %}</dd>{% endif %}
+      {% if asked.transfer %}<dt>{% trans "Sent as" %}</dt><dd><a href="{% url 'pharmacy:transfer' asked.transfer_id %}">{{ asked.transfer.number }}</a></dd>{% endif %}
+    </dl>
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="table-wrap"><table class="table table-plain">
+        <thead><tr><th>{% trans "Medicine" %}</th><th class="num">{% trans "Asked for" %}</th><th class="num">{% blocktrans with store=asked.asked_of %}Usable at {{ store }}{% endblocktrans %}</th><th class="num">{% trans "Send" %}</th></tr></thead>
+        <tbody>
+          {% for line in lines %}
+            <tr><td>{{ line.medicine.label }}</td><td class="num">{{ line.units }}</td><td class="num">{{ line.on_hand }}</td>
+              <td class="num">{% if can_answer %}<input class="form-control count-input" type="number" min="0" max="{{ line.units }}" name="send-{{ line.pk }}" value="{% if line.on_hand < line.units %}{{ line.on_hand }}{% else %}{{ line.units }}{% endif %}" aria-label="{% trans 'Send' %}">{% else %}{{ line.sent }}{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% if can_answer %}
+        <div class="form-actions"><button class="btn btn-primary" type="submit" name="action" value="send">{% trans "Send it" %}</button></div>
+        <div class="expiry-return">
+          <input class="form-control" name="answer" maxlength="200" placeholder="{% trans 'Why it cannot be sent' %}" aria-label="{% trans 'Why it cannot be sent' %}">
+          <button class="btn btn-ghost" type="submit" name="action" value="refuse">{% trans "Refuse" %}</button>
+        </div>
+      {% endif %}
+      {% if can_withdraw %}<div class="form-actions"><button class="btn btn-ghost" type="submit" name="action" value="withdraw">{% trans "Withdraw the request" %}</button></div>{% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate id="booking-form">
+  {% csrf_token %}
+  {{ form.start_at }}
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Who, and with whom" %}</span></div>
+      <div class="card-body">
+        {% for field in form %}
+          {% if field.name != "start_at" %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">{% trans "Pick a time" %}</span>
+        <input type="date" id="slot-day" class="form-control" style="max-width:170px">
+      </div>
+      <div class="card-body">
+        <p class="text-muted small" id="slot-message">{% trans "Choose a doctor to see their free slots." %}</p>
+        <div class="slot-grid" id="slot-grid"></div>
+        <p class="form-hint" id="slot-chosen" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top:1.25rem">
+    <button class="btn btn-primary" type="submit" id="book-submit" disabled>{% trans "Book" %}</button>
+    <a class="btn btn-ghost" href="{% url 'appointments:list' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.initSelect2(document);
+  (function () {
+    var doctor = document.getElementById("id_doctor");
+    var branch = document.getElementById("id_branch");
+    var day = document.getElementById("slot-day");
+    var grid = document.getElementById("slot-grid");
+    var message = document.getElementById("slot-message");
+    var chosen = document.getElementById("slot-chosen");
+    var hidden = document.getElementById("id_start_at");
+    var submit = document.getElementById("book-submit");
+
+    day.value = new Date().toISOString().slice(0, 10);
+
+    function load() {
+      if (!doctor.value) { grid.innerHTML = ""; return; }
+      var url = "{{ slots_url }}?doctor=" + encodeURIComponent(doctor.value) +
+                "&branch=" + encodeURIComponent(branch.value || "") +
+                "&day=" + encodeURIComponent(day.value);
+      fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          message.textContent = data.message || "";
+          grid.innerHTML = data.slots.map(function (slot) {
+            // A full or past slot is shown, not hidden: "17:00 is full" is useful,
+            // a gap in the list just looks like a bug.
+            var state = slot.open ? "is-open" : (slot.free <= 0 ? "is-full" : "is-past");
+            return '<button type="button" class="slot ' + state + '" data-start="' + slot.start + '"' +
+                   (slot.open ? "" : " disabled") + '>' +
+                   '<span class="slot-time">' + slot.label + "</span>" +
+                   '<span class="slot-count">' + slot.taken + "/" + slot.capacity + "</span></button>";
+          }).join("");
+        });
+    }
+
+    grid.addEventListener("click", function (event) {
+      var button = event.target.closest(".slot");
+      if (!button || button.disabled) return;
+      grid.querySelectorAll(".slot").forEach(function (s) { s.classList.remove("is-chosen"); });
+      button.classList.add("is-chosen");
+      hidden.value = button.dataset.start;
+      chosen.hidden = false;
+      chosen.textContent = "{% trans 'Chosen' %}: " + button.querySelector(".slot-time").textContent;
+      submit.disabled = false;
+    });
+
+    [doctor, branch, day].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("change", function () { hidden.value = ""; submit.disabled = true; chosen.hidden = true; load(); });
+    });
+    if (window.jQuery) { jQuery("#id_doctor, #id_branch").on("select2:select", load); }
+    load();
+  })();
+</script>
+{% endblock %}

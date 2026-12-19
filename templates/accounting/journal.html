@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if can_add %}<a class="btn btn-primary" href="{% url 'accounting:journal_add' %}">{% trans "New journal entry" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?since={{ period.bounds.0|date:'Y-m-d' }}&until={{ period.bounds.1|date:'Y-m-d' }}">{% trans "Everything" %}</a>
+    <a class="btn btn-sm {% if show == 'hand' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=hand&since={{ period.bounds.0|date:'Y-m-d' }}&until={{ period.bounds.1|date:'Y-m-d' }}">{% trans "Written by hand" %}</a>
+  </div>
+  {% with since=period.bounds.0 until=period.bounds.1 %}{% include "accounting/_period.html" %}{% endwith %}
+</div></div>
+<div class="card"><div class="card-body">
+  <div class="table-wrap"><table class="table table-plain books-journal">
+    <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Entry" %}</th><th>{% trans "Account" %}</th><th class="num">{% trans "Debit" %}</th><th class="num">{% trans "Credit" %}</th></tr></thead>
+    {% for entry in page_obj %}
+    <tbody class="books-entry">
+      <tr class="books-entry-head"><td class="date-cell">{{ entry.date|date:"j M Y" }}</td><td><a href="{{ entry.get_absolute_url }}">{{ entry.number }}</a></td><td colspan="3"><strong>{{ entry.memo }}</strong> <span class="text-muted">&middot; {{ entry.source_name }}{% if entry.source_label %} {{ entry.source_label }}{% endif %}</span></td></tr>
+      {% for line in entry.lines.all %}<tr><td></td><td></td><td class="{% if line.credit %}books-credit{% endif %}"><a href="{{ line.account.get_absolute_url }}">{{ line.account.label }}</a></td><td class="num">{% if line.debit %}{{ line.debit|floatformat:2 }}{% endif %}</td><td class="num">{% if line.credit %}{{ line.credit|floatformat:2 }}{% endif %}</td></tr>{% endfor %}
+    </tbody>
+    {% empty %}<tbody><tr><td colspan="5" class="text-muted">{% trans "Nothing was posted in these dates." %}</td></tr></tbody>{% endfor %}
+  </table></div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="table-toolbar">
+    {% if page_obj.has_previous %}<a class="btn btn-ghost btn-sm" href="?{{ carried }}&page={{ page_obj.previous_page_number }}">{% trans "Newer" %}</a>{% endif %}
+    <span class="text-muted">{% blocktrans with n=page_obj.number of=page_obj.paginator.num_pages %}Page {{ n }} of {{ of }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a class="btn btn-ghost btn-sm" href="?{{ carried }}&page={{ page_obj.next_page_number }}">{% trans "Older" %}</a>{% endif %}
+  </div>
+  {% endif %}
+</div></div>
+{% endblock %}

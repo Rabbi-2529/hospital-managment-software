@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+A till slip, for a 58 or 80 mm roll: one column, nothing a thermal printer cannot do.
+{% endcomment %}
+
+{% block title %}{{ sale.number }}{% endblock %}
+
+{% block body %}
+<div class="sheet-wrap">
+<div class="slip-bar no-print">
+  <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">{% trans "Print" %}</button>
+  {% if not public %}<button class="btn btn-ghost btn-sm" type="button" onclick="window.close()">{% trans "Close" %}</button>{% endif %}
+</div>
+<article class="slip slip-{{ width }}">
+  <header class="slip-head">
+    <strong>{{ brand.site_name }}</strong>
+    {% if brand.address %}<span>{{ brand.address }}</span>{% endif %}
+    {% if brand.hotline %}<span>{{ brand.hotline }}</span>{% endif %}
+  </header>
+  <p class="slip-line">{{ sale.number }} &middot; {{ sale.sold_at|date:"j M Y, H:i" }}</p>
+  <p class="slip-line">{{ sale.buyer }}{% if sale.customer_phone %} &middot; {{ sale.customer_phone }}{% endif %}</p>
+  <table class="slip-table">
+    {% for line in sale.lines.all %}
+      <tr><td colspan="2">{{ line.medicine.label }}</td></tr>
+      <tr class="slip-sub"><td>{% if line.packs %}{{ line.packs }}, {% endif %}{{ line.quantity }} &times; {{ line.unit_price }}{% if line.discount %} &minus;{{ line.discount }}{% endif %}</td><td class="num">{{ line.amount }}</td></tr>
+    {% endfor %}
+    <tr class="slip-rule"><td>{% trans "Subtotal" %}</td><td class="num">{{ sale.subtotal }}</td></tr>
+    {% if sale.discount %}<tr><td>{% trans "Discount" %}</td><td class="num">-{{ sale.discount }}</td></tr>{% endif %}
+    {% if sale.vat %}<tr><td>{% trans "VAT" %}</td><td class="num">{{ sale.vat }}</td></tr>{% endif %}
+    {% if sale.rounding %}<tr><td>{% trans "Rounding" %}</td><td class="num">{{ sale.rounding }}</td></tr>{% endif %}
+    <tr class="slip-total"><td>{% trans "Total" %}</td><td class="num">{{ sale.total }}</td></tr>
+    {% if sale.points_paid %}<tr><td>{% blocktrans with n=sale.points_used %}Paid with {{ n }} points{% endblocktrans %}</td><td class="num">-{{ sale.points_paid }}</td></tr>{% endif %}
+    {% if sale.due %}<tr><td>{% trans "Left on account" %}</td><td class="num">-{{ sale.due }}</td></tr>{% endif %}
+    {% for part in payments %}<tr><td>{{ part.mode }}{% if part.reference %} {{ part.reference }}{% endif %}</td><td class="num">{{ part.amount }}</td></tr>{% empty %}{% if sale.mode %}<tr><td>{{ sale.mode }}</td><td class="num">{{ sale.total }}</td></tr>{% endif %}{% endfor %}
+    {% if sale.tendered %}<tr><td>{% trans "Cash given" %}</td><td class="num">{{ sale.tendered }}</td></tr><tr><td>{% trans "Change" %}</td><td class="num">{{ sale.change }}</td></tr>{% endif %}
+  </table>
+  {% if sale.points_earned %}<p class="slip-line">{% blocktrans count n=sale.points_earned %}{{ n }} point earned on this bill.{% plural %}{{ n }} points earned on this bill.{% endblocktrans %}</p>{% endif %}
+  <p class="slip-line slip-foot">{% trans "Served by" %} {{ sale.sold_by.full_name }}<br>{% trans "Thank you. Keep this slip to bring anything back." %}</p>
+</article>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load i18n %}
+<table class="table table-plain">
+  <thead><tr><th>{% trans "No." %}</th><th>{% trans "Asked" %}</th><th>{% if other == "wanted" %}{% trans "For" %}{% else %}{% trans "Of" %}{% endif %}</th><th class="num">{% trans "Lines" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.number }}</td><td class="date-cell">{{ r.asked_at|date:"j M Y, H:i" }}</td><td>{% if other == "wanted" %}{{ r.wanted_at }}{% else %}{{ r.asked_of }}{% endif %}</td><td class="num">{{ r.lines.all|length }}</td>
+        <td><span class="badge {% if r.status == 'open' %}badge-info{% elif r.status == 'sent' %}badge-success{% elif r.status == 'refused' %}badge-danger{% else %}badge-muted{% endif %}">{{ r.get_status_display }}</span></td>
+        <td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:request' r.pk %}">{% trans "Open" %}</a></td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">{% trans "None." %}</td></tr>{% endfor %}
+  </tbody>
+</table>

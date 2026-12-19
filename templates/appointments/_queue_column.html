@@ -1,0 +1,40 @@
+{% load i18n %}
+<div class="card queue-column">
+  <div class="card-head">
+    <span class="card-title">{{ title }}</span>
+    <span class="badge badge-{{ tone }}">{{ rows|length }}</span>
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for a in rows %}
+        <li class="queue-row">
+          <div class="queue-token">{% if a.token_no %}{{ a.token_no }}{% else %}&mdash;{% endif %}</div>
+          <div class="queue-text">
+            <a class="queue-name" href="{{ a.get_absolute_url }}">{{ a.patient.full_name }}</a>
+            <span class="queue-note">
+              {{ a.start_at|time:"H:i" }} &middot; {{ a.doctor.display_name }}
+              {% if a.is_late %}<span class="badge badge-danger">{% trans "overdue" %}</span>{% endif %}
+              {% if a.waited_minutes %}<span class="queue-wait">{{ a.waited_minutes }}{% trans "m" %}</span>{% endif %}
+            </span>
+          </div>
+          {% if can_change %}
+            <div class="queue-actions">
+              {% if a.status == "booked" or a.status == "confirmed" %}
+                {% include "appointments/_queue_button.html" with a=a action="check-in" label=_("Check in") style="btn-primary" %}
+                {% include "appointments/_queue_button.html" with a=a action="no-show" label=_("No show") style="btn-ghost" %}
+              {% elif a.status == "checked_in" %}
+                {% include "appointments/_queue_button.html" with a=a action="call" label=_("Call") style="btn-primary" %}
+              {% elif a.status == "called" %}
+                {% include "appointments/_queue_button.html" with a=a action="start" label=_("Start") style="btn-primary" %}
+              {% elif a.status == "in_consultation" %}
+                {% include "appointments/_queue_button.html" with a=a action="complete" label=_("Done") style="btn-primary" %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{{ empty }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

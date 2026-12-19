@@ -1,0 +1,35 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Modules for" %} {{ tenant.name }}</h2>
+    <span class="badge">{{ tenant.plan.name|default:"No plan" }}</span>
+  </div>
+  <div class="card-body">
+    <p class="muted">
+      {% trans "By default a hospital gets exactly what its plan includes. An override here wins over the plan, in either direction -- use it for something negotiated, and leave the rest following the plan." %}
+    </p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <table class="table">
+        <thead><tr><th>{% trans "Module" %}</th><th>{% trans "In the plan" %}</th><th>{% trans "This hospital" %}</th></tr></thead>
+        <tbody>
+        {% for field in form %}
+          <tr>
+            <td><strong>{{ field.label }}</strong><br><small class="muted">{{ field.help_text }}</small></td>
+            <td>{% trans "--" %}</td>
+            <td style="width:200px">{{ field }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Save modules" %}</button>
+        <a class="btn btn-ghost" href="{% url 'platform:tenant_detail' tenant.pk %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

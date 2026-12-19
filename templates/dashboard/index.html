@@ -1,0 +1,78 @@
+{% extends "dashboard/base.html" %}
+{% load i18n report_tags %}
+
+{% block content %}
+{% if clock %}{% include "hrm/_clock.html" %}{% endif %}
+{% if tiles %}
+<div class="stat-row">
+  {% for tile in tiles %}
+  <a class="card stat-card stat-link tone-{{ tile.tone }}" href="{{ tile.url }}">
+    <span class="stat-rule"></span>
+    <span class="stat-label">{{ tile.label }}</span>
+    <span class="stat-value">{% if tile.is_money %}{{ tile.value|cash }}{% else %}{{ tile.value }}{% endif %}</span>
+    <span class="stat-hint">{{ tile.hint }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if charts %}
+<div class="grid-2">
+  {% for panel in charts %}
+  <section class="card">
+    <div class="card-head"><h2>{{ panel.title }}</h2><span class="stat-note">{{ panel.note }}</span>{% if panel.url %}<div class="card-actions"><a class="btn btn-ghost btn-sm" href="{{ panel.url }}">{% trans "Open" %}</a></div>{% endif %}</div>
+    <div class="card-body">
+      <div class="chart-box is-small"><canvas data-chart="chart-{{ forloop.counter }}" role="img" aria-label="{{ panel.title }}, {{ panel.note }}"></canvas></div>
+      <details class="chart-figures"><summary>{% trans "Show as a table" %}</summary><div class="table-wrap"><table class="table is-compact table-plain"><tbody>
+        {% for label, value in panel.rows %}<tr><td>{{ label }}</td><td class="num">{% if value is None %}--{% else %}{{ value|floatformat:"-2g" }}{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div></details>
+    </div>
+  </section>
+  {{ panel.chart|json_script:panel.id }}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if sign_in_chart %}
+<div class="grid-2 report-after">
+  <div class="card">
+    <div class="card-head"><h2>{% trans "Sign-ins this week" %}</h2></div>
+    <div class="card-body"><div class="chart-box is-small"><canvas data-chart="sign-in-data" role="img" aria-label="{% trans 'Sign-ins this week' %}"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h2>{% trans "Recent sign-ins" %}</h2>
+      <div class="card-actions"><a class="btn btn-ghost btn-sm" href="{% url 'accounts:login_activity' %}">{% trans "View all" %}</a></div>
+    </div>
+    <div class="card-body tight">
+      {% if recent_logins %}
+        <table class="table is-compact">
+          <thead><tr><th>{% trans "Who" %}</th><th>{% trans "When" %}</th><th>{% trans "Result" %}</th></tr></thead>
+          <tbody>
+            {% for entry in recent_logins %}
+              <tr>
+                <td>{{ entry.user.full_name|default:entry.email_attempted }}</td>
+                <td class="text-muted">{{ entry.created_at|date:"d M, H:i" }}</td>
+                <td><span class="status status-{% if entry.result == 'success' %}ok{% else %}bad{% endif %}">{{ entry.get_result_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><h3>{% trans "No sign-ins recorded yet" %}</h3><p class="small">{% trans "They will appear here as staff start using the system." %}</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{{ sign_in_chart|json_script:"sign-in-data" }}
+{% elif shortcuts %}
+<div class="grid cols-3{% if charts %} report-after{% endif %}">
+  {% for group in shortcuts %}
+    <div class="card">
+      <div class="card-head"><h2>{{ group.text }}</h2></div>
+      <div class="card-body">{% for item in group.children %}<div class="panel-row"><a href="{{ item.href }}">{{ item.text }}</a></div>{% endfor %}</div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

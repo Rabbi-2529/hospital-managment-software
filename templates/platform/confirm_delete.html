@@ -1,0 +1,18 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card narrow">
+  <div class="card-body">
+    <h2>{% trans "Are you sure?" %}</h2>
+    <p class="muted">{% blocktrans with name=object %}"{{ name }}" will be deleted. This cannot be undone.{% endblocktrans %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">{% trans "Delete" %}</button>
+        <a class="btn btn-ghost" href="{% url 'platform:announcement_list' %}">{% trans "Keep it" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

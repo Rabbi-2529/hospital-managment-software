@@ -1,0 +1,5 @@
+{% extends "accounts/_auth_base.html" %}
+{% load i18n %}
+{% block vendor_js %}{% endblock %}
+{% block auth_subtitle %}{% trans "Which hospital?" %}{% endblock %}
+{% block auth_content %}<p class="text-muted">{% trans "Each hospital has its own address for its patient portal. It is on your bill, or the front desk can give it to you." %}</p>{% endblock %}

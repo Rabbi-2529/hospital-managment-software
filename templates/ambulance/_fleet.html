@@ -1,0 +1,16 @@
+{% load i18n %}
+{% for row in fleet %}
+  <div class="panel-row">
+    <div class="panel-row-text">
+      {% if perms.ambulance.view_ambulance %}<a class="panel-row-title" href="{{ row.vehicle.get_absolute_url }}">{{ row.vehicle }}</a>{% else %}<span class="panel-row-title">{{ row.vehicle }}</span>{% endif %}
+      <span class="panel-row-note">
+        {{ row.vehicle.get_kind_display }}{% if row.vehicle.driver %}, {{ row.vehicle.driver }}{% endif %}.
+        {% if row.out %}<a href="{{ row.out.get_absolute_url }}">{{ row.out }}</a> {% blocktrans with to=row.out.to_place when=row.out.ends_at|date:"H:i" %}to {{ to }}, due back {{ when }}{% endblocktrans %}{% elif row.upkeep %}{{ row.upkeep.what }}{% endif %}
+        {% if row.next %}{% blocktrans with when=row.next.wanted_at|date:"j M, H:i" %}Next at {{ when }}.{% endblocktrans %}{% endif %}
+        {% for label, day, over in row.papers %}<strong>{{ label }}: {% if over %}{% blocktrans with d=day|date:"j M Y" %}ran out {{ d }}{% endblocktrans %}{% else %}{% blocktrans with d=day|date:"j M Y" %}until {{ d }}{% endblocktrans %}{% endif %}.</strong> {% endfor %}
+        {% if row.service.over %}<strong>{% trans "Service is due." %}</strong>{% endif %}
+      </span>
+    </div>
+    <span class="badge {{ row.css }}">{{ row.state }}</span>
+  </div>
+{% empty %}<p class="text-muted">{% trans "No vehicles are set up yet." %}</p>{% endfor %}

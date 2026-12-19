@@ -1,0 +1,76 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ invoice.number }}</h2>
+      <span class="badge">{{ invoice.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Hospital" %}</dt>
+        <dd><a href="{% url 'platform:tenant_detail' invoice.tenant_id %}">{{ invoice.tenant.name }}</a></dd>
+        <dt>{% trans "Plan" %}</dt><dd>{{ invoice.plan.name }}</dd>
+        <dt>{% trans "Period" %}</dt>
+        <dd>{{ invoice.period_start|date:"d M Y" }} &ndash; {{ invoice.period_end|date:"d M Y" }}</dd>
+        <dt>{% trans "Issued" %}</dt><dd>{{ invoice.issued_on|date:"d M Y" }}</dd>
+        <dt>{% trans "Due" %}</dt><dd>{{ invoice.due_on|date:"d M Y" }}</dd>
+        <dt>{% trans "Amount" %}</dt><dd>{{ invoice.amount }}</dd>
+        <dt>{% trans "Total" %}</dt><dd><strong>{{ invoice.total }} {{ invoice.currency }}</strong></dd>
+        <dt>{% trans "Paid" %}</dt><dd>{{ invoice.paid_amount }}</dd>
+        <dt>{% trans "Balance" %}</dt><dd><strong>{{ invoice.balance }}</strong></dd>
+      </dl>
+
+      {% if perms.subscriptions.change_platforminvoice and not invoice.payments.all %}
+        <form method="post" action="{% url 'platform:invoice_void' invoice.pk %}"
+              onsubmit="return confirm('{% trans "Void this invoice?" %}')">
+          {% csrf_token %}
+          <button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Void invoice" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Record a payment" %}</h2></div>
+    <div class="card-body">
+      {% if invoice.is_settled %}
+        <p class="muted">{% trans "This invoice is settled." %}</p>
+      {% elif perms.subscriptions.add_platformpayment %}
+        <form method="post" action="{% url 'platform:invoice_pay' invoice.pk %}" novalidate>
+          {% csrf_token %}
+          {% for field in payment_form %}
+            <div class="form-row">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <p class="muted">
+            {% trans "Settling an invoice in full moves the hospital's paid-until date to the end of the period it covers." %}
+          </p>
+          <button class="btn btn-primary" type="submit">{% trans "Record payment" %}</button>
+        </form>
+      {% endif %}
+
+      {% if payments %}
+        <h3 class="muted">{% trans "Payments so far" %}</h3>
+        <table class="table table-plain">
+          <tbody>
+          {% for payment in payments %}
+            <tr>
+              <td>{{ payment.paid_on|date:"d M Y" }}</td>
+              <td>{{ payment.get_method_display }}</td>
+              <td class="muted">{{ payment.reference }}</td>
+              <td class="text-end">{{ payment.amount }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

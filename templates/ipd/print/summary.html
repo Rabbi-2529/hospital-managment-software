@@ -1,0 +1,34 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if not summary.signed_at %}<p class="sheet-draft">{% trans "DRAFT — not signed" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Discharge summary" %}</h1>
+{% include "ipd/print/_patient.html" %}
+
+{% if summary.final_diagnosis %}<section class="sheet-block"><h3>{% trans "Final diagnosis" %}</h3><p><strong>{{ summary.final_diagnosis|linebreaksbr }}</strong></p></section>{% endif %}
+{% if admission.outcome %}<section class="sheet-block"><h3>{% trans "Outcome" %}</h3><p>{{ admission.get_outcome_display }}</p></section>{% endif %}
+{% if summary.history %}<section class="sheet-block"><h3>{% trans "History and findings on admission" %}</h3><p>{{ summary.history|linebreaksbr }}</p></section>{% endif %}
+{% if summary.investigations %}<section class="sheet-block"><h3>{% trans "Investigations" %}</h3><p>{{ summary.investigations|linebreaksbr }}</p></section>{% endif %}
+{% if summary.procedures %}<section class="sheet-block"><h3>{% trans "Operations and procedures" %}</h3><p>{{ summary.procedures|linebreaksbr }}</p></section>{% endif %}
+{% if summary.course %}<section class="sheet-block"><h3>{% trans "Course in hospital" %}</h3><p>{{ summary.course|linebreaksbr }}</p></section>{% endif %}
+{% if summary.condition %}<section class="sheet-block"><h3>{% trans "Condition on leaving" %}</h3><p>{{ summary.condition|linebreaksbr }}</p></section>{% endif %}
+{% if medicines %}
+  <section class="sheet-rx">
+    <p class="rx-symbol">&#8478;</p>
+    <ol class="rx-print">
+      {% for m in medicines %}
+        <li><p class="rx-print-name">{{ m.written_as }}</p><p class="rx-print-directions">{{ m.directions }}</p></li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}
+{% if summary.advice %}<section class="sheet-block"><h3>{% trans "Advice" %}</h3><p>{{ summary.advice|linebreaksbr }}</p></section>{% endif %}
+{% if summary.follow_up_on %}
+  <p class="sheet-followup">{% trans "Come back on" %} <strong>{{ summary.follow_up_on|date:"l j F Y" }}</strong>{% if summary.follow_up_note %} &mdash; {{ summary.follow_up_note }}{% endif %}</p>
+{% elif summary.follow_up_note %}
+  <p class="sheet-followup">{{ summary.follow_up_note }}</p>
+{% endif %}
+{% include "ipd/print/_signature.html" with signed=summary %}
+{% endblock %}

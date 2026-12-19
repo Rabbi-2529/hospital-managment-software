@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "billing/_counter.html" %}
+  <a class="btn btn-secondary" href="{% url 'billing:bills' %}">{% trans "All bills" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem"><div class="card-body">
+  <form method="get" class="table-toolbar">
+    <div style="flex:1;min-width:260px">
+      {{ find.patient }}
+    </div>
+    <button class="btn btn-primary" type="submit">{% trans "Open their account" %}</button>
+  </form>
+</div></div>
+<div class="stat-row">
+  {% if figures %}<a class="card stat-card tone-success" href="{{ shift.get_absolute_url }}"><span class="stat-rule"></span><span class="stat-label">{% trans "In my drawer" %}</span><span class="stat-value">{{ figures.expected }}</span></a>{% endif %}
+  {% if perms.billing.approve_bill %}<a class="card stat-card tone-warning" href="{% url 'billing:bills' %}?show=discount"><span class="stat-rule"></span><span class="stat-label">{% trans "Discounts to approve" %}</span><span class="stat-value">{{ discounts }}</span></a>{% endif %}
+  {% if perms.billing.approve_refund %}<a class="card stat-card tone-warning" href="{% url 'billing:refunds' %}?show=asked"><span class="stat-rule"></span><span class="stat-label">{% trans "Refunds to approve" %}</span><span class="stat-value">{{ refunds }}</span></a>{% endif %}
+  {% if perms.billing.pay_refund %}<a class="card stat-card tone-info" href="{% url 'billing:refunds' %}?show=approved"><span class="stat-rule"></span><span class="stat-label">{% trans "Refunds to pay out" %}</span><span class="stat-value">{{ to_pay_out }}</span></a>{% endif %}
+  {% if perms.billing.change_claim %}<a class="card stat-card tone-warning" href="{% url 'billing:claims' %}?show=prepare"><span class="stat-rule"></span><span class="stat-label">{% trans "Claims to send" %}</span><span class="stat-value">{{ claims_to_send }}</span></a>{% endif %}
+  {% if perms.billing.view_claim %}<a class="card stat-card" href="{% url 'billing:claims' %}?show=late"><span class="stat-rule"></span><span class="stat-label">{% trans "Claims overdue" %}</span><span class="stat-value">{{ late_claims }}</span></a>{% endif %}
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Not billed yet" %}</span></div>
+    <div class="card-body">
+      {% for row in waiting %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% url 'billing:account' row.patient_id %}">{{ row.patient.full_name }}</a>
+            <span class="panel-row-note">{{ row.patient.mrn }}, {% blocktrans count n=row.charges|length %}{{ n }} charge{% plural %}{{ n }} charges{% endblocktrans %}</span>
+          </div>
+          <strong>{{ row.total }}</strong>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Everybody seen since yesterday has been billed." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Started and not issued" %}</span></div>
+    <div class="card-body">
+      {% for bill in drafts %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{{ bill.get_absolute_url }}">{{ bill.patient.full_name }}</a>
+            <span class="panel-row-note">{{ bill }}, {{ bill.get_kind_display }}{% if bill.discount_state == "waiting" %}, {% trans "discount waiting for approval" %}{% endif %}</span>
+          </div>
+          <strong>{{ bill.total }}</strong>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "None." %}</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

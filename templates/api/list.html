@@ -1,0 +1,9 @@
+{% extends "core/table_page.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-ghost" href="{{ docs_url }}">{% trans "How to use the API" %}</a>{% if in_plan %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+{% if not in_plan %}<div class="alert alert-warning">{% trans "Your plan does not include the API, so nothing here works at the moment." %}</div>{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# The error pages. Their own layout: they are reached signed out, from the public site, #}
+{# and with the dashboard's own data missing, and must still show. #}
+{% block body %}
+<main class="error-page">
+  <div class="card error-card">
+    {% block content %}{% endblock %}
+    <p class="error-back"><a href="/">{% trans "Back to the start" %}</a></p>
+  </div>
+</main>
+{% endblock %}

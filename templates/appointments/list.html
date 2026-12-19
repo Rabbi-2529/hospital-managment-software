@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'appointments:calendar' %}">{% trans "Calendar" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'appointments:book' %}">{% trans "Book" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Open today" %}</p><p class="stat-value">{{ today_count }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Waiting now" %}</p><p class="stat-value">{{ waiting_count }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Queue" %}</p>
+    <a class="btn btn-secondary btn-sm" href="{% url 'appointments:queue' %}">{% trans "Open the queue" %}</a>
+  </div></div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <input type="date" id="filter-day" class="form-control" style="max-width:170px">
+      <select id="filter-doctor" class="form-select" style="max-width:240px">
+        <option value="">{% trans "Every doctor" %}</option>
+        {% for d in doctors %}<option value="{{ d.pk }}">{{ d.display_name }}</option>{% endfor %}
+      </select>
+      <select id="filter-status" class="form-select" style="max-width:190px">
+        <option value="">{% trans "Any status" %}</option>
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="appointment-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "When" %}</th><th>{% trans "Patient" %}</th><th>{% trans "MRN" %}</th>
+          <th>{% trans "Doctor" %}</th><th>{% trans "Branch" %}</th><th>{% trans "Kind" %}</th>
+          <th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#appointment-table", {
+      url: "{% url 'appointments:data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "start_at" }, { data: "patient" }, { data: "mrn" }, { data: "doctor" },
+        { data: "branch" }, { data: "visit_kind" },
+        { data: "status", render: function (s) {
+            return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) {
+        d.day = document.getElementById("filter-day").value;
+        d.doctor = document.getElementById("filter-doctor").value;
+        d.status = document.getElementById("filter-status").value;
+      }
+    });
+    ["filter-day", "filter-doctor", "filter-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

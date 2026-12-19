@@ -1,0 +1,10 @@
+{% extends "errors/_base.html" %}
+{% load i18n %}
+
+{% block title %}400 &mdash; {% trans "Bad request" %}{% endblock %}
+
+{% block content %}
+<p class="err-code">400</p>
+<h1>{% trans "Bad request" %}</h1>
+<p class="muted">{% trans "That request could not be understood." %}</p>
+{% endblock %}

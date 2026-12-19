@@ -1,0 +1,13 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+
+{% block actions %}{% if portal.allow_booking %}<a class="btn btn-primary" href="{% url 'portal:book' slug %}">{% trans "Book an appointment" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+{% if owed %}<section class="card"><div class="card-head"><h2>{% trans "To pay" %}</h2></div><div class="card-body">{% for bill in owed %}{% include "portal/_owed.html" %}{% endfor %}</div></section>{% endif %}
+<section class="card"><div class="card-head"><h2>{% trans "Coming up" %}</h2></div><div class="card-body">
+  {% for row in coming %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.start_at|date:"l, j M Y, g:i A" }}</span><span class="panel-row-note">{{ row.doctor.display_name }}, {{ row.branch.name }}</span></div></div>
+  {% empty %}<p class="text-muted">{% trans "No appointments booked." %}</p>{% endfor %}
+</div></section>
+<section class="card"><div class="card-head"><h2>{% trans "Newest reports and prescriptions" %}</h2></div><div class="card-body">{% include "portal/_papers.html" %}</div></section>
+{% endblock %}

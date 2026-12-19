@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ row.leave_type }}</span><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Who" %}</dt><dd>{% if sees_person %}<a href="{{ row.employee.get_absolute_url }}">{{ row.employee.full_name }}</a>{% else %}{{ row.employee.full_name }}{% endif %}</dd>
+      <dt>{% trans "When" %}</dt><dd>{{ row.from_date|date:"D, j M Y" }}{% if row.to_date != row.from_date %} - {{ row.to_date|date:"D, j M Y" }}{% endif %}</dd>
+      <dt>{% trans "Days" %}</dt><dd>{{ row.days }}</dd>
+      <dt>{% trans "Why" %}</dt><dd>{{ row.reason }}</dd>
+      {% if balance and row.leave_type.is_paid %}<dt>{% trans "Left this year" %}</dt><dd>{{ balance.left }}</dd>{% endif %}
+      <dt>{% trans "Asked" %}</dt><dd>{{ row.asked_at|date:"j M Y, H:i" }}{% if row.asked_by %}, {{ row.asked_by.full_name }}{% endif %}</dd>
+      {% if row.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ row.decided_at|date:"j M Y, H:i" }}{% if row.decided_by %}, {{ row.decided_by.full_name }}{% endif %}{% if row.decision_note %}. {{ row.decision_note }}{% endif %}</dd>{% endif %}
+      {% if row.clinic_leave_id %}<dt>{% trans "Clinic" %}</dt><dd>{% trans "Closed in the appointment book for these days." %}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if may_decide or may_cancel %}
+  <div class="card"><div class="card-head"><span class="card-title">{% if may_decide %}{% trans "Decide" %}{% else %}{% trans "Call it off" %}{% endif %}</span></div><div class="card-body">
+    {% if patients %}<div class="alert alert-warning">{% blocktrans count n=patients %}{{ n }} patient is booked with them on these days. Move them first, or ask the front desk to.{% plural %}{{ n }} patients are booked with them on these days. Move them first, or ask the front desk to.{% endblocktrans %}</div>{% endif %}
+    {% if may_decide and others %}<p>{% trans "Also away from the same department:" %}</p>{% for other in others %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ other.employee.full_name }}</span><span class="panel-row-note">{{ other.from_date|date:"j M" }} - {{ other.to_date|date:"j M" }}</span></div></div>{% endfor %}{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="form-row"><label class="form-label" for="note">{% trans "Note, or why not" %}</label><input class="form-control" id="note" name="note" maxlength="200"></div>
+      <div class="button-row">
+        {% if may_decide %}<button class="btn btn-primary" name="action" value="approve" type="submit">{% trans "Approve" %}</button><button class="btn btn-danger-ghost" name="action" value="refuse" type="submit">{% trans "Refuse" %}</button>{% endif %}
+        {% if may_cancel %}<button class="btn btn-ghost" name="action" value="cancel" type="submit">{% trans "Cancel the leave" %}</button>{% endif %}
+      </div>
+    </form>
+  </div></div>
+  {% endif %}
+</div>
+{% endblock %}

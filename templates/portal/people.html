@@ -1,0 +1,11 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+{% if links %}<section class="card"><div class="card-body">{% for link in links %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ link.patient.full_name }}</span><span class="panel-row-note">{{ link.patient.mrn }}{% if link.until %}, {% blocktrans with day=link.until|date:"j M Y" %}until they turn 18 on {{ day }}{% endblocktrans %}{% endif %}</span></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="choose"><button class="btn btn-secondary btn-sm" name="patient" value="{{ link.patient_id }}" type="submit">{% trans "Open" %}</button></form></div>{% endfor %}</div></section>
+{% else %}<p>{% trans "Your account is ready. Now tell us whose records you want to see: choose the one that fits." %}</p>{% endif %}
+<div class="grid cols-2 portal-add">
+  <form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="claim"><div class="card-head"><h2>{% trans "Been here before" %}</h2></div><div class="card-body"><p class="form-hint">{% trans "Your telephone or email has to be the one the hospital has on that record." %}</p>{% include "portal/_fields.html" with form=claim_form %}<button class="btn btn-primary" type="submit">{% trans "Find it" %}</button></div></form>
+  <form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="new"><div class="card-head"><h2>{% trans "Never been here" %}</h2></div><div class="card-body">{% include "portal/_fields.html" with form=new_form %}<button class="btn btn-primary" type="submit">{% trans "Register" %}</button></div></form>
+  <form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="invite"><div class="card-head"><h2>{% trans "Have a code from the desk" %}</h2></div><div class="card-body"><p class="form-hint">{% trans "For a husband, wife, parent or anybody else who is grown up. They ask for it at the desk." %}</p>{% include "portal/_fields.html" with form=invite_form %}<button class="btn btn-primary" type="submit">{% trans "Use it" %}</button></div></form>
+</div>
+{% endblock %}

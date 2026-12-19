@@ -1,0 +1,6 @@
+{% extends "accounts/_auth_base.html" %}
+{% load i18n %}
+{% block vendor_js %}{% endblock %}
+{% block title %}{{ brand.site_name }}{% endblock %}
+{% block auth_subtitle %}{% trans "The patient portal is not open" %}{% endblock %}
+{% block auth_content %}<p class="text-muted">{% trans "This hospital does not offer it just now." %}{% if brand.hotline %} {% trans "Please ring" %} <a href="tel:{{ brand.hotline }}">{{ brand.hotline }}</a>.{% endif %}</p>{% endblock %}

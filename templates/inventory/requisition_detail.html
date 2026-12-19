@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ row.number }}</span><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "For" %}</dt><dd>{{ row.department }}</dd>
+        <dt>{% trans "From" %}</dt><dd>{{ row.store }}</dd>
+        <dt>{% trans "Asked" %}</dt><dd>{{ row.asked_at|date:"j M Y, H:i" }}, {{ row.asked_by.full_name|default:"--" }}</dd>
+        {% if row.needed_by %}<dt>{% trans "Needed by" %}</dt><dd>{{ row.needed_by|date:"j M Y" }}</dd>{% endif %}
+        {% if row.reason %}<dt>{% trans "What it is for" %}</dt><dd>{{ row.reason }}</dd>{% endif %}
+        {% if row.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ row.decided_at|date:"j M Y, H:i" }}, {{ row.decided_by.full_name|default:"--" }}{% if row.decision_note %}. {{ row.decision_note }}{% endif %}</dd>{% endif %}
+      </dl>
+      <div class="table-wrap" style="margin-top:1rem">
+        <table class="table table-plain">
+          <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Unit" %}</th><th class="num">{% trans "In stock" %}</th><th class="num">{% trans "Asked for" %}</th><th class="num">{% trans "Approved" %}</th><th class="num">{% trans "Given out" %}</th>{% if can_approve or can_issue %}<th>{% if can_approve %}{% trans "Approve" %}{% else %}{% trans "Hand over" %}{% endif %}</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for line in lines %}
+              <tr><td>{{ line.item }}</td><td>{{ line.item.unit|default_if_none:"" }}</td><td class="num">{{ line.held }}</td><td class="num">{{ line.asked }}</td>
+                <td class="num">{% if row.status == "asked" or row.status == "refused" %}--{% else %}{{ line.approved }}{% endif %}</td><td class="num">{{ line.issued }}</td>
+                {% if can_approve or can_issue %}<td><input type="number" min="0" name="line-{{ line.pk }}" value="{{ line.ready }}" class="form-control" style="max-width:110px" aria-label="{{ line.item }}"></td>{% endif %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can_approve %}
+        <div class="table-toolbar" style="margin-top:1rem">
+          <input type="text" name="note" maxlength="200" value="{{ typed.note }}" class="form-control" style="max-width:320px" aria-label="{% trans 'Note' %}" placeholder="{% trans 'note, or why it is refused' %}">
+          <button class="btn btn-primary" name="action" value="approve" type="submit">{% trans "Approve" %}</button>
+          <button class="btn btn-danger-ghost" name="action" value="refuse" type="submit">{% trans "Refuse" %}</button>
+        </div>
+      {% elif row.status == "asked" and is_mine %}
+        <p class="form-hint">{% trans "Waiting for somebody else to approve it." %}</p>
+      {% endif %}
+      {% if can_issue %}
+        <div class="table-toolbar" style="margin-top:1rem">
+          <input type="text" name="received_by_name" maxlength="120" value="{{ typed.received_by_name }}" class="form-control" style="max-width:280px" aria-label="{% trans 'Collected by' %}" placeholder="{% trans 'who collected it' %}">
+          <button class="btn btn-primary" name="action" value="issue" type="submit">{% trans "Hand over" %}</button>
+        </div>
+      {% endif %}
+      {% if can_withdraw %}<button class="btn btn-ghost btn-sm" name="action" value="withdraw" type="submit" style="margin-top:.75rem">{% trans "Withdraw this request" %}</button>{% endif %}
+    </div>
+  </div>
+</form>
+{% if can_issue and row.status == "part" %}
+  <div class="card" style="margin-top:1.25rem"><div class="card-body">
+    <form method="post" class="table-toolbar">
+      {% csrf_token %}
+      <span>{% trans "The rest is not coming?" %}</span>
+      <input type="text" name="note" maxlength="200" required class="form-control" style="max-width:280px" aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}">
+      <button class="btn btn-secondary btn-sm" name="action" value="close" type="submit">{% trans "Close it" %}</button>
+    </form>
+  </div></div>
+{% endif %}
+{% if issues %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Handed over" %}</span></div>
+    <div class="card-body">
+      {% for issue in issues %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <span class="panel-row-title">{{ issue.number }}</span>
+            <span class="panel-row-note">{{ issue.issued_at|date:"j M Y, H:i" }}, {% blocktrans with who=issue.received_by_name by=issue.issued_by.full_name %}to {{ who }}, by {{ by }}{% endblocktrans %}. {% for line in issue.lines.all %}{{ line.quantity }} {{ line.item }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+          </div>
+          <a class="btn btn-ghost btn-xs panel-row-action" href="{% url 'inventory:issue_print' issue.pk %}" target="_blank">{% trans "Print" %}</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

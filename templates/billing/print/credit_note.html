@@ -1,0 +1,14 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Credit note" %} {{ note.number }}</h1>
+{% include "billing/print/_patient.html" with patient=note.bill.patient when=note.written_at %}
+<p class="sheet-note">{% blocktrans with bill=note.bill reason=note.reason %}Against bill {{ bill }}: {{ reason }}{% endblocktrans %}</p>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "For" %}</th><th class="num">{% trans "Charged" %}</th><th class="num">{% trans "Credited" %}</th></tr></thead>
+  <tbody>{% for row in note.lines.all %}<tr><td>{{ row.line.description }}</td><td class="num">{{ row.line.amount }}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}<tr><th colspan="2">{% trans "Total" %}</th><th class="num sheet-value">{{ note.amount }}</th></tr></tbody>
+</table>
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ note.written_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Billing" %}</p></div></footer>
+{% endblock %}

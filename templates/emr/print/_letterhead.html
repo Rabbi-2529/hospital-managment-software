@@ -1,0 +1,29 @@
+{% load i18n %}
+{% comment %}
+The top of every printed clinical document. One partial, so the hospital's name,
+address and hotline are the same on a prescription, a certificate and a lab report
+-- and so changing the letterhead is one edit rather than five.
+{% endcomment %}
+<header class="sheet-head">
+  <div class="sheet-brand">
+    {% if brand.logo %}<img src="{{ brand.logo.url }}" alt="" class="sheet-logo">{% endif %}
+    <div>
+      <p class="sheet-name">{{ brand.site_name }}</p>
+      {% if brand.address %}<p class="sheet-address">{{ brand.address }}</p>{% endif %}
+      <p class="sheet-contact">
+        {% if brand.hotline %}{% trans "Hotline" %}: {{ brand.hotline }}{% endif %}
+        {% if brand.email %} &middot; {{ brand.email }}{% endif %}
+      </p>
+    </div>
+  </div>
+  {% if doctor %}
+    <div class="sheet-doctor">
+      <p class="sheet-doctor-name">{{ doctor_name|default:doctor.display_name }}</p>
+      <p class="sheet-doctor-line">{{ doctor_qualifications|default:doctor.qualifications }}</p>
+      {% if doctor.speciality_names %}<p class="sheet-doctor-line">{{ doctor.speciality_names }}</p>{% endif %}
+      {% if doctor_registration or doctor.registration_no %}
+        <p class="sheet-doctor-line">{% trans "Reg." %} {{ doctor_registration|default:doctor.registration_no }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</header>

@@ -1,0 +1,23 @@
+{% load i18n %}
+<div class="card queue-column">
+  <div class="card-head">
+    <span class="card-title">{{ title }}</span>
+    <span class="text-muted small">{{ note }}</span>
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for study in rows %}
+        <li class="queue-row">
+          <span class="queue-token">{{ study.scheduled_for|date:"H:i" }}</span>
+          <div class="queue-text">
+            <a class="queue-name" href="{% url 'radiology:detail' study.pk %}">{{ study.patient.full_name }}</a>
+            <span class="queue-note">{{ study.procedure.name }} &middot; {% trans "until" %} {{ study.ends_at|date:"H:i" }}</span>
+            <span class="badge {{ study.status_class }}">{{ study.get_status_display }}</span>
+          </div>
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{% trans "Free all day." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

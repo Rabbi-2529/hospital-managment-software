@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.reports.add_reportschedule %}<a class="btn btn-secondary" href="{% url 'reports:schedule_add' %}">{% trans "Send one by email" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid cols-2">
+  {% for group, reports in groups %}
+  <section class="card">
+    <div class="card-head"><h2>{{ group }}</h2></div>
+    <div class="card-body">
+      {% for report in reports %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'reports:report' report.key %}">{{ report.title }}</a><span class="panel-row-note">{{ report.about }}</span></div></div>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% if schedules %}
+<div class="card report-after"><div class="card-head"><h2>{% trans "Sent by email" %}</h2></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Report" %}</th><th>{% trans "When" %}</th><th>{% trans "Branch" %}</th><th>{% trans "To" %}</th><th>{% trans "Last time" %}</th><th></th></tr></thead>
+  <tbody>{% for row in schedules %}<tr>
+    <td>{{ row.title }}{% if not row.is_active %} <span class="badge badge-muted">{% trans "Stopped" %}</span>{% endif %}</td>
+    <td>{{ row.get_often_display }}{% if row.often == "weekly" %}, {{ row.get_weekday_display }}{% endif %}</td>
+    <td>{{ row.branch|default_if_none:_("All branches") }}</td>
+    <td>{% for person in row.people.all %}{{ person.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{% if not row.last %}<span class="text-muted">{% trans "Not yet" %}</span>{% elif row.last.error %}<span class="badge badge-danger">{% trans "Problem" %}</span> {{ row.last.error }}{% else %}{{ row.last.created_at|date:"j M Y, H:i" }}{% endif %}</td>
+    <td class="text-end">{% if perms.reports.change_reportschedule %}<a class="btn btn-ghost btn-xs" href="{% url 'reports:schedule' row.pk %}">{% trans "Open" %}</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endif %}
+{% endblock %}

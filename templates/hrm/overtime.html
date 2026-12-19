@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<p class="text-muted">{% trans "Type how many minutes to pay for. Nought turns it down. A row left empty stays here." %}{% if rows %} <button class="btn btn-ghost btn-sm" type="button" id="fill-all">{% trans "Fill in all of it" %}</button>{% endif %}</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="table table-plain attendance-table">
+    <thead><tr><th>{% trans "Who" %}</th><th>{% trans "Day" %}</th><th>{% trans "Came and left" %}</th><th class="text-end">{% trans "After hours" %}</th><th>{% trans "Pay for (minutes)" %}</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.employee.full_name }}<br><span class="text-muted small">{{ row.employee.department|default_if_none:"" }}</span></td><td>{{ row.on_date|date:"D, j M Y" }}</td><td>{{ row.came_at|date:"H:i" }} - {{ row.left_at|date:"H:i" }}{% if row.shift %} <span class="text-muted small">{{ row.shift }}</span>{% endif %}</td><td class="text-end">{% blocktrans with n=row.extra_minutes h=row.extra_hours %}{{ n }} min ({{ h }} h){% endblocktrans %}</td><td><input class="form-control" type="number" min="0" max="{{ row.extra_minutes }}" name="pay_{{ row.pk }}" aria-label="{% trans 'Pay for' %}, {{ row.employee.full_name }}"></td></tr>{% empty %}<tr><td colspan="5" class="text-muted">{% trans "There is none waiting." %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% if count > 200 %}<p class="text-muted small">{% blocktrans %}The oldest 200 of {{ count }}.{% endblocktrans %}</p>{% endif %}</div></div>
+  {% if rows %}<div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>{% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}<script>
+  (function () {
+    var button = document.getElementById("fill-all");
+    if (button) button.addEventListener("click", function () { document.querySelectorAll(".attendance-table input[max]").forEach(function (box) { if (!box.value) box.value = box.max; }); });
+  })();
+</script>{% endblock %}

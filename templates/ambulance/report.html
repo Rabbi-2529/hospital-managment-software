@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="inline-form"><input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="{% trans 'From' %}"><input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="{% trans 'To' %}"><button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button></form>
+</div></div>
+<div class="card"><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Vehicle" %}</th><th class="text-end">{% trans "Trips" %}</th><th class="text-end">{% trans "km" %}</th><th class="text-end">{% trans "Litres" %}</th><th class="text-end">{% trans "km a litre" %}</th><th class="text-end">{% trans "Charged" %}</th><th class="text-end">{% trans "Fuel" %}</th><th class="text-end">{% trans "Upkeep" %}</th><th class="text-end">{% trans "Left" %}</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td>{% if perms.ambulance.view_ambulance %}<a href="{{ row.vehicle.get_absolute_url }}">{{ row.vehicle }}</a>{% else %}{{ row.vehicle }}{% endif %}</td><td class="text-end">{{ row.trips }}</td><td class="text-end">{{ row.km }}</td><td class="text-end">{{ row.litres }}</td><td class="text-end">{{ row.per_litre|default_if_none:"--" }}</td><td class="text-end">{{ row.charged }}</td><td class="text-end">{{ row.fuel }}</td><td class="text-end">{{ row.upkeep }}</td><td class="text-end">{{ row.left }}</td></tr>{% empty %}<tr><td colspan="9" class="text-muted">{% trans "No vehicles are set up yet." %}</td></tr>{% endfor %}</tbody>
+  {% if rows %}<tfoot><tr><th>{% trans "Total" %}</th><th class="text-end">{{ total.trips }}</th><th class="text-end">{{ total.km }}</th><th class="text-end">{{ total.litres }}</th><th></th><th class="text-end">{{ total.charged }}</th><th class="text-end">{{ total.fuel }}</th><th class="text-end">{{ total.upkeep }}</th><th class="text-end">{{ total.left }}</th></tr></tfoot>{% endif %}
+</table></div>
+<p class="text-muted small">{% trans "Drivers' pay is not counted here. It is in the payroll." %}</p></div></div>
+{% if kinds %}<div class="card"><div class="card-head"><span class="card-title">{% trans "What for" %}</span></div><div class="card-body">{% for label, count in kinds %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ label }}</span></div><strong>{{ count }}</strong></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

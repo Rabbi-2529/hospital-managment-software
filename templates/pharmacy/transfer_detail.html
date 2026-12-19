@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ transfer.from_store }} &rarr; {{ transfer.to_store }}</span><span class="badge {{ transfer.status_class }}">{{ transfer.get_status_display }}</span></div>
+  <div class="card-body">
+    <p class="form-hint">{% blocktrans with who=transfer.sent_by.full_name when=transfer.sent_at|date:"j M Y, H:i" %}Sent by {{ who }}, {{ when }}.{% endblocktrans %}
+      {% if transfer.closed_at %}{% blocktrans with state=transfer.get_status_display who=transfer.closed_by.full_name when=transfer.closed_at|date:"j M Y, H:i" %}{{ state }}: {{ who }}, {{ when }}.{% endblocktrans %}{% endif %} {{ transfer.note }}</p>
+    <div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th class="num">{% trans "Units" %}</th></tr></thead>
+        <tbody>{% for line in lines %}<tr><td>{{ line.batch.medicine.label }}</td><td>{{ line.batch.batch_no }}</td><td class="date-cell">{{ line.batch.expires_on|date:"j M Y" }}</td><td class="num">{{ line.quantity }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% if can_close and transfer.status == "sent" %}
+      <form method="post" class="button-row">{% csrf_token %}
+        <button class="btn btn-primary" name="received" value="1" type="submit">{% blocktrans with store=transfer.to_store %}It has arrived in {{ store }}{% endblocktrans %}</button>
+        <button class="btn btn-ghost" name="cancel" value="1" type="submit">{% blocktrans with store=transfer.from_store %}Put it back in {{ store }}{% endblocktrans %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

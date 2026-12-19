@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.billing.view_settlement %}<a class="btn btn-secondary" href="{% url 'billing:settlements' %}">{% trans "Payments from insurers" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+{% if owed %}
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "What they owe us, from the day each claim was sent" %}</span></div>
+    <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+      <thead><tr><th>{% trans "Payer" %}</th><th class="num">{% trans "Claims" %}</th><th class="num">{% trans "Overdue" %}</th>{% for age in owed.0.ages %}<th class="num">{{ age.label }}</th>{% endfor %}<th class="num">{% trans "Total" %}</th><th></th></tr></thead>
+      <tbody>{% for row in owed %}<tr><td>{{ row.payer }}</td><td class="num">{{ row.claims }}</td><td class="num">{{ row.late }}</td>{% for age in row.ages %}<td class="num">{{ age.amount }}</td>{% endfor %}<td class="num"><strong>{{ row.total }}</strong></td><td>{% if perms.billing.add_settlement %}<a class="btn btn-ghost btn-xs" href="{% url 'billing:settlement_add' row.payer.pk %}">{% trans "They have paid" %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </div>
+{% endif %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'preauth' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=preauth">{% trans "Waiting for pre-authorisation" %}</a>
+    <a class="btn btn-sm {% if show == 'prepare' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=prepare">{% trans "To send" %}</a>
+    <a class="btn btn-sm {% if show == 'submitted' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=submitted">{% trans "Sent" %}</a>
+    <a class="btn btn-sm {% if show == 'queried' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=queried">{% trans "Questions" %}</a>
+    <a class="btn btn-sm {% if show == 'late' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=late">{% trans "Overdue" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="claim-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Patient" %}</th><th>{% trans "Payer" %}</th><th>{% trans "Bill" %}</th><th>{% trans "Claimed" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Owed" %}</th><th>{% trans "Pay by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#claim-table", {
+    url: "{% url 'billing:claims_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "patient" }, { data: "payer" }, { data: "bill", defaultContent: "" },
+      { data: "claimed", searchable: false, className: "text-end" }, { data: "settled", searchable: false, className: "text-end" },
+      { data: "balance", orderable: false, searchable: false, className: "text-end" }, { data: "due_on", searchable: false, defaultContent: "" },
+      { data: "status", searchable: false, render: HMS.badge }, { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

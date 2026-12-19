@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'theatre:list' %}">{% trans "All operations" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'theatre:add' %}">{% trans "Ask for an operation" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <a class="btn btn-ghost btn-sm" href="?day={{ before|date:'Y-m-d' }}" aria-label="{% trans 'The day before' %}">&larr;</a>
+      <input type="date" name="day" value="{{ day|date:'Y-m-d' }}" class="form-control" style="max-width:180px" onchange="this.form.submit()" aria-label="{% trans 'Day' %}">
+      <a class="btn btn-ghost btn-sm" href="?day={{ after|date:'Y-m-d' }}" aria-label="{% trans 'The day after' %}">&rarr;</a>
+      {% if not is_today %}<a class="btn btn-ghost btn-sm" href="?">{% trans "Today" %}</a>{% endif %}
+      <div class="spacer"></div><strong>{{ day|date:"l, j F Y" }}</strong>
+    </form>
+    {% if plan.rows %}
+      <div class="table-wrap"><div class="diary" style="--step:{{ plan.step }}%">
+        <div class="diary-row diary-hours"><span class="diary-name"></span>
+          <div class="diary-track">{% for hour in plan.hours %}<span class="diary-hour" style="left:{{ hour.left }}%">{{ hour.label }}</span>{% endfor %}</div></div>
+        {% for row in plan.rows %}
+          <div class="diary-row">
+            <span class="diary-name">{{ row.theatre.name }}<small class="text-muted">{{ row.theatre.branch.name }}</small></span>
+            <div class="diary-track diary-lane">
+              {% if plan.now is not None %}<span class="diary-now" style="left:{{ plan.now }}%"></span>{% endif %}
+              {% for block in row.blocks %}
+                <a class="diary-case diary-{{ block.case.status }}" style="left:{{ block.left }}%;width:{{ block.width }}%" href="{% url 'theatre:detail' block.case.pk %}"
+                   title="{{ block.case.starts_at|date:'H:i' }} {{ block.case.patient.full_name }}, {{ block.case.title }}, {{ block.case.surgeon.display_name }}">
+                  <strong>{{ block.case.starts_at|date:"H:i" }} {{ block.case.title }}</strong><span>{{ block.case.patient.full_name }}</span></a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div></div>
+    {% else %}
+      <p class="text-muted">{% trans "This branch has no theatre. Add one under All lists." %}</p>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Waiting for a time" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Urgency" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Operation" %}</th><th>{% trans "Surgeon" %}</th><th>{% trans "Asked for" %}</th><th>{% trans "Needs" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for s in waiting %}
+          <tr><td><span class="badge {% if s.urgency == 'emergency' %}badge-danger{% elif s.urgency == 'urgent' %}badge-warning{% else %}badge-muted{% endif %}">{{ s.get_urgency_display }}</span></td>
+            <td><a href="{% url 'theatre:detail' s.pk %}">{{ s.patient.full_name }}</a><br><small class="text-muted">{{ s.number }}</small></td>
+            <td>{{ s.title }}{% if s.delay_reason %}<br><small class="text-muted">{% trans "Put off" %}: {{ s.delay_reason }}</small>{% endif %}</td>
+            <td>{{ s.surgeon.display_name }}</td><td class="date-cell">{{ s.created_at|date:"j M" }}</td><td>{{ s.needs }}</td>
+            <td>{% if can_book and plan.rows %}<a class="btn btn-primary btn-xs" href="{% url 'theatre:book' s.pk %}?at={{ day|date:'Y-m-d' }}T09:00">{% trans "Book" %}</a>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nobody." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

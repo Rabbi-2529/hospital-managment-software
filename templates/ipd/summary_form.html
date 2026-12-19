@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if is_new %}
+  <div class="alert alert-info">
+    {% trans "Put together from the notes, results and rounds. Read it through and cut it down: nothing is saved until you do." %}
+  </div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{{ patient.full_name }}</span>
+      <span class="text-muted small">{{ admission.number }} &middot; {% trans "admitted" %} {{ admission.admitted_at|date:"j M Y" }}</span>
+    </div>
+    <div class="card-body">{% include "ipd/_fields.html" with fields=form %}</div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{% trans "Medicines to go home with" %}</span>
+      <button type="button" class="btn btn-ghost btn-xs" id="add-medicine">{% trans "Add" %}</button>
+    </div>
+    <div class="card-body" id="med-rows">
+      {% for m in medicines %}
+        <div class="repeat-row med-row">{% include "ipd/_medicine_row.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <datalist id="frequencies">{% for f in frequencies %}<option value="{{ f }}">{% endfor %}</datalist>
+  <div class="form-actions" style="margin-top:1.25rem">
+    {% if can_sign %}<button class="btn btn-primary" type="submit" name="sign" value="1">{% trans "Sign the summary" %}</button>{% endif %}
+    <button class="btn btn-secondary" type="submit" name="draft" value="1">{% trans "Save the draft" %}</button>
+    <a class="btn btn-ghost" href="{{ admission.get_absolute_url }}?tab=leaving">{% trans "Back" %}</a>
+  </div>
+  {% if not can_sign %}<p class="form-hint">{% trans "A doctor signs it, from their own account." %}</p>{% endif %}
+</form>
+<template id="med-template">{% include "ipd/_medicine_row.html" with m=None %}</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var rows = document.getElementById("med-rows");
+    function add() {
+      var row = document.createElement("div");
+      row.className = "repeat-row med-row";
+      row.innerHTML = document.getElementById("med-template").innerHTML;
+      rows.appendChild(row);
+      return row;
+    }
+    document.getElementById("add-medicine").addEventListener("click", function () { add().querySelector("input").focus(); });
+    rows.addEventListener("click", function (event) {
+      var button = event.target.closest(".remove-row");
+      if (button) button.closest(".med-row").remove();
+    });
+    if (!rows.querySelector(".med-row")) add();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Announcements" %}</h2>
+    {% if perms.platform.add_announcement %}
+      <a class="btn btn-primary btn-sm" href="{% url 'platform:announcement_create' %}">{% trans "New announcement" %}</a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr>
+        <th>{% trans "Title" %}</th><th>{% trans "Level" %}</th><th>{% trans "Shows" %}</th>
+        <th>{% trans "Audience" %}</th><th>{% trans "Live" %}</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for item in announcements %}
+        <tr>
+          <td><strong>{{ item.title }}</strong><br><small class="muted">{{ item.body|truncatewords:14 }}</small></td>
+          <td>{{ item.get_level_display }}{% if item.is_maintenance %} <span class="badge">{% trans "maintenance" %}</span>{% endif %}</td>
+          <td>{{ item.starts_at|date:"d M H:i" }}{% if item.ends_at %} &ndash; {{ item.ends_at|date:"d M H:i" }}{% endif %}</td>
+          <td>{% if item.tenants.exists %}{{ item.tenants.count }} {% trans "hospitals" %}{% else %}{% trans "Everyone" %}{% endif %}</td>
+          <td>{% if item.is_live %}<span class="badge badge-success">{% trans "live" %}</span>
+              {% elif item.is_published %}<span class="muted">{% trans "scheduled" %}</span>
+              {% else %}<span class="muted">{% trans "draft" %}</span>{% endif %}</td>
+          <td>
+            {% if perms.platform.change_announcement %}
+              <a class="btn btn-ghost btn-xs" href="{% url 'platform:announcement_edit' item.pk %}">{% trans "Edit" %}</a>
+            {% endif %}
+            {% if perms.platform.delete_announcement %}
+              <a class="btn btn-ghost btn-xs" href="{% url 'platform:announcement_delete' item.pk %}">{% trans "Delete" %}</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">{% trans "Nothing announced yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

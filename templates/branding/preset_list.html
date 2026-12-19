@@ -1,0 +1,96 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.branding.add_themepreset %}
+    <a class="btn btn-secondary" href="{% url 'branding:preset_import' %}">{% trans "Import JSON" %}</a>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'branding:appearance' %}">{% trans "Appearance settings" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><h2>{% trans "This hospital's palettes" %}</h2></div>
+  <div class="card-body">
+    {% if own %}
+      <div class="grid cols-3">
+        {% for item in own %}
+          <div class="card palette-card {% if item.is_active %}is-active{% endif %}">
+            <div class="palette-preview">
+              <span style="background:{{ item.tokens.sidebar_bg }}"></span>
+              <span style="background:{{ item.tokens.primary }}"></span>
+              <span style="background:{{ item.tokens.primary_subtle }}"></span>
+              <span style="background:{{ item.tokens.surface_bg }}"></span>
+              <span style="background:{{ item.tokens.accent }}"></span>
+            </div>
+            <div>
+              <strong>{{ item.preset.name }}</strong>
+              {% if item.is_active %}<span class="chip">{% trans "Live" %}</span>{% endif %}
+            </div>
+            <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+              <a class="btn btn-ghost btn-sm" href="{% url 'branding:preset_edit' item.preset.pk %}">{% trans "Edit" %}</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'branding:preset_export' item.preset.pk %}">{% trans "Export" %}</a>
+              {% if not item.is_active %}
+                <form method="post" action="{% url 'branding:preset_activate' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="preset_id" value="{{ item.preset.pk }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">{% trans "Make live" %}</button>
+                </form>
+                {% if perms.branding.delete_themepreset %}
+                  <a class="btn btn-ghost btn-sm danger" href="{% url 'branding:preset_delete' item.preset.pk %}">{% trans "Delete" %}</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>{% trans "No custom palettes yet" %}</h3>
+        <p class="small">{% trans "Clone a built-in below to start changing colours." %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top: var(--gap)">
+  <div class="card-head">
+    <h2>{% trans "Built-in palettes" %}</h2>
+    <span class="small text-muted" style="margin-left:auto">{% trans "Shipped with the system, shared by every hospital" %}</span>
+  </div>
+  <div class="card-body">
+    <div class="grid cols-3">
+      {% for item in builtins %}
+        <div class="card palette-card {% if item.is_active %}is-active{% endif %}">
+          <div class="palette-preview">
+            <span style="background:{{ item.tokens.sidebar_bg }}"></span>
+            <span style="background:{{ item.tokens.primary }}"></span>
+            <span style="background:{{ item.tokens.primary_subtle }}"></span>
+            <span style="background:{{ item.tokens.surface_bg }}"></span>
+            <span style="background:{{ item.tokens.accent }}"></span>
+          </div>
+          <div>
+            <strong>{{ item.label }}</strong>
+            {% if item.is_active %}<span class="chip">{% trans "Live" %}</span>{% endif %}
+          </div>
+          <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+            {% if not item.is_active %}
+              <form method="post" action="{% url 'branding:preset_activate' %}">
+                {% csrf_token %}
+                <input type="hidden" name="builtin_key" value="{{ item.key }}">
+                <button class="btn btn-ghost btn-sm" type="submit">{% trans "Make live" %}</button>
+              </form>
+            {% endif %}
+            {% if perms.branding.add_themepreset %}
+              <form method="post" action="{% url 'branding:preset_clone' item.key %}">
+                {% csrf_token %}
+                <button class="btn btn-ghost btn-sm" type="submit">{% trans "Clone" %}</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

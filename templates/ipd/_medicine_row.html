@@ -1,0 +1,7 @@
+{% load i18n %}
+<input type="text" name="med_written_as" class="form-control" value="{{ m.written_as|default:'' }}" maxlength="200" aria-label="{% trans 'Medicine' %}" placeholder="{% trans 'medicine' %}">
+<input type="text" name="med_dose" class="form-control" value="{{ m.dose|default:'' }}" maxlength="60" aria-label="{% trans 'Dose' %}" placeholder="{% trans 'dose' %}">
+<input type="text" name="med_frequency" class="form-control" value="{{ m.frequency|default:'' }}" maxlength="40" list="frequencies" aria-label="{% trans 'Frequency' %}" placeholder="1+0+1">
+<input type="text" name="med_duration" class="form-control" value="{{ m.duration|default:'' }}" maxlength="40" aria-label="{% trans 'For how long' %}" placeholder="{% trans 'how long' %}">
+<input type="text" name="med_instructions" class="form-control" value="{{ m.instructions|default:'' }}" maxlength="200" aria-label="{% trans 'Instructions' %}" placeholder="{% trans 'instructions' %}">
+<button type="button" class="btn btn-ghost btn-xs remove-row" aria-label="{% trans 'Remove' %}">&times;</button>

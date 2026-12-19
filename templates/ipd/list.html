@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'ipd:board' %}">{% trans "Bed board" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'ipd:admit' %}">{% trans "Admit a patient" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="filter-status" class="form-select" style="max-width:210px" aria-label="{% trans 'Status' %}">
+        <option value="in_house">{% trans "In the hospital now" %}</option>
+        <option value="">{% trans "Everybody" %}</option>
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="admission-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "No." %}</th><th>{% trans "Patient" %}</th><th>{% trans "MRN" %}</th>
+          <th>{% trans "Bed" %}</th><th>{% trans "Under" %}</th><th>{% trans "Admitted" %}</th>
+          <th>{% trans "Left" %}</th><th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var status = document.getElementById("filter-status");
+    var table = HMS.dataTable("#admission-table", {
+      url: "{% url 'ipd:data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "number" }, { data: "patient" }, { data: "mrn" },
+        { data: "bed", orderable: false, searchable: false }, { data: "consultant" },
+        { data: "admitted_at" }, { data: "discharged_at", defaultContent: "" },
+        { data: "status", render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { d.status = status.value; }
+    });
+    status.addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

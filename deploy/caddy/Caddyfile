@@ -1,0 +1,52 @@
+# Caddy: certificates by itself.
+#  * the base domain and every hospital subdomain: one wildcard certificate, which needs the
+#    DNS challenge (a Caddy build with your DNS provider's module, e.g. caddy-dns/cloudflare;
+#    set CLOUDFLARE_API_TOKEN). Without it, drop the *.{$BASE_DOMAIN} block and on-demand TLS
+#    below covers subdomains one certificate at a time.
+#  * hospitals' own domains: a certificate on first visit, only after Django says the name
+#    is ours (/.well-known/hms-domain-check/).
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://web:8000/.well-known/hms-domain-check/
+	}
+}
+
+(hms) {
+	encode zstd gzip
+	# Uploads: Django checks who may have the file, then hands it to Caddy to send.
+	@protected path /protected-media/*
+	handle @protected {
+		uri strip_prefix /protected-media
+		root * /srv/media
+		file_server
+	}
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto {scheme}
+		@accel header X-Accel-Redirect *
+		handle_response @accel {
+			rewrite * {rp.header.X-Accel-Redirect}
+			uri strip_prefix /protected-media
+			root * /srv/media
+			file_server
+		}
+	}
+	request_body {
+		max_size 30MB
+	}
+}
+
+{$BASE_DOMAIN}, *.{$BASE_DOMAIN} {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+	import hms
+}
+
+# Any other name: a hospital's custom domain, if Django agrees.
+https:// {
+	tls {
+		on_demand
+	}
+	import hms
+}

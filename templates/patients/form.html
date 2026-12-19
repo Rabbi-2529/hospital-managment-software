@@ -1,0 +1,126 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if duplicates %}
+  <div class="card dup-card">
+    <div class="card-head"><span class="card-title">{% trans "This might already be registered" %}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "Open one to check. If none of them is the same person, carry on below." %}
+      </p>
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "MRN" %}</th><th>{% trans "Name" %}</th><th>{% trans "Age" %}</th>
+          <th>{% trans "Phone" %}</th><th>{% trans "Why" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for match in duplicates %}
+            <tr>
+              <td><code>{{ match.patient.mrn }}</code></td>
+              <td>{{ match.patient.full_name }}</td>
+              <td>{{ match.patient.age_display }}</td>
+              <td>{{ match.patient.phone|default:"--" }}</td>
+              <td><span class="badge {{ match.badge_class }}">{{ match.reason }}</span></td>
+              <td class="text-end">
+                <a class="btn btn-ghost btn-xs" href="{{ match.patient.get_absolute_url }}" target="_blank">{% trans "Open" %}</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate id="patient-form">
+  {% csrf_token %}
+  {{ form.photo_data }}
+
+  <div class="form-layout">
+    <div class="form-main">
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Who they are" %}</span></div>
+        <div class="card-body">
+          {% for field in form.person_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "How to reach them" %}</span></div>
+        <div class="card-body">
+          {% for field in form.contact_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Identity & registration" %}</span></div>
+        <div class="card-body">
+          {% for field in form.identity_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="form-side">
+      <div class="card photo-card">
+        <div class="card-head"><span class="card-title">{% trans "Photo" %}</span></div>
+        <div class="card-body">
+          <div class="photo-capture" data-photo-capture>
+            <video data-photo-video autoplay playsinline muted class="photo-video" hidden></video>
+            <canvas data-photo-canvas hidden></canvas>
+            <img data-photo-preview class="photo-preview"
+                 src="{% if form.instance.photo %}{{ form.instance.photo.url }}{% endif %}"
+                 alt="" {% if not form.instance.photo %}hidden{% endif %}>
+            <p class="text-muted small" data-photo-idle>{% trans "No photo yet." %}</p>
+            <div class="photo-actions">
+              <button class="btn btn-secondary btn-sm" type="button" data-photo-start>{% trans "Use the camera" %}</button>
+              <button class="btn btn-primary btn-sm" type="button" data-photo-take hidden>{% trans "Take photo" %}</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-photo-clear hidden>{% trans "Clear" %}</button>
+            </div>
+            <p class="form-hint" data-photo-error hidden></p>
+          </div>
+          <div class="form-row photo-upload">
+            <label class="form-label" for="{{ form.photo.id_for_label }}">{% trans "or upload a file" %}</label>
+            {{ form.photo }}
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="form-actions">
+    {% if duplicates %}
+      <button class="btn btn-primary" type="submit" name="ignore_duplicates" value="1">
+        {% trans "None of those -- register anyway" %}
+      </button>
+    {% else %}
+      <button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+    {% endif %}
+    <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'patients:list' %}{% endif %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.initSelect2(".select2");
+  HMS.photoCapture("[data-photo-capture]", "#id_photo_data");
+</script>
+{% endblock %}

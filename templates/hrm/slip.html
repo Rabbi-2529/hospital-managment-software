@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'hrm:slip_print' slip.pk %}" target="_blank">{% trans "Print the payslip" %}</a>{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ person.full_name }}</span><span class="badge {{ run.status_class }}">{{ run.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      {% if perms.hrm.view_payrollrun %}<dt>{% trans "Payroll" %}</dt><dd><a href="{{ run.get_absolute_url }}">{{ run }}</a></dd>{% endif %}
+      <dt>{% trans "Job" %}</dt><dd>{{ slip.designation }}{% if slip.department %}, {{ slip.department }}{% endif %}</dd>
+      <dt>{% trans "Days" %}</dt><dd>{% blocktrans with a=slip.days_employed b=slip.days_in_month %}{{ a }} of {{ b }}{% endblocktrans %}{% if slip.days_unpaid %}, {% blocktrans with n=slip.days_unpaid %}{{ n }} without pay{% endblocktrans %}{% endif %}</dd>
+      {% if slip.overtime_minutes %}<dt>{% trans "Overtime" %}</dt><dd>{{ slip.overtime_hours }} h</dd>{% endif %}
+      <dt>{% trans "To be paid" %}</dt><dd><strong>{{ slip.net }}</strong></dd>
+      {% if slip.paid_on %}<dt>{% trans "Paid" %}</dt><dd>{{ slip.paid_on|date:"j M Y" }}, {{ slip.mode }} {{ slip.reference }}{% if slip.paid_by %}, {{ slip.paid_by.full_name }}{% endif %}</dd>{% endif %}
+    </dl></div>
+  </div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "How it is made up" %}</span></div><div class="card-body">
+    {% for line in added %}{% include "hrm/_slip_line.html" %}{% endfor %}
+    <div class="panel-row"><div class="panel-row-text"><strong>{% trans "Earned" %}</strong></div><strong>{{ slip.earned }}</strong></div>
+    {% for line in off %}{% include "hrm/_slip_line.html" %}{% endfor %}
+    <div class="panel-row"><div class="panel-row-text"><strong>{% trans "Taken off" %}</strong></div><strong>{{ slip.taken_off }}</strong></div>
+  </div></div>
+  {% if is_draft and "add" in may %}{% trans "Add a line" as title %}{% trans "Add it" as button %}{% trans "It stays when the payroll is worked out again." as hint %}{% include "core/_action.html" with name="add" form=add_form %}{% endif %}
+</div>
+{% endblock %}

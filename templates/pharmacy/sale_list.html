@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.pharmacy.add_sale %}<a class="btn btn-primary" href="{% url 'pharmacy:counter' %}">{% trans "Open the counter" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar"><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a></div>
+    <table class="table" id="sale-table" style="width:100%">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Customer" %}</th>
+        <th>{% trans "Store" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th></th></tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#sale-table", {
+    url: "{% url 'pharmacy:sales_data' %}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "sold_at" }, { data: "patient", defaultContent: "" }, { data: "customer_name" },
+      { data: "store" }, { data: "total" }, { data: "paid", orderable: false, searchable: false },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

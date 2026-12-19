@@ -1,0 +1,17 @@
+{% extends "portal/base.html" %}
+{% load i18n report_tags %}
+{% block actions %}<a class="btn btn-ghost" href="{% url 'portal:book' slug %}">{% trans "Another doctor" %}</a>{% endblock %}
+{% block content %}
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<section class="card"><div class="card-head"><h2>{{ doctor.display_name }}</h2>{% if fee %}<span class="stat-note">{% blocktrans with fee=fee|cash %}{{ fee }} to pay on the day{% endblocktrans %}</span>{% endif %}</div><div class="card-body">
+  {% if days %}
+  <div class="portal-days" role="group" aria-label="{% trans 'Day' %}">{% for row in days %}<a href="?day={{ row|date:'Y-m-d' }}"{% if row == day %} aria-current="date"{% endif %}><span>{{ row|date:"D" }}</span><strong>{{ row|date:"j" }}</strong><span>{{ row|date:"M" }}</span></a>{% endfor %}</div>
+  <h3 class="portal-day">{{ day|date:"l, j F" }}</h3>
+  {% if slots %}<form method="post">{% csrf_token %}<input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
+    <div class="form-row"><label class="form-label" for="reason">{% trans "What is it about? (if you like)" %}</label><input class="form-control" id="reason" name="reason" maxlength="200"></div>
+    <p class="form-label">{% trans "Press a time to book it" %}</p>
+    <div class="portal-slots">{% for slot in slots %}<button class="btn btn-secondary" name="start" value="{{ slot.start.isoformat }}" type="submit">{{ slot.start|date:"g:i A" }}{% if branches %}<small>{{ slot.branch.name }}</small>{% endif %}</button>{% endfor %}</div>
+  </form>{% else %}<p class="text-muted">{% trans "That day is full, or over. Choose another." %}</p>{% endif %}
+  {% else %}<p class="text-muted">{% trans "No clinics in the coming weeks. Please ring us." %}</p>{% endif %}
+</div></section>
+{% endblock %}

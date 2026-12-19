@@ -1,0 +1,21 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if not case.is_signed %}<p class="sheet-draft">{% trans "DRAFT, not signed" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Medico-legal report" %} {{ case.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>{{ patient.age_display|default:"--" }} / {{ patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Arrived" %}</span>{{ visit.arrived_at|date:"j F Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Brought by" %}</span>{{ visit.brought_by|default:"--" }} {{ visit.brought_by_phone }}</div>
+  <div><span class="sheet-label">{% trans "Address" %}</span>{{ patient.address|default:"--" }}</div>
+</section>
+<section class="sheet-block">{% include "emergency/_case.html" %}</section>
+<section class="sheet-block"><h3>{% trans "Police" %}</h3>
+  <dl class="detail-list"><dt>{% trans "Station" %}</dt><dd>{{ case.police_station|default:"--" }}</dd><dt>{% trans "GD or case number" %}</dt><dd>{{ case.diary_no|default:"--" }}</dd>
+    <dt>{% trans "Told" %}</dt><dd>{{ case.informed_at|date:"j F Y, H:i"|default:"--" }}</dd><dt>{% trans "Officer" %}</dt><dd>{{ case.officer_name|default:"--" }} {{ case.officer_badge }} {{ case.officer_phone }}</dd></dl></section>
+{% if case.is_signed %}{% include "ipd/print/_signature.html" with signed=case %}{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load i18n %}
+<ol class="leave-steps">
+  <li class="{% if death or summary.signed_at %}is-done{% endif %}">{% if death %}{% trans "Death recorded" %}{% else %}{% trans "Summary signed" %}{% endif %}</li>
+  <li class="{% if admission.discharge_ordered_at %}is-done{% endif %}">{% trans "Discharge ordered" %}</li>
+  <li class="{% if admission.bill_finalised_at %}is-done{% endif %}">{% trans "Bill closed" %}</li>
+  <li class="{% if admission.bill_cleared_at %}is-done{% endif %}">{% trans "Bill cleared" %}</li>
+  <li class="{% if admission.discharged_at %}is-done{% endif %}">{% trans "Left, bed given up" %}</li>
+</ol>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Discharge summary" %}</span></div>
+    <div class="card-body">
+      {% if summary.signed_at %}
+        <p>{% blocktrans with name=summary.signer_name when=summary.signed_at|date:"j M Y, H:i" %}Signed by {{ name }}, {{ when }}.{% endblocktrans %}</p>
+        <div class="button-row">
+          {% if perms.ipd.view_dischargesummary %}<a class="btn btn-primary btn-sm" href="{% url 'ipd:summary_print' admission.pk %}" target="_blank">{% trans "Print" %}</a>{% endif %}
+          {% if can_write and admission.status == "admitted" %}
+            <form method="post" action="{% url 'ipd:summary_reopen' admission.pk %}">
+              {% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% trans "Take the signature off" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% elif can_write and admission.is_in_house %}
+        <p class="text-muted">
+          {% if summary %}{% trans "There is a draft." %}{% else %}{% trans "Starts from the notes, results and rounds already written." %}{% endif %}
+        </p>
+        <a class="btn btn-primary btn-sm" href="{% url 'ipd:summary' admission.pk %}">
+          {% if summary %}{% trans "Continue the summary" %}{% else %}{% trans "Build the summary" %}{% endif %}</a>
+      {% else %}
+        <p class="text-muted">{% trans "Not signed." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Next step" %}</span></div>
+    <div class="card-body">
+      {% if admission.status == "admitted" %}
+        {% if can_order %}
+          <form method="post" action="{% url 'ipd:discharge' admission.pk %}" novalidate>
+            {% csrf_token %}
+            {% if discharge_form.non_field_errors %}<div class="alert alert-error">{{ discharge_form.non_field_errors.0 }}</div>{% endif %}
+            {% include "ipd/_fields.html" with fields=discharge_form %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Order the discharge" %}</button>
+          </form>
+        {% else %}
+          <p class="text-muted">{% trans "A doctor orders the discharge." %}</p>
+        {% endif %}
+      {% elif admission.status == "leaving" %}
+        <p>{{ admission.get_outcome_display }}{% if admission.discharge_note %}: {{ admission.discharge_note }}{% endif %}
+          <span class="text-muted small">{{ admission.discharge_ordered_by.full_name }}, {{ admission.discharge_ordered_at }}</span></p>
+        {% if needs_clearance and not admission.bill_cleared_at %}
+          <p class="text-muted">
+            {% if admission.bill_finalised_at %}{% trans "Waiting for accounts to clear the bill." %}{% else %}{% trans "Waiting for billing to close the bill." %}{% endif %}
+          </p>
+        {% elif can_release %}
+          <form method="post" action="{% url 'ipd:release' admission.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-primary btn-sm" type="submit">
+              {% if needs_clearance %}{% trans "Issue the gate pass" %}{% else %}{% trans "Free the bed" %}{% endif %}
+            </button>
+          </form>
+          <p class="form-hint">{% trans "Press this when they are actually leaving. The bed goes to be cleaned at once." %}</p>
+        {% else %}
+          <p class="text-muted">{% trans "Waiting for the desk to issue the gate pass." %}</p>
+        {% endif %}
+        {% if can_order and not death and not admission.bill_finalised_at %}
+          <form method="post" action="{% url 'ipd:discharge_undo' admission.pk %}" class="panel-form">
+            {% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% trans "They are staying after all" %}</button>
+          </form>
+        {% endif %}
+      {% elif admission.status == "discharged" %}
+        <p>{% blocktrans with when=admission.discharged_at|date:"j M Y, H:i" %}Left on {{ when }}.{% endblocktrans %}</p>
+        {% if admission.gate_pass_number %}
+          <a class="btn btn-primary btn-sm" href="{% url 'ipd:gate_pass' admission.pk %}" target="_blank">{% trans "Gate pass" %} {{ admission.gate_pass_number }}</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if death and perms.ipd.view_deathrecord %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Death record" %} {{ death.number }}</span></div>
+    <div class="card-body">
+      <p>{{ death.died_at }}: {{ death.immediate_cause }}</p>
+      <a class="btn btn-ghost btn-sm" href="{% url 'ipd:death_detail' death.pk %}">{% trans "Open" %}</a>
+    </div>
+  </div>
+{% elif can_record_death and not death and admission.is_in_house %}
+  <p style="margin-top:1.25rem"><a class="btn btn-ghost btn-sm" href="{% url 'ipd:death_add' admission.pk %}">{% trans "Record a death" %}</a></p>
+{% endif %}

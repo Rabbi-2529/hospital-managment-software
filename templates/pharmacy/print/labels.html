@@ -1,0 +1,18 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+<div class="label-sheet">
+  {% for label in labels %}
+    <div class="tube-label">
+      <p class="tube-name">{{ label.title }}</p>
+      {% if label.note %}<p class="tube-line">{{ label.note }}</p>{% endif %}
+      {% if label.bars %}<div class="tube-bars">{{ label.bars }}</div>{% endif %}
+      <p class="tube-barcode">{{ label.code }}</p>
+      <p class="tube-line">{% if label.price %}<strong>{% trans "Price" %} {{ label.price }}</strong>{% endif %}{% if label.rack %} &middot; {% trans "Rack" %} {{ label.rack }}{% endif %}</p>
+    </div>
+  {% empty %}
+    <p>{% trans "Choose at least one medicine." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

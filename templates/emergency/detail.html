@@ -1,0 +1,135 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if patient.is_provisional and perms.patients.change_patient %}<a class="btn btn-secondary" href="{% url 'patients:edit' patient.pk %}">{% trans "Complete their details" %}</a>{% endif %}
+  <a class="btn btn-ghost" href="{% url 'patients:detail' patient.pk %}">{% trans "Patient record" %}</a>
+  {% if can_admit %}<a class="btn btn-primary" href="{% url 'ipd:admit' %}?emergency={{ visit.pk }}">{% trans "Admit them" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ patient.full_name }}</h2>
+      <p class="patient-line"><code>{{ patient.mrn }}</code><span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}{% if patient.age_display %}<span class="patient-sep">&middot;</span>{{ patient.age_display }}{% endif %}</p>
+      <p class="patient-line">{{ visit.complaint }}</p>
+      <p class="patient-line text-muted small">{{ visit.number }} &middot; {% blocktrans with when=visit.arrived_at|date:"j M, H:i" how=visit.get_arrival_display %}arrived {{ when }}, {{ how }}{% endblocktrans %}{% if visit.ambulance_no %} ({{ visit.ambulance_no }}){% endif %}{% if visit.brought_by %} &middot; {% trans "with" %} {{ visit.brought_by }} {{ visit.brought_by_phone }}{% endif %}</p>
+    </div>
+    <div class="patient-alerts">
+      <span class="{{ visit.level_class }}">{% if visit.level %}{{ visit.get_level_display }}{% else %}{% trans "Not triaged" %}{% endif %}</span>
+      {% if patient.is_provisional %}<span class="badge badge-warning">{% trans "Details incomplete" %}</span>{% endif %}
+      {% if visit.is_mlc %}<span class="badge badge-warning">{% trans "Medico-legal" %}</span>{% endif %}
+      {% for allergy in allergies %}<span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>{% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if not visit.is_here %}
+  <div class="alert alert-info">{{ visit.get_disposition_display }}, {{ visit.left_at|date:"j M Y, H:i" }}. {% if visit.admission and perms.ipd.view_admission %}<a href="{% url 'ipd:detail' visit.admission_id %}">{{ visit.admission.number }}</a>{% elif visit.admission %}{{ visit.admission.number }}{% else %}{{ visit.left_note }}{% endif %}</div>
+{% elif visit.is_overdue %}
+  <div class="alert alert-error">{% blocktrans with waited=visit.waited %}They have waited {{ waited }} minutes. This level should be seen within {{ target }}.{% endblocktrans %}</div>
+{% endif %}
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "How urgent" %}</span></div>
+    <div class="card-body">
+      {% if can_triage %}
+        <form method="post" action="{% url 'emergency:triage' visit.pk %}">{% csrf_token %}
+          {% for level, label, hint in levels %}
+            <label class="esi-choice"><input type="radio" name="level" value="{{ level }}" {% if level == visit.level %}checked{% endif %} required>
+              <span class="esi esi-{{ level }}">{{ label }}</span><small class="text-muted">{{ hint }}</small></label>
+          {% endfor %}
+          <div class="table-toolbar" style="margin-top:.75rem">
+            <input type="text" name="reason" class="form-control" style="max-width:280px" maxlength="250" aria-label="{% trans 'Why' %}" placeholder="{% if visit.level %}{% trans 'What changed' %}{% else %}{% trans 'Why, if it needs saying' %}{% endif %}">
+            <button class="btn btn-primary" type="submit">{% if visit.level %}{% trans "Triage again" %}{% else %}{% trans "Triage" %}{% endif %}</button>
+          </div>
+        </form>
+      {% endif %}
+      {% for t in triages %}
+        <div class="panel-row"><div class="panel-row-text"><span class="panel-row-title"><span class="esi esi-{{ t.level }}">{{ t.get_level_display }}</span></span><span class="panel-row-note">{{ t.triaged_at|date:"j M, H:i" }}, {{ t.triaged_by.full_name }}{% if t.reason %}: {{ t.reason }}{% endif %}</span></div></div>
+      {% empty %}{% if not can_triage %}<p class="text-muted">{% trans "Never triaged." %}</p>{% endif %}{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Care" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Doctor" %}</dt><dd>{% if visit.doctor %}{{ visit.doctor.display_name }}, {% blocktrans with when=visit.seen_at|date:"H:i" n=visit.waited %}from {{ when }}, after {{ n }} minutes{% endblocktrans %}{% else %}{% trans "Nobody yet" %}{% endif %}</dd>
+        <dt>{% trans "Where" %}</dt><dd>{{ visit.place|default:"--" }}</dd>
+        {% if visit.consultation %}<dt>{% trans "Clinical note" %}</dt><dd>{% if perms.emr.view_consultation %}<a href="{% url 'emr:detail' visit.consultation_id %}">{{ visit.consultation.number }}</a>{% else %}{{ visit.consultation.number }}{% endif %}</dd>{% endif %}
+      </dl>
+      {% if can_change %}
+        <form method="post" action="{% url 'emergency:place' visit.pk %}" class="inline-form">{% csrf_token %}
+          <input type="text" name="place" value="{{ visit.place }}" class="form-control" maxlength="40" aria-label="{% trans 'Where they are' %}" placeholder="{% trans 'Bay 3' %}">
+          <button class="btn btn-ghost btn-sm" type="submit">{% trans "Move" %}</button></form>
+        <form method="post" action="{% url 'emergency:see' visit.pk %}" class="panel-form" novalidate>{% csrf_token %}
+          {% include "ipd/_fields.html" with fields=see_form %}
+          <div class="button-row"><button class="btn btn-secondary btn-sm" type="submit">{% trans "This doctor has them" %}</button>
+            {% if can_write %}<button class="btn btn-primary btn-sm" name="write" value="1" type="submit">{% trans "I will see them: open the note" %}</button>{% endif %}</div></form>
+      {% endif %}
+      {% if visit.is_here %}
+        <div class="button-row">
+          {% if perms.lab.add_laborder %}<a class="btn btn-ghost btn-sm" href="{% url 'lab:order_add' %}?patient={{ patient.pk }}">{% trans "Order a lab test" %}</a>{% endif %}
+          {% if perms.radiology.add_imagingstudy %}<a class="btn btn-ghost btn-sm" href="{% url 'radiology:add' %}?patient={{ patient.pk }}">{% trans "Request imaging" %}</a>{% endif %}
+          {% if perms.theatre.add_surgery %}<a class="btn btn-ghost btn-sm" href="{% url 'theatre:add' %}?patient={{ patient.pk }}&amp;urgency=emergency">{% trans "Needs an operation" %}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Vitals" %}</span></div>
+    <div class="card-body">
+      {% for v in readings %}
+        <div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% if v.blood_pressure %}{% trans "BP" %} {{ v.blood_pressure }} {% endif %}{% if v.pulse %}{% trans "Pulse" %} {{ v.pulse }} {% endif %}{% if v.spo2 %}SpO2 {{ v.spo2 }}% {% endif %}{% if v.temperature %}{{ v.temperature }}&deg;F {% endif %}{% if v.respiratory_rate %}{% trans "Resp." %} {{ v.respiratory_rate }} {% endif %}{% if v.blood_sugar %}{% trans "Sugar" %} {{ v.blood_sugar }}{% endif %}</span><span class="panel-row-note">{{ v.taken_at|date:"j M, H:i" }}, {{ v.taken_by.full_name }}{% if v.note %}: {{ v.note }}{% endif %}</span></div></div>
+      {% empty %}<p class="text-muted">{% trans "None taken yet." %}</p>{% endfor %}
+      {% if can_vitals %}
+        <details class="panel-form" {% if not readings or vitals_form.errors %}open{% endif %}><summary>{% trans "Take vitals" %}</summary>
+          {% if vitals_form.non_field_errors %}<div class="alert alert-error">{{ vitals_form.non_field_errors.0 }}</div>{% endif %}
+          <form method="post" action="{% url 'emergency:vitals' visit.pk %}" novalidate>{% csrf_token %}<div class="vitals-grid">{% include "ipd/_fields.html" with fields=vitals_form %}</div>
+            <button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button></form></details>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Notes" %}</span></div>
+    <div class="card-body">
+      {% if can_change %}
+        <form method="post" action="{% url 'emergency:note' visit.pk %}">{% csrf_token %}
+          <textarea name="note" rows="3" class="form-control" required aria-label="{% trans 'Note' %}" placeholder="{% trans 'What was found, what was given' %}"></textarea>
+          <div class="button-row"><button class="btn btn-secondary btn-sm" type="submit">{% trans "Add" %}</button></div></form>
+      {% endif %}
+      {% for n in notes %}<div class="panel-row"><div class="panel-row-text"><span>{{ n.note|linebreaksbr }}</span><span class="panel-row-note">{{ n.written_at|date:"j M, H:i" }}, {{ n.written_by.full_name }}</span></div></div>
+      {% empty %}<p class="text-muted">{% trans "None yet." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Medico-legal" %}</span></div>
+    <div class="card-body">
+      {% if case %}
+        <p><a href="{% url 'emergency:case' visit.pk %}">{{ case.number }}</a>, {{ case.get_kind_display }}. {% if case.is_signed %}<span class="badge badge-success">{% trans "Signed" %}</span>{% else %}<span class="badge badge-warning">{% trans "Not signed" %}</span>{% endif %} {% if not case.police_informed %}<span class="badge badge-warning">{% trans "Police not told" %}</span>{% endif %}</p>
+      {% elif visit.is_mlc %}
+        <p>{% if visit.disposition %}{% trans "The case has not been written yet." %}{% else %}{% trans "The case has to be written before they leave." %}{% endif %}</p>
+        {% if perms.emergency.change_medicolegalcase %}<a class="btn btn-primary btn-sm" href="{% url 'emergency:case' visit.pk %}">{% trans "Write the case" %}</a>{% endif %}
+        {% if can_change %}<form method="post" action="{% url 'emergency:legal' visit.pk %}" class="inline-form">{% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">{% trans "It is not medico-legal" %}</button></form>{% endif %}
+      {% else %}
+        <p class="text-muted">{% trans "Not marked as one." %}</p>
+        {% if can_change %}<form method="post" action="{% url 'emergency:legal' visit.pk %}">{% csrf_token %}<button class="btn btn-secondary btn-sm" name="on" value="1" type="submit">{% trans "Mark it medico-legal" %}</button></form>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% if can_change %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Leaving" %}</span></div>
+      <div class="card-body">
+        {% if leave_form.non_field_errors %}<div class="alert alert-error" role="alert">{{ leave_form.non_field_errors.0 }}</div>{% endif %}
+        <form method="post" action="{% url 'emergency:leave' visit.pk %}" novalidate>{% csrf_token %}
+          {% include "ipd/_fields.html" with fields=leave_form %}
+          <button class="btn btn-secondary btn-sm" type="submit">{% trans "They have left" %}</button></form>
+        {% if can_die %}<div class="panel-form"><a class="btn btn-danger-ghost btn-sm" href="{% url 'emergency:death' visit.pk %}">{% trans "Record a death" %}</a></div>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

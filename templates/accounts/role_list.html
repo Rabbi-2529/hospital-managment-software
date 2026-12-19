@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'accounts:permission_matrix' %}">{% trans "Permission matrix" %}</a>
+  {% if perms.accounts.add_role %}
+    <a class="btn btn-primary" href="{% url 'accounts:role_add' %}">{% trans "Add role" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <table class="table" id="role-table" style="width:100%">
+      <thead>
+        <tr><th>{% trans "Role" %}</th><th>{% trans "Description" %}</th><th>{% trans "Staff" %}</th><th>{% trans "Permissions" %}</th><th></th></tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#role-table", {
+    url: "{% url 'accounts:role_table' %}",
+    columns: [
+      { data: "name" },
+      { data: "description", defaultContent: "" },
+      { data: "user_count", searchable: false },
+      { data: "permission_count", searchable: false },
+      { data: "actions", orderable: false, searchable: false, className: "text-end" }
+    ]
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'inventory:asset_tag' asset.pk %}" target="_blank">{% trans "Print the tag" %}</a>
+  {% if is_held and perms.inventory.change_asset %}<a class="btn btn-secondary" href="{% url 'inventory:asset_edit' asset.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if asset.gone_on %}<div class="alert alert-info">{% blocktrans with when=asset.gone_on|date:"j M Y" how=asset.gone_how sum=asset.gone_for %}Disposed of on {{ when }}: {{ how }}. Sold for {{ sum }}.{% endblocktrans %} {% if gain < 0 %}{% trans "Less than it was worth in the books, by" %} {{ gain }}{% elif gain > 0 %}{% trans "More than it was worth in the books, by" %} {{ gain }}{% endif %}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ asset.number }}</span><span class="badge {{ asset.status_class }}">{{ asset.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Category" %}</dt><dd>{{ asset.category }}</dd>
+      {% if asset.make %}<dt>{% trans "Make and model" %}</dt><dd>{{ asset.make }}</dd>{% endif %}
+      {% if asset.serial_no %}<dt>{% trans "Serial number" %}</dt><dd>{{ asset.serial_no }}</dd>{% endif %}
+      <dt>{% trans "Where it is" %}</dt><dd>{{ asset.department|default_if_none:"" }}{% if asset.department and asset.place %}, {% endif %}{{ asset.place }}{% if not asset.department and not asset.place %}--{% endif %} <small class="text-muted">({{ asset.branch }})</small></dd>
+      <dt>{% trans "Bought" %}</dt><dd>{{ asset.bought_on|date:"j M Y" }}{% if asset.supplier %}, {{ asset.supplier }}{% endif %}{% if asset.invoice_no %} ({{ asset.invoice_no }}){% endif %}</dd>
+      <dt>{% trans "Warranty" %}</dt><dd>{% if asset.warranty_until %}{% if asset.under_warranty %}{% trans "until" %}{% else %}{% trans "ended" %}{% endif %} {{ asset.warranty_until|date:"j M Y" }}{% else %}--{% endif %}</dd>
+      <dt>{% trans "Next service" %}</dt><dd>{% if asset.service_due_on %}{{ asset.service_due_on|date:"j M Y" }}{% if is_held and asset.service_due_on < today %} <span class="badge badge-warning">{% trans "Overdue" %}</span>{% endif %}{% else %}--{% endif %}</dd>
+      {% if contracts %}<dt>{% trans "Service contract" %}</dt><dd>{% for c in contracts %}{{ c.supplier }}, {{ c.starts_on|date:"j M Y" }} {% trans "to" %} {{ c.ends_on|date:"j M Y" }}{% if c.is_running and c.phone %} ({{ c.phone }}){% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+      {% if asset.note %}<dt>{% trans "Note" %}</dt><dd>{{ asset.note }}</dd>{% endif %}
+    </dl>
+    {% if is_held and perms.inventory.add_servicecontract %}<p><a href="{% url 'inventory:contract_add' %}?asset={{ asset.pk }}">{% trans "Add a service contract" %}</a></p>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Worth" %}</span></div>
+    <div class="card-body">
+      <p class="lead-figure">{{ value }} <small class="text-muted">{% blocktrans with cost=asset.cost %}of {{ cost }}{% endblocktrans %}</small></p>
+      {% if spent %}<p class="form-hint">{% blocktrans %}{{ spent }} spent on repairs and services so far.{% endblocktrans %}</p>{% endif %}
+      {% if schedule %}
+        <details><summary>{{ asset.get_method_display }}</summary>
+          <div class="table-wrap"><table class="table table-plain">
+            <thead><tr><th>{% trans "Year to" %}</th><th class="num">{% trans "Started at" %}</th><th class="num">{% trans "Lost" %}</th><th class="num">{% trans "Left" %}</th></tr></thead>
+            <tbody>{% for row in schedule %}<tr><td class="date-cell">{{ row.ends|date:"j M Y" }}</td><td class="num">{{ row.opening }}</td><td class="num">{{ row.lost }}</td><td class="num">{{ row.closing }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </details>
+      {% else %}<p class="text-muted">{{ asset.get_method_display }}</p>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Repairs and services" %}</span></div>
+  <div class="card-body">
+    {% for job in jobs %}
+      <div class="panel-row">
+        <div class="panel-row-text">
+          <span class="panel-row-title">{{ job.get_kind_display }}: {{ job.problem }} {% if not job.done_at %}<span class="badge {% if job.stops_use %}badge-danger{% else %}badge-warning{% endif %}">{% if not job.days_down %}{% trans "reported today" %}{% else %}{% blocktrans count n=job.days_down %}open {{ n }} day{% plural %}open {{ n }} days{% endblocktrans %}{% endif %}</span>{% endif %}</span>
+          <span class="panel-row-note">{{ job.reported_at|date:"j M Y" }}, {{ job.reported_by.full_name|default:"--" }}{% if job.done_at %}. {{ job.done_at|date:"j M Y" }}: {{ job.work_done }} ({{ job.done_by_name }}){% if job.cost %}, {{ job.cost }}{% endif %}{% endif %}</span>
+          {% if not job.done_at and is_held and perms.inventory.change_maintenancejob %}
+            <details {% if done_for == job.pk %}open{% endif %}><summary>{% trans "It is done" %}</summary>
+              <form method="post" novalidate>
+                {% csrf_token %}<input type="hidden" name="job" value="{{ job.pk }}">
+                {% include "inventory/_errors.html" with form=job.form %}
+                <div class="form-grid">{% include "ipd/_fields.html" with fields=job.form %}</div>
+                <button class="btn btn-primary btn-sm" name="action" value="done" type="submit">{% trans "Finish the job" %}</button>
+              </form>
+            </details>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}<p class="text-muted">{% trans "Nothing yet." %}</p>{% endfor %}
+    {% if is_held and perms.inventory.add_maintenancejob %}
+      <details class="panel-form" {% if job_form.errors %}open{% endif %}><summary>{% trans "Report a fault or a service" %}</summary>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "inventory/_errors.html" with form=job_form %}
+          <div class="form-grid">{% include "ipd/_fields.html" with fields=job_form %}</div>
+          <button class="btn btn-primary btn-sm" name="action" value="job" type="submit">{% trans "Write it down" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</div>
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Where it has been" %}</span></div>
+    <div class="card-body">
+      {% for m in moves %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ m.department|default_if_none:"" }}{% if m.department and m.place %}, {% endif %}{{ m.place }}{% if not m.department and not m.place %}{% trans "Not placed yet" %}{% endif %}</span><span class="panel-row-note">{{ m.moved_at|date:"j M Y, H:i" }}, {{ m.moved_by.full_name|default:"--" }}{% if m.note %}. {{ m.note }}{% endif %}</span></div></div>{% endfor %}
+      {% if is_held and perms.inventory.change_asset %}
+        <details class="panel-form" {% if move_form.errors %}open{% endif %}><summary>{% trans "Move it" %}</summary>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "inventory/_errors.html" with form=move_form %}
+            <div class="form-grid">{% include "ipd/_fields.html" with fields=move_form %}</div>
+            <button class="btn btn-primary btn-sm" name="action" value="move" type="submit">{% trans "Move it" %}</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+  {% if is_held and perms.inventory.dispose_asset %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Take it off the books" %}</span></div>
+      <div class="card-body">
+        <p class="text-muted">{% trans "Sold, scrapped or stolen. It stays in the register, but is worth nothing from that day." %}</p>
+        <details {% if dispose_form.errors %}open{% endif %}><summary>{% trans "Dispose of it" %}</summary>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "inventory/_errors.html" with form=dispose_form %}
+            <div class="form-grid">{% include "ipd/_fields.html" with fields=dispose_form %}</div>
+            <button class="btn btn-danger-ghost btn-sm" name="action" value="dispose" type="submit">{% trans "Dispose of it" %}</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

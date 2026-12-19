@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}<button class="btn btn-primary" type="submit">{{ save_label }}</button></form>
+  </div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "What the file looks like" %}</span></div><div class="card-body">
+    <p>{% trans "The first line names the columns. It needs the person's number, and either one column with the date and the time or one for each:" %}</p>
+    <p class="mono">id,datetime<br>E-0012,2026-03-01 08:57<br>E-0012,2026-03-01 17:05</p>
+    <p>{% trans "The number is the one on their staff record, or their number on the machine if that is different. Dates like 01/03/2026 are read day first." %}</p>
+    <p class="text-muted">{% trans "Reading the same log twice does no harm, and days somebody corrected by hand are left as they are." %}</p>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Check a report" %}{% endblock %}
+
+{% block body %}
+<div class="verify-page">
+  <div class="card verify-card">
+    <div class="card-body">
+      {% if study %}
+        <p class="verify-mark verify-ok">&#10003;</p>
+        <h1 class="verify-title">{% trans "This report is genuine" %}</h1>
+        <dl class="detail-list">
+          <dt>{% trans "Report number" %}</dt><dd>{{ study.number }}</dd>
+          <dt>{% trans "Issued by" %}</dt><dd>{{ study.branch.name }}</dd>
+          <dt>{% trans "Signed" %}</dt><dd>{{ study.reported_at|date:"j F Y" }}</dd>
+          <dt>{% trans "Patient" %}</dt><dd>{{ initials }}</dd>
+        </dl>
+        <p class="text-muted small">
+          {% trans "What the report says is not shown here. Ask the hospital or the patient for the printed copy." %}
+        </p>
+      {% else %}
+        <p class="verify-mark verify-bad">&times;</p>
+        <h1 class="verify-title">{% trans "No report matches this code" %}</h1>
+        <p class="text-muted">
+          {% trans "The code may have been mistyped, or the report may not have been signed. Contact the hospital." %}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

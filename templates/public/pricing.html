@@ -1,0 +1,61 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Pricing" %}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <h1>{% trans "Pricing" %}</h1>
+  <p class="lead">{% trans "Every plan includes a free trial, your own address and your own branding." %}</p>
+
+  <div class="plan-grid">
+    {% for plan in plans %}
+      <div class="plan-card{% if plan.is_featured %} plan-featured{% endif %}">
+        {% if plan.is_featured %}<span class="plan-flag">{% trans "Most chosen" %}</span>{% endif %}
+        <h3>{{ plan.name }}</h3>
+        <p class="muted">{{ plan.tagline }}</p>
+        <p class="plan-price">{{ plan.price }} <span>{{ plan.currency }}/{{ plan.get_period_display|lower }}</span></p>
+        <ul class="plan-limits">
+          <li>{% if plan.max_users %}{{ plan.max_users }}{% else %}{% trans "Unlimited" %}{% endif %} {% trans "staff accounts" %}</li>
+          <li>{% if plan.max_branches %}{{ plan.max_branches }}{% else %}{% trans "Unlimited" %}{% endif %} {% trans "branches" %}</li>
+          {% if "ipd" in plan.modules %}<li>{% if plan.max_beds %}{{ plan.max_beds }} {% trans "beds" %}{% else %}{% trans "Unlimited beds" %}{% endif %}</li>{% endif %}
+          <li>{% if plan.storage_mb %}{{ plan.storage_mb }} MB{% else %}{% trans "Unlimited" %}{% endif %} {% trans "storage" %}</li>
+          <li>{{ plan.trial_days }} {% trans "day trial" %}</li>
+        </ul>
+        <a class="btn btn-primary" href="{% url 'public:signup' %}?plan={{ plan.slug }}">{% trans "Start trial" %}</a>
+      </div>
+    {% empty %}
+      <p class="muted">{% trans "Plans are being set up. Please get in touch." %}</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if plans %}
+<section class="section section-alt">
+  <h2>{% trans "What each plan includes" %}</h2>
+  <div class="table-wrap">
+    <table class="table compare">
+      <thead>
+        <tr>
+          <th>{% trans "Module" %}</th>
+          {% for plan in plans %}<th>{{ plan.name }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in module_rows %}
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          {% for included in row.cells %}
+            <td class="compare-cell">
+              {% if included %}<span class="tick" aria-label="{% trans 'included' %}">&check;</span>
+              {% else %}<span class="cross" aria-label="{% trans 'not included' %}">&ndash;</span>{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

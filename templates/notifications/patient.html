@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-ghost" href="{{ patient.get_absolute_url }}">{% trans "Back to the patient" %}</a>{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <form class="card" method="post" novalidate>{% csrf_token %}
+    <div class="card-head"><h2>{{ patient.full_name }}</h2></div>
+    <div class="card-body"><p class="text-muted">{% trans "Untick whatever they asked not to be sent." %}</p>{% include "ipd/_fields.html" with fields=form %}<button class="btn btn-primary" type="submit">{{ save_label }}</button></div>
+  </form>
+  <div class="card"><div class="card-head"><h2>{% trans "Sent to them" %}</h2></div><div class="card-body">
+    {% for message in sent %}<div class="panel-row"><div class="panel-row-text">{% if perms.notifications.view_message %}<a class="panel-row-title" href="{{ message.get_absolute_url }}">{{ message.get_event_display }}</a>{% else %}<span class="panel-row-title">{{ message.get_event_display }}</span>{% endif %}<span class="panel-row-note">{{ message.created_at|date:"j M Y, H:i" }}, {{ message.get_channel_display }}{% if message.error %}. {{ message.error }}{% endif %}</span></div><span class="badge {{ message.state_class }}">{{ message.get_state_display }}</span></div>
+    {% empty %}<p class="text-muted">{% trans "Nothing yet." %}</p>{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

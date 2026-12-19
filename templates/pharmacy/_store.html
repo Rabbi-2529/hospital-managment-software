@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if stores|length > 1 %}
+  <form method="get" class="toolbar-group">
+    {% if keep_prescription %}<input type="hidden" name="prescription" value="{{ keep_prescription }}">{% endif %}
+    <select name="store" class="form-select" onchange="this.form.submit()" aria-label="{% trans 'Store' %}">
+      {% for s in stores %}<option value="{{ s.pk }}" {% if s.pk == store.pk %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </form>
+{% endif %}

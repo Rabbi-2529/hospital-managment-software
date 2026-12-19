@@ -1,0 +1,8 @@
+{% load i18n %}
+<footer class="sheet-foot">
+  <div class="sheet-sign">
+    <p class="sheet-sign-line">{{ signed.signer_name }}</p>
+    {% if signed.signer_qualifications %}<p class="sheet-sign-sub">{{ signed.signer_qualifications }}</p>{% endif %}
+    {% if signed.signer_registration %}<p class="sheet-sign-sub">{% trans "Reg." %} {{ signed.signer_registration }}</p>{% endif %}
+  </div>
+</footer>

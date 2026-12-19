@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_change %}
+    <a class="btn btn-secondary" href="{% url 'masters:edit' slug='services' pk=service.pk %}">{% trans "Edit service" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ service.name }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Code" %}</dt><dd>{{ service.code }}</dd>
+        <dt>{% trans "Category" %}</dt><dd>{{ service.category }}</dd>
+        <dt>{% trans "Department" %}</dt><dd>{{ service.department|default:"--" }}</dd>
+        <dt>{% trans "Unit" %}</dt><dd>{{ service.unit|default:"--" }}</dd>
+        <dt>{% trans "Standard price" %}</dt><dd><strong>{{ service.base_price }}</strong></dd>
+        <dt>{% trans "Tax" %}</dt><dd>{% if service.is_taxable %}{{ service.tax|default:"--" }}{% else %}{% trans "Not taxable" %}{% endif %}</dd>
+        <dt>{% trans "Discounts" %}</dt><dd>{% if service.allow_discount %}{% trans "Allowed" %}{% else %}{% trans "Not allowed" %}{% endif %}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Branch prices" %}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "A branch price in force on the day wins over the standard price. Dating them means a price rise does not rewrite what last month's bills should have said." %}
+      </p>
+      {% if prices %}
+        <table class="table table-plain">
+          <thead><tr><th>{% trans "Branch" %}</th><th>{% trans "From" %}</th><th class="text-end">{% trans "Price" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for price in prices %}
+              <tr>
+                <td>{{ price.branch.name }}</td>
+                <td>{{ price.effective_from|date:"d M Y" }}</td>
+                <td class="text-end">{{ price.price }}</td>
+                <td class="text-end">
+                  {% if can_change %}
+                    <form method="post" action="{% url 'masters:service_price_delete' pk=service.pk price_pk=price.pk %}" class="inline-form">
+                      {% csrf_token %}
+                      <button class="btn btn-danger-ghost btn-xs" type="submit">{% trans "Remove" %}</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">{% trans "No branch prices, so every branch charges the standard price." %}</p>
+      {% endif %}
+
+      {% if can_change %}
+        <form method="post" action="{% url 'masters:service_price_add' pk=service.pk %}" style="margin-top:1rem">
+          {% csrf_token %}
+          {% for field in price_form %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Set branch price" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(".select2");</script>{% endblock %}

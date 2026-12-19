@@ -1,0 +1,12 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Thank you" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow center">
+  <h1>{% trans "Thank you" %}</h1>
+  <p class="lead">{% trans "We have your details and will be in touch shortly." %}</p>
+  <a class="btn btn-ghost" href="{% url 'public:home' %}">{% trans "Back to the homepage" %}</a>
+</section>
+{% endblock %}

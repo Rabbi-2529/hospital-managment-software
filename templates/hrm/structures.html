@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.hrm.view_payitem %}<a class="btn btn-secondary" href="{% url 'masters:list' 'pay-items' %}">{% trans "Pay items" %}</a>{% endif %}
+  {% if perms.hrm.add_salarystructure %}<a class="btn btn-primary" href="{% url 'hrm:structure_add' %}">{% trans "New structure" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<p class="text-muted">{% trans "What comes on top of the basic, and off it. Each person has a basic of their own on one of these." %}</p>
+<div class="grid-2">
+  {% for row in rows %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ row }}</span>{% if not row.is_active %}<span class="badge badge-muted">{% trans "Not in use" %}</span>{% endif %}<span class="spacer"></span>{% if perms.hrm.change_salarystructure %}<a href="{{ row.get_absolute_url }}">{% trans "Change" %}</a>{% endif %}</div>
+    <div class="card-body">
+      {% for line in row.lines.all %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ line.item }}</span><span class="panel-row-note">{{ line.item.get_kind_display }}</span></div>{{ line.value }} {{ line.get_how_display }}</div>{% empty %}<p class="text-muted">{% trans "The basic and nothing else." %}</p>{% endfor %}
+      <p class="text-muted small">{% if row.pays_overtime %}{% blocktrans with n=row.overtime_times h=row.hours_per_month %}Overtime at {{ n }} times the hour, on {{ h }} hours a month.{% endblocktrans %}{% else %}{% trans "No overtime." %}{% endif %} {% blocktrans count n=row.n %}{{ n }} person has been on it.{% plural %}{{ n }} people have been on it.{% endblocktrans %}</p>
+    </div>
+  </div>
+  {% empty %}<p class="text-muted">{% trans "There are none yet." %}</p>{% endfor %}
+</div>
+{% endblock %}

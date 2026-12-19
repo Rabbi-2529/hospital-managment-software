@@ -1,0 +1,20 @@
+{% load i18n %}
+<section class="card clock-card{% if clock.is_in %} is-in{% endif %}">
+  <div class="clock-state">
+    <i class="bi {% if clock.is_in %}bi-person-check{% else %}bi-clock{% endif %}" aria-hidden="true"></i>
+    <div>
+      <strong class="clock-title">{% if clock.is_in %}{% trans "You are checked in" %}{% elif clock.last %}{% trans "You are checked out" %}{% else %}{% trans "You have not checked in today" %}{% endif %}</strong>
+      <span class="clock-note">
+        {% if clock.is_in %}{% blocktrans with t=clock.last|time:"H:i" %}since {{ t }}{% endblocktrans %}{% elif clock.last %}{% blocktrans with t=clock.last|time:"H:i" %}at {{ t }}{% endblocktrans %}{% endif %}
+        {% if clock.today.late_minutes %} &middot; {% blocktrans count n=clock.today.late_minutes %}{{ n }} minute late{% plural %}{{ n }} minutes late{% endblocktrans %}{% endif %}
+        {% if clock.today.shift %} &middot; {{ clock.today.shift }}{% endif %}
+      </span>
+    </div>
+  </div>
+  <form method="post" action="{% url 'hrm:check' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn {% if clock.is_in %}btn-secondary{% else %}btn-primary{% endif %} btn-lg" type="submit">
+      {% if clock.is_in %}<i class="bi bi-box-arrow-right" aria-hidden="true"></i> {% trans "Check out" %}{% elif clock.last %}<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> {% trans "Check in again" %}{% else %}<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> {% trans "Check in" %}{% endif %}
+    </button>
+  </form>
+</section>

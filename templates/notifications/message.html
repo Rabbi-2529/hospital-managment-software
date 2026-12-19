@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if message.can_go_again and perms.notifications.resend_message %}<form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">{% trans "Send it again" %}</button></form>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+  <div class="card-head"><h2>{{ message.get_event_display }}</h2><span class="badge {{ message.state_class }}">{{ message.get_state_display }}</span></div>
+  <div class="card-body"><dl class="detail-list">
+    {% if message.patient %}<dt>{% trans "Patient" %}</dt><dd>{% if perms.patients.view_patient %}<a href="{{ message.patient.get_absolute_url }}">{{ message.patient.full_name }}</a>{% else %}{{ message.patient.full_name }}{% endif %}</dd>{% endif %}
+    <dt>{% trans "To" %}</dt><dd>{{ message.to }} ({{ message.get_channel_display }})</dd>
+    {% if message.subject %}<dt>{% trans "Subject" %}</dt><dd>{{ message.subject }}</dd>{% endif %}
+    <dt>{% trans "Message" %}</dt><dd class="thread-text">{{ message.body }}</dd>
+    <dt>{% trans "Written" %}</dt><dd>{{ message.created_at|date:"j M Y, H:i" }}</dd>
+    {% if message.sent_at %}<dt>{% trans "Sent" %}</dt><dd>{{ message.sent_at|date:"j M Y, H:i" }}</dd>{% elif message.state == "queued" %}<dt>{% trans "Goes" %}</dt><dd>{{ message.send_at|date:"j M Y, H:i" }}</dd>{% endif %}
+    {% if message.tries %}<dt>{% trans "Tries" %}</dt><dd>{{ message.tries }}</dd>{% endif %}
+    {% if message.error %}<dt>{% trans "What went wrong" %}</dt><dd>{{ message.error }}</dd>{% endif %}
+    {% if message.reference %}<dt>{% trans "The gateway's number" %}</dt><dd>{{ message.reference }}</dd>{% endif %}
+  </dl></div>
+</div>
+{% endblock %}

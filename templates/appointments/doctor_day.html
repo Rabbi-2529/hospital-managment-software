@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="?day={{ previous_day|date:'Y-m-d' }}">&larr; {% trans "Previous day" %}</a>
+  <a class="btn btn-ghost" href="?day={{ next_day|date:'Y-m-d' }}">{% trans "Next day" %} &rarr;</a>
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Slots" %}</p><p class="stat-value">{{ summary.slots }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Booked" %}</p><p class="stat-value">{{ summary.booked }}</p>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="stat-note">{% trans "Free" %}</p><p class="stat-value">{{ summary.free }}</p>
+  </div></div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head">
+    <span class="card-title">{{ doctor.display_name }} &middot; {{ day }}</span>
+    {% if on_leave %}<span class="badge badge-warning">{% trans "away" %}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    {% if not rows %}
+      <p class="text-muted">
+        {% if on_leave %}{% trans "The doctor is away that day." %}
+        {% else %}{% trans "No clinic on that day." %}{% endif %}
+      </p>
+    {% endif %}
+    <ul class="day-list">
+      {% for row in rows %}
+        <li class="day-row {% if row.slot.is_past %}is-past{% endif %}">
+          <span class="day-time">{{ row.slot.label }}</span>
+          <div class="day-patients">
+            {% for a in row.appointments %}
+              <a class="day-chip" href="{{ a.get_absolute_url }}">
+                {% if a.token_no %}<span class="day-token">{{ a.token_no }}</span>{% endif %}
+                {{ a.patient.full_name }}
+                <span class="badge {{ a.status_class }}">{{ a.get_status_display }}</span>
+              </a>
+            {% empty %}
+              {% if perms.appointments.add_appointment %}<a class="day-free" href="{% url 'appointments:book' %}?doctor={{ doctor.pk }}">{% trans "free" %}</a>
+              {% else %}<span class="day-free">{% trans "free" %}</span>{% endif %}
+            {% endfor %}
+          </div>
+          <span class="day-count">{{ row.slot.taken }}/{{ row.slot.capacity }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

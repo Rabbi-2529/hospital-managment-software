@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="table-toolbar">
+    <a class="btn btn-ghost btn-sm" href="?day={{ before|date:'Y-m-d' }}">&larr;</a>
+    <input type="date" name="day" value="{{ day|date:'Y-m-d' }}" class="form-control" style="max-width:180px" onchange="this.form.submit()" aria-label="{% trans 'Day' %}">
+    <a class="btn btn-ghost btn-sm" href="?day={{ after|date:'Y-m-d' }}">&rarr;</a>
+    <div class="spacer"></div><strong>{{ day|date:"l, j F Y" }}</strong>
+  </form>
+</div></div>
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "What the counter should hold" %}</span></div>
+    <div class="card-body"><div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Paid by" %}</th><th class="num">{% trans "Taken" %}</th><th class="num">{% trans "Refunded" %}</th><th class="num">{% trans "Net" %}</th></tr></thead>
+        <tbody>{% for row in book.modes %}<tr><td>{{ row.mode }}</td><td class="num">{{ row.taken }}</td><td class="num">{{ row.refunded }}</td><td class="num">{{ row.net }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">{% trans "Nothing was taken." %}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th>{% trans "Total" %}</th><th class="num">{{ book.taken }}</th><th class="num">{{ book.refunded }}</th><th class="num">{{ book.net }}</th></tr></tfoot>
+      </table>
+    </div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Not through the drawer" %}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "To inpatient bills" %}</dt><dd>{{ book.inpatient }}</dd>
+      <dt>{% trans "On account, to be billed" %}</dt><dd>{{ book.on_account }}</dd>
+      <dt>{% trans "Left on customers' accounts" %}</dt><dd>{{ book.customer_due }}</dd>
+      <dt>{% trans "Dues brought in" %}</dt><dd>{{ book.dues_collected }}</dd>
+      <dt>{% trans "Paid with points" %}</dt><dd>{{ book.points_paid }}</dd>
+      <dt>{% trans "Credited back" %}</dt><dd>{{ book.inpatient_back }}</dd>
+      <dt>{% trans "Discounts given" %}</dt><dd>{{ book.discount }}</dd>
+      <dt>{% trans "Stock received" %}</dt><dd>{{ book.received }}</dd>
+    </dl></div>
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Every sale and return" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Time" %}</th><th>{% trans "No." %}</th><th>{% trans "For" %}</th><th>{% trans "Paid" %}</th><th>{% trans "By" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for s in book.sales %}<tr><td>{{ s.sold_at|date:"H:i" }}</td><td><a href="{% url 'pharmacy:sale' s.pk %}">{{ s.number }}</a></td><td>{{ s.buyer }}</td><td>{% if s.admission_id %}{% trans "Inpatient bill" %}{% else %}{{ s.mode|default_if_none:"--" }}{% endif %}</td><td>{{ s.sold_by.full_name }}</td><td class="num">{{ s.total }}</td></tr>{% endfor %}
+        {% for r in book.returns %}<tr><td>{{ r.returned_at|date:"H:i" }}</td><td><a href="{% url 'pharmacy:sale' r.sale_id %}">{{ r.number }}</a></td><td>{{ r.sale.buyer }}</td><td>{% if r.sale.admission_id %}{% trans "Inpatient bill" %}{% else %}{{ r.mode|default_if_none:"--" }}{% endif %}</td><td>{{ r.returned_by.full_name }}</td><td class="num">-{{ r.refund }}</td></tr>{% endfor %}
+        {% if not book.sales and not book.returns %}<tr><td colspan="6" class="text-muted">{% trans "A quiet day." %}</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

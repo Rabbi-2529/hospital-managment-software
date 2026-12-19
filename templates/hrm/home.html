@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.hrm.add_employee %}<a class="btn btn-primary" href="{% url 'hrm:employee_add' %}">{% trans "Add somebody" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <a class="card stat-card" href="{% url 'hrm:employees' %}"><span class="stat-rule"></span><span class="stat-label">{% trans "Working here" %}</span><span class="stat-value">{{ head_count }}</span></a>
+  {% if perms.hrm.view_attendance %}<a class="card stat-card tone-info" href="{% url 'hrm:attendance' %}"><span class="stat-rule"></span><span class="stat-label">{% trans "In today, of those due" %}</span><span class="stat-value">{{ present_count }} / {{ due_count }}</span></a>{% endif %}
+  {% if perms.hrm.view_leaveapplication %}<a class="card stat-card tone-warning" href="{% url 'hrm:leaves' %}?show=asked"><span class="stat-rule"></span><span class="stat-label">{% trans "Leave to decide" %}</span><span class="stat-value">{{ waiting_count }}</span></a>{% endif %}
+  {% if perms.hrm.approve_attendance %}<a class="card stat-card" href="{% url 'hrm:overtime' %}"><span class="stat-rule"></span><span class="stat-label">{% trans "Overtime to approve" %}</span><span class="stat-value">{{ overtime_count }}</span></a>{% endif %}
+</div>
+<div class="grid-2">
+  {% if perms.hrm.view_leaveapplication %}
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Leave to decide" %}</span></div><div class="card-body">{% include "hrm/_leave_rows.html" with rows=waiting none=_("Nobody is waiting for an answer.") %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Away today" %}</span></div><div class="card-body">
+    {% for person, day in away %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ person.get_absolute_url }}">{{ person.full_name }}</a><span class="panel-row-note">{{ person.department|default_if_none:"" }}</span></div><span class="badge badge-info">{{ day.label }}</span></div>{% empty %}<p class="text-muted">{% trans "Nobody is on leave." %}</p>{% endfor %}
+  </div></div>
+  {% endif %}
+  {% if perms.hrm.view_attendance %}
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "In now" %}</span><span class="badge badge-info">{{ in_now|length }}</span></div><div class="card-body">
+    {% for person, since in in_now %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ person.get_absolute_url }}">{{ person.full_name }}</a><span class="panel-row-note">{{ person.department|default_if_none:"" }}</span></div><span class="panel-row-note">{% blocktrans with t=since|time:"H:i" %}since {{ t }}{% endblocktrans %}</span></div>{% empty %}<p class="text-muted">{% trans "Nobody is checked in." %}</p>{% endfor %}
+  </div></div>
+  {% endif %}
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Running out" %}</span></div><div class="card-body">{% include "hrm/_ending.html" %}</div></div>
+  {% if leaving %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Leaving" %}</span></div><div class="card-body">{% for person in leaving %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ person.get_absolute_url }}">{{ person.full_name }}</a><span class="panel-row-note">{{ person.get_exit_kind_display }}</span></div><span class="badge badge-warning">{{ person.left_on|date:"j M Y" }}</span></div>{% endfor %}</div></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Features" %}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <h1>{% trans "What is inside" %}</h1>
+  <p class="lead">{% trans "Each module is sold separately, so you pay for the departments you actually run." %}</p>
+  <div class="feature-grid">
+    {% for key, pair in modules.items %}
+      <div class="feature-card">
+        <h3>{{ pair.0 }}</h3>
+        <p class="muted">{{ pair.1 }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <h2>{% trans "Built for more than one hospital" %}</h2>
+  <ul class="tick-list">
+    <li>{% trans "Your records are yours. Every query is scoped to your hospital at the database layer, not by a filter someone might forget." %}</li>
+    <li>{% trans "Roles you define, for the way your hospital actually works." %}</li>
+    <li>{% trans "Your own address, your own branding, your own palette." %}</li>
+    <li>{% trans "Bangla and English, with the rest of the interface following your choice." %}</li>
+  </ul>
+</section>
+{% endblock %}

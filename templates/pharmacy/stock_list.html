@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if can_adjust %}<a class="btn btn-secondary" href="{% url 'pharmacy:opening' %}">{% trans "Opening stock" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="filter-show" class="form-select" style="max-width:210px" aria-label="{% trans 'Show' %}">
+        <option value="held">{% trans "In this store" %}</option>
+        <option value="low">{% trans "At or below reorder" %}</option>
+        <option value="">{% trans "Every medicine" %}</option>
+      </select>
+      {% if worth is not None %}<span class="text-muted small">{% blocktrans %}{{ worth }} on the shelves at cost{% endblocktrans %}</span>{% endif %}
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="stock-table" style="width:100%">
+      <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Generic" %}</th><th>{% trans "Barcode" %}</th><th>{% trans "Rack" %}</th>
+        <th>{% trans "Units" %}</th><th>{% trans "Reorder at" %}</th><th></th><th></th></tr></thead>
+    </table>
+    <p class="form-hint">{% trans "Units that can be given today. Expired stock is not counted." %}</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var show = document.getElementById("filter-show");
+    var table = HMS.dataTable("#stock-table", {
+      url: "{% url 'pharmacy:stock_data' %}", exportButton: "#export-csv",
+      columns: [
+        { data: "brand_name" }, { data: "generic_name" }, { data: "barcode" }, { data: "rack", defaultContent: "", searchable: false },
+        { data: "units", searchable: false }, { data: "reorder", searchable: false },
+        { data: "state", orderable: false, searchable: false,
+          render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: function (url) { return '<a class="row-open" href="' + url + '">{% trans "Stock card" %} <i class="bi bi-chevron-right" aria-hidden="true"></i></a>'; } }
+      ],
+      extraParams: function (d) { d.show = show.value; d.store = "{{ store.pk }}"; }
+    });
+    show.addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

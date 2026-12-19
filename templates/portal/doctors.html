@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="grid cols-2">
+  {% for doctor in doctors %}
+  <section class="card"><div class="card-body portal-doctor">
+    {% if doctor.photo %}<img src="{{ doctor.photo.url }}" alt="" class="portal-face">{% endif %}
+    <div><h2>{{ doctor.display_name }}</h2><p class="text-muted">{{ doctor.speciality_names|default:"" }}{% if doctor.department %}{% if doctor.speciality_names %}, {% endif %}{{ doctor.department }}{% endif %}</p>{% if doctor.qualifications %}<p class="form-hint">{{ doctor.qualifications }}</p>{% endif %}{% if doctor.bio %}<p>{{ doctor.bio|truncatewords:40 }}</p>{% endif %}<a class="btn btn-secondary btn-sm" href="{% url 'portal:book_doctor' slug doctor.pk %}">{% trans "Choose a time" %}</a></div>
+  </div></section>
+  {% empty %}<p class="text-muted">{% trans "No doctor can be booked online yet. Please ring us." %}</p>{% endfor %}
+</div>
+{% endblock %}

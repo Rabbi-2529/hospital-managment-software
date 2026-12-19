@@ -1,0 +1,89 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+
+{% if not order.is_released %}
+  <p class="sheet-draft">{% trans "DRAFT — not released" %}</p>
+{% endif %}
+
+<h1 class="sheet-title">{% trans "Laboratory report" %}</h1>
+
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ order.patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ order.patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>
+    {{ order.patient.age_display }} / {{ order.patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Order" %}</span>{{ order.number }}</div>
+  <div><span class="sheet-label">{% trans "Referred by" %}</span>
+    {{ order.doctor.display_name|default:order.referred_by|default:"--" }}</div>
+  <div><span class="sheet-label">{% trans "Collected" %}</span>{{ order.collected_at|date:"j M Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Reported" %}</span>{{ order.released_at|date:"j M Y, H:i" }}</div>
+</section>
+
+{% if has_critical %}
+  <p class="sheet-critical">{% trans "This report contains a critical value." %}</p>
+{% endif %}
+
+{% for group in grouped %}
+  <section class="sheet-block">
+    <h3>{{ group.test.name }}{% if group.test.method %} <span class="sheet-method">{{ group.test.method }}</span>{% endif %}</h3>
+    <table class="sheet-table">
+      <thead>
+        <tr><th>{% trans "Parameter" %}</th><th>{% trans "Result" %}</th><th></th>
+          <th>{% trans "Unit" %}</th><th>{% trans "Reference" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for result in group.results %}
+          <tr>
+            <td>{{ result.parameter.name }}</td>
+            <td class="sheet-value {{ result.flag_class }}">{{ result.display_value }}</td>
+            <td class="sheet-flag">{{ result.flag }}</td>
+            <td>{{ result.unit }}</td>
+            <td>{{ result.range_printed }}</td>
+          </tr>
+          {% if result.amended_at %}
+            <tr><td colspan="5" class="sheet-amended">
+              {% trans "Corrected" %} {{ result.amended_at|date:"j M Y H:i" }} &mdash;
+              {% trans "previously" %} {{ result.previous_value }}. {{ result.amendment_reason }}
+            </td></tr>
+          {% endif %}
+          {% if result.note %}
+            <tr><td colspan="5" class="sheet-note">{{ result.note }}</td></tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if group.test.report_note %}<p class="sheet-note">{{ group.test.report_note }}</p>{% endif %}
+    {% if group.test.is_outsourced %}
+      <p class="sheet-note">{% blocktrans with lab=group.test.outsourced_to %}Performed at {{ lab }}.{% endblocktrans %}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+
+{% if order.clinical_note %}
+  <p class="sheet-note"><strong>{% trans "Clinical note" %}:</strong> {{ order.clinical_note }}</p>
+{% endif %}
+
+<p class="sheet-legend">
+  {% trans "H = above the reference range, L = below it, HH / LL = critical." %}
+  {% trans "Reference ranges are those in force when the result was entered, for a patient of this age and sex." %}
+</p>
+
+<footer class="sheet-foot sheet-foot-split">
+  {% if verify_url %}
+    <div class="sheet-qr">
+      {# Drawn by us. A QR service would be handed a live verification token and #}
+      {# the hospital's domain every time somebody printed a report. #}
+      <img src="{% if qr_url %}{{ qr_url }}{% else %}{% url 'lab:order_qr' order.pk %}{% endif %}" alt="{% trans 'Verification QR code' %}"
+           width="96" height="96">
+      <p class="sheet-qr-note">{% trans "Scan to check this report is genuine." %}</p>
+    </div>
+  {% endif %}
+  <div class="sheet-sign">
+    <p class="sheet-sign-line">{{ order.released_by.full_name|default:"" }}</p>
+    <p class="sheet-sign-sub">{% trans "Verified and released" %}</p>
+  </div>
+</footer>
+{% endblock %}

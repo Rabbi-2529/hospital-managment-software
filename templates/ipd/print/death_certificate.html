@@ -1,0 +1,19 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Death certificate" %}</h1>
+<p class="sheet-meta">{% trans "No." %} {{ record.number }} &middot; {{ record.signed_at|date:"j F Y" }}</p>
+{% include "ipd/print/_patient.html" with admission=None %}
+<section class="sheet-body">
+  <p>{% blocktrans with when=record.died_at|date:"j F Y, H:i" %}Died on {{ when }}.{% endblocktrans %}</p>
+  <table class="sheet-table"><tbody>
+    <tr><th>{% trans "Immediate cause" %}</th><td>{{ record.immediate_cause }}</td></tr>
+    {% if record.antecedent_cause %}<tr><th>{% trans "Due to" %}</th><td>{{ record.antecedent_cause }}</td></tr>{% endif %}
+    {% if record.underlying_cause %}<tr><th>{% trans "Underlying cause" %}</th><td>{{ record.underlying_cause }}</td></tr>{% endif %}
+    {% if record.other_conditions %}<tr><th>{% trans "Other conditions" %}</th><td>{{ record.other_conditions }}</td></tr>{% endif %}
+  </tbody></table>
+</section>
+{% include "ipd/print/_signature.html" with signed=record %}
+{% endblock %}

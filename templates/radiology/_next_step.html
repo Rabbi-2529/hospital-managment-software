@@ -1,0 +1,69 @@
+{% load i18n %}
+{% if can_change and study.is_waiting %}
+  <form method="post" action="{% url 'radiology:schedule' study.pk %}" class="panel-form">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% for field in schedule_form %}
+        <div class="form-row">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-secondary btn-sm" type="submit">
+      {% if study.scheduled_for %}{% trans "Move the booking" %}{% else %}{% trans "Book" %}{% endif %}
+    </button>
+  </form>
+  <form method="post" action="{% url 'radiology:start' study.pk %}" class="panel-form">
+    {% csrf_token %}
+    {% if study.needs_pregnancy_check %}
+      <div class="form-row">
+        <label class="form-label" for="pregnancy_check">{% trans "Is she, or could she be, pregnant?" %}</label>
+        <select name="pregnancy_check" id="pregnancy_check" class="form-select" required>
+          <option value="">{% trans "Ask, then choose" %}</option>
+          {% for value, label in pregnancy_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="safety_note">{% trans "If so, who decided to go ahead, and why" %}</label>
+        <input type="text" name="safety_note" id="safety_note" class="form-control" maxlength="250">
+      </div>
+    {% endif %}
+    {% if study.procedure.uses_contrast %}
+      <p class="form-hint">{% trans "This uses contrast. Check the allergies above before starting." %}</p>
+    {% endif %}
+    <button class="btn btn-primary btn-sm" type="submit">{% trans "Start: the patient is in" %}</button>
+  </form>
+{% elif can_change and study.status == "in_progress" %}
+  <form method="post" action="{% url 'radiology:complete' study.pk %}" class="panel-form">
+    {% csrf_token %}
+    {% if study.procedure.uses_contrast %}
+      <div class="form-row">
+        <label class="form-label" for="contrast_given">{% trans "Contrast given" %}</label>
+        <input type="text" name="contrast_given" id="contrast_given" class="form-control" required
+               placeholder="{% trans 'agent and volume, or none' %}">
+      </div>
+    {% endif %}
+    <div class="form-row">
+      <label class="form-label" for="technician_note">{% trans "Note for the radiologist" %}</label>
+      <textarea name="technician_note" id="technician_note" rows="2" class="form-control"></textarea>
+    </div>
+    <button class="btn btn-primary btn-sm" type="submit">{% trans "Pictures taken" %}</button>
+  </form>
+{% elif to_report %}
+  <p class="text-muted">{% trans "Waiting for a radiologist. The report appears here once it is signed." %}</p>
+{% elif study.is_reported %}
+  <p class="text-muted">{% blocktrans with name=report.signer_name when=study.reported_at|date:"j M Y, H:i" %}Reported by {{ name }}, {{ when }}.{% endblocktrans %}</p>
+{% elif study.status == "cancelled" %}
+  <p class="text-muted">{% trans "This study was cancelled. Nothing more happens to it." %}</p>
+{% else %}
+  <p class="text-muted">{% trans "The imaging department takes it from here." %}</p>
+{% endif %}
+
+{% if can_change and can_cancel %}
+  <form method="post" action="{% url 'radiology:cancel' study.pk %}" class="table-toolbar panel-form">
+    {% csrf_token %}
+    <input type="text" name="reason" class="form-control" style="max-width:260px" required
+           aria-label="{% trans 'Why cancel' %}" placeholder="{% trans 'why cancel' %}">
+    <button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Cancel the study" %}</button>
+  </form>
+{% endif %}

@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if perms.pharmacy.add_sale and store.sells %}<a class="btn btn-primary" href="{% url 'pharmacy:counter' %}">{% trans "Open the counter" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if expired %}
+  <div class="alert alert-error">
+    {% blocktrans count n=expired|length %}{{ n }} expired batch is still on the shelf. It cannot be sold. Take it down and write it off.{% plural %}{{ n }} expired batches are still on the shelf. They cannot be sold. Take them down and write them off.{% endblocktrans %}
+    <a href="{% url 'pharmacy:alerts' %}">{% trans "See them" %}</a>
+  </div>
+{% endif %}
+{% if book %}
+  <div class="stat-row">
+    <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Sales today" %}</span><span class="stat-value">{{ book.sale_count }}</span></div>
+    <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Taken today" %}</span><span class="stat-value">{{ book.net }}</span><span class="stat-hint">{% trans "after refunds" %}</span></div>
+    <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "To inpatient bills" %}</span><span class="stat-value">{{ book.inpatient }}</span></div>
+  </div>
+{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Prescriptions waiting" %}</span><span class="spacer"></span>{% if perms.emr.view_prescription %}<a href="{% url 'pharmacy:queue' %}">{% trans "All" %}</a>{% endif %}</div>
+    <div class="card-body">
+      {% for rx in waiting %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <span class="panel-row-title">{{ rx.patient.full_name }}</span>
+            <span class="panel-row-note">{{ rx.number }}, {{ rx.doctor.display_name }}, {{ rx.written_at|date:"j M, H:i" }}</span>
+          </div>
+          {% if perms.pharmacy.add_sale %}<a class="btn btn-ghost btn-xs panel-row-action" href="{% url 'pharmacy:counter' %}?prescription={{ rx.pk }}">{% trans "Dispense" %}</a>{% endif %}
+        </div>
+      {% empty %}<p class="text-muted">{% trans "None." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Low" %}</span><span class="spacer"></span><a href="{% url 'pharmacy:alerts' %}">{% trans "All" %}</a></div>
+    <div class="card-body">
+      {% for rule in low %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% url 'pharmacy:card' rule.medicine_id %}">{{ rule.medicine.label }}</a>
+            <span class="panel-row-note">{% blocktrans with units=rule.units level=rule.reorder_level %}{{ units }} left, reorder at {{ level }}{% endblocktrans %}</span>
+          </div>
+          <span class="badge {% if rule.units %}badge-warning{% else %}badge-danger{% endif %}">{% if rule.units %}{% trans "Low" %}{% else %}{% trans "None left" %}{% endif %}</span>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Nothing is below its reorder level." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% blocktrans %}Expiring within {{ near_days }} days{% endblocktrans %}</span></div>
+    <div class="card-body">
+      {% for level in ending %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% url 'pharmacy:card' level.batch.medicine_id %}">{{ level.batch.medicine.label }}</a>
+            <span class="panel-row-note">{% blocktrans with batch=level.batch.batch_no units=level.quantity %}Batch {{ batch }}, {{ units }} units{% endblocktrans %}</span>
+          </div>
+          <span class="date-cell">{{ level.batch.expires_on|date:"j M Y" }}</span>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Nothing." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "On its way here" %}</span></div>
+    <div class="card-body">
+      {% for t in arriving %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <span class="panel-row-title">{{ t.number }}</span>
+            <span class="panel-row-note">{% blocktrans with from=t.from_store when=t.sent_at|date:"j M, H:i" %}from {{ from }}, {{ when }}{% endblocktrans %}</span>
+          </div>
+          <a class="btn btn-ghost btn-xs panel-row-action" href="{% url 'pharmacy:transfer' t.pk %}">{% trans "Open" %}</a>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "No transfers to receive." %}</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

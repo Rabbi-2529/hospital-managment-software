@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">{% include "pharmacy/_range.html" %}
+  <p class="lead-figure">{{ total }} <small class="text-muted">{% trans "handed out, at cost" %}</small></p></div></div>
+{% for place in rows %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{{ place.department|default_if_none:"--" }}</span><span class="spacer"></span><strong>{{ place.value }}</strong></div>
+    <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+      <thead><tr><th>{% trans "Item" %}</th><th class="num">{% trans "Used" %}</th><th>{% trans "Unit" %}</th><th class="num">{% trans "Cost" %}</th></tr></thead>
+      <tbody>{% for row in place.items %}<tr><td>{{ row.item }}</td><td class="num">{{ row.units }}</td><td>{{ row.item.unit|default_if_none:"" }}</td><td class="num">{{ row.value|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </div>
+{% empty %}<div class="card" style="margin-top:1.25rem"><div class="card-body"><p class="text-muted">{% trans "Nothing was handed out in that time." %}</p></div></div>{% endfor %}
+{% endblock %}

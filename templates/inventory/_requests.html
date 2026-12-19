@@ -1,0 +1,10 @@
+{% load i18n %}
+{% for row in rows %}
+  <div class="panel-row">
+    <div class="panel-row-text">
+      <a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.department }}</a>
+      <span class="panel-row-note">{{ row.number }}, {{ row.asked_by.full_name|default:"--" }}, {{ row.asked_at|date:"j M, H:i" }}{% if row.needed_by %}. {% trans "Needed by" %} {{ row.needed_by|date:"j M" }}{% endif %}</span>
+    </div>
+    <a class="btn btn-ghost btn-xs panel-row-action" href="{{ row.get_absolute_url }}">{% trans "Open" %}</a>
+  </div>
+{% empty %}<p class="text-muted">{% trans "None." %}</p>{% endfor %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+  The console's own shell. It does not reuse dashboard/base.html because that one is
+  built around a hospital -- its sidebar, branding and subscription banner all assume a
+  tenant, and the console has none.
+{% endcomment %}
+
+{% block title %}{{ page_title }} &middot; {% trans "Platform console" %}{% endblock %}
+
+{% block body %}
+<div class="app-shell is-console">
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-wordmark">HMS</span>
+      <span class="brand-text">{% trans "Platform console" %}<small>{% trans "Running the service" %}</small></span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="{% trans 'Console navigation' %}">
+      {% for item in console_menu %}
+        {% if item.children %}
+          <div class="sidebar-section-label">{{ item.label }}</div>
+          {% for child in item.children %}
+            <a class="nav-item{% if child.is_active %} is-active{% endif %}" href="{{ child.resolved_url }}">{{ child.label }}</a>
+          {% endfor %}
+        {% else %}
+          <a class="nav-item{% if item.is_active %} is-active{% endif %}" href="{{ item.resolved_url }}">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-spacer" aria-hidden="true"></div>
+      <button class="icon-btn" data-theme-toggle title="{% trans 'Toggle light or dark mode' %}">
+        <span class="icon-contrast"></span>
+      </button>
+      <div class="dropdown">
+        <button class="user-btn" data-bs-toggle="dropdown">{{ user.get_short_name }}</button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <div class="dropdown-header">{{ user.email }}<small>{% trans "Platform staff" %}</small></div>
+          <a class="dropdown-item" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a>
+          <div class="dropdown-divider"></div>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">{% trans "Sign out" %}</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      {% comment %}
+      Inline, not included, for the same reason as the dashboard shell: a block
+      inside an include never reaches the child template that overrides it.
+      {% endcomment %}
+      <div class="page-head">
+        <div>
+          {% if breadcrumbs %}
+            <div class="breadcrumbs">
+              {% for crumb in breadcrumbs %}
+                <span>
+                  {% if crumb.href %}<a href="{{ crumb.href }}">{{ crumb.label }}</a>
+                  {% elif crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                  {% else %}{{ crumb.label }}{% endif %}
+                </span>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <h1>{{ page_title }}</h1>
+          {% if page_subtitle %}<p class="page-subtitle">{{ page_subtitle }}</p>{% endif %}
+        </div>
+        <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "partials/_messages.html" %}
+{% endblock %}

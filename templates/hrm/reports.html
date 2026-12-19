@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body"><form method="get" class="inline-form"><input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="{% trans 'From' %}"><input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="{% trans 'To' %}"><button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button></form></div></div>
+<div class="stat-row">
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Working here today" %}</span><span class="stat-value">{{ head_count }}</span></div>
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "Joined in these dates" %}</span><span class="stat-value">{{ joined_count }}</span></div>
+  <div class="card stat-card tone-warning"><span class="stat-rule"></span><span class="stat-label">{% trans "Left in these dates" %}</span><span class="stat-value">{{ left_count }}</span></div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "By department" %}</span></div><div class="card-body">{% for row in departments %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.department__name|default_if_none:_("No department") }}</span></div><strong>{{ row.n }}</strong></div>{% empty %}<p class="text-muted">{% trans "Nobody works here yet." %}</p>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "By kind of employment" %}</span></div><div class="card-body">{% for label, count in kinds %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ label }}</span></div><strong>{{ count }}</strong></div>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Joined" %}</span></div><div class="card-body">{% for person in joined %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ person.get_absolute_url }}">{{ person.full_name }}</a><span class="panel-row-note">{{ person.designation|default_if_none:"" }}</span></div>{{ person.joined_on|date:"j M Y" }}</div>{% empty %}<p class="text-muted">{% trans "Nobody." %}</p>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Left" %}</span></div><div class="card-body">{% for person in left %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ person.get_absolute_url }}">{{ person.full_name }}</a><span class="panel-row-note">{{ person.get_exit_kind_display }}</span></div>{{ person.left_on|date:"j M Y" }}</div>{% empty %}<p class="text-muted">{% trans "Nobody." %}</p>{% endfor %}</div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Running out" %}</span></div><div class="card-body">{% include "hrm/_ending.html" %}</div></div>
+  {% if loans %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Loans still owed" %}</span></div><div class="card-body">{% for loan in loans %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ loan.get_absolute_url }}">{{ loan.employee.full_name }}</a><span class="panel-row-note">{% blocktrans with n=loan.amount %}of {{ n }}{% endblocktrans %}</span></div><strong>{{ loan.left }}</strong></div>{% endfor %}</div></div>{% endif %}
+</div>
+{% if sees_pay %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Salaries, month by month" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Month" %}</th><th class="text-end">{% trans "Earned" %}</th><th class="text-end">{% trans "Taken off" %}</th><th class="text-end">{% trans "Paid out" %}</th></tr></thead>
+  <tbody>{% for row in months %}<tr><td>{{ row.month|date:"F Y" }}</td><td class="text-end">{{ row.earned }}</td><td class="text-end">{{ row.taken_off }}</td><td class="text-end">{{ row.net }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">{% trans "No payroll has been approved yet." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>{% endif %}
+{% endblock %}

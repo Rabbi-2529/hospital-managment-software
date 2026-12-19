@@ -1,0 +1,54 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+
+<h1 class="sheet-title">{{ study.procedure.name }}</h1>
+
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ study.patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ study.patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>
+    {{ study.patient.age_display }} / {{ study.patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Study" %}</span>{{ study.number }}</div>
+  <div><span class="sheet-label">{% trans "Referred by" %}</span>{{ study.referrer|default:"--" }}</div>
+  <div><span class="sheet-label">{% trans "Taken" %}</span>{{ study.performed_at|date:"j M Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Reported" %}</span>{{ study.reported_at|date:"j M Y, H:i" }}</div>
+</section>
+
+{% if study.clinical_note %}
+  <section class="sheet-block"><h3>{% trans "Clinical note" %}</h3><p>{{ study.clinical_note|linebreaksbr }}</p></section>
+{% endif %}
+{% if report.technique or study.contrast_given %}
+  <section class="sheet-block">
+    <h3>{% trans "Technique" %}</h3>
+    <p>{{ report.technique|linebreaksbr }}{% if study.contrast_given %} {% trans "Contrast" %}: {{ study.contrast_given }}.{% endif %}</p>
+  </section>
+{% endif %}
+{% if report.comparison %}
+  <section class="sheet-block"><h3>{% trans "Compared with" %}</h3><p>{{ report.comparison }}</p></section>
+{% endif %}
+<section class="sheet-block"><h3>{% trans "Findings" %}</h3><p>{{ report.findings|linebreaksbr }}</p></section>
+<section class="sheet-block"><h3>{% trans "Impression" %}</h3><p><strong>{{ report.impression|linebreaksbr }}</strong></p></section>
+
+{% for addendum in addenda %}
+  <section class="sheet-block">
+    <h3>{% trans "Addendum" %}, {{ addendum.written_at|date:"j M Y, H:i" }}</h3>
+    <p>{{ addendum.text|linebreaksbr }}</p>
+    <p class="sheet-note">{{ addendum.writer_name }}</p>
+  </section>
+{% endfor %}
+
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-qr">
+    <img src="{% if qr_url %}{{ qr_url }}{% else %}{% url 'radiology:qr' study.pk %}{% endif %}" alt="{% trans 'Verification QR code' %}" width="96" height="96">
+    <p class="sheet-qr-note">{% trans "Scan to check this report is genuine." %}</p>
+  </div>
+  <div class="sheet-sign">
+    <p class="sheet-sign-line">{{ report.signer_name }}</p>
+    {% if report.signer_qualifications %}<p class="sheet-sign-sub">{{ report.signer_qualifications }}</p>{% endif %}
+    {% if report.signer_registration %}<p class="sheet-sign-sub">{% trans "Reg." %} {{ report.signer_registration }}</p>{% endif %}
+  </div>
+</footer>
+{% endblock %}

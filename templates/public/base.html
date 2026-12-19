@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+  The public site. No sidebar, no tenant: `apps.branding` falls back to the platform's
+  own identity when there is no hospital, so this still gets a name and a logo.
+{% endcomment %}
+
+{% block title %}{% block page_title %}{% endblock %} &middot; {{ brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="site">
+  <header class="site-header">
+    <a class="site-brand" href="{% url 'public:home' %}">{% site_logo %}</a>
+    <nav class="site-nav">
+      <a href="{% url 'public:features' %}">{% trans "Features" %}</a>
+      <a href="{% url 'public:pricing' %}">{% trans "Pricing" %}</a>
+      <a href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
+    </nav>
+    <div class="site-actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-ghost" href="{% url 'core:home' %}">{% trans "Go to my hospital" %}</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+        <a class="btn btn-primary" href="{% url 'public:signup' %}">{% trans "Start free trial" %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>{{ brand.site_name }}</strong>
+      <p class="muted">{% trans "Hospital management, one system, every department." %}</p>
+    </div>
+    <nav>
+      <a href="{% url 'public:features' %}">{% trans "Features" %}</a>
+      <a href="{% url 'public:pricing' %}">{% trans "Pricing" %}</a>
+      <a href="{% url 'public:contact' %}">{% trans "Contact" %}</a>
+      <a href="{% url 'public:terms' %}">{% trans "Terms" %}</a>
+      <a href="{% url 'public:privacy' %}">{% trans "Privacy" %}</a>
+    </nav>
+  </footer>
+</div>
+{% include "partials/_messages.html" %}
+{% endblock %}

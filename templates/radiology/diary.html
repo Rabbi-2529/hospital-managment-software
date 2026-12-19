@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="?day={{ previous_day|date:'Y-m-d' }}">&larr; {{ previous_day|date:"j M" }}</a>
+  <a class="btn btn-ghost" href="?day={{ next_day|date:'Y-m-d' }}">{{ next_day|date:"j M" }} &rarr;</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <input type="date" name="day" class="form-control" style="max-width:190px" value="{{ day|date:'Y-m-d' }}"
+             aria-label="{% trans 'Day' %}" onchange="this.form.submit()">
+      <strong>{{ day|date:"l, j F Y" }}</strong>
+    </form>
+  </div>
+</div>
+
+<div class="queue-board">
+  {% for column in columns %}
+    {% include "radiology/_diary_column.html" with title=column.machine.name note=column.machine.modality.name rows=column.studies %}
+  {% endfor %}
+  {% if loose %}
+    {% include "radiology/_diary_column.html" with title=_("No machine chosen") note="" rows=loose %}
+  {% endif %}
+</div>
+{% if not columns and not loose %}
+  <div class="card"><div class="card-body">
+    <p class="text-muted">{% trans "Nothing is booked, and no machines are set up at this branch." %}
+      {% if perms.radiology.view_machine %}
+        <a href="{% url 'masters:list' slug='imaging-machines' %}">{% trans "Add the machines" %}</a>
+      {% endif %}
+    </p>
+  </div></div>
+{% endif %}
+{% endblock %}

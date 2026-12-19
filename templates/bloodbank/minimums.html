@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<p class="text-muted">{% trans "Fewer bags than this on the shelf is a shortage, and the front page says so. Nought means never warn." %}</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="table table-plain blood-table">
+    <thead><tr><th>{% trans "Component" %}</th>{% for group in groups %}<th>{{ group }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in table %}<tr><th>{{ row.component }}</th>{% for cell in row.cells %}<td><input class="form-control" type="number" min="0" max="999" name="least_{{ row.component.pk }}_{{ cell.group }}" value="{{ cell.least }}" aria-label="{{ row.component }} {{ cell.group }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div></div></div>
+  <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>
+</form>
+{% endblock %}

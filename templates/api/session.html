@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if not session.revoked_at and perms.api.change_apisession %}<form method="post">{% csrf_token %}<button class="btn btn-danger-ghost" name="action" value="stop" type="submit">{% trans "Sign this app out" %}</button></form>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card narrow"><div class="card-head"><h2>{{ session.user.full_name }}</h2>{% if session.revoked_at %}<span class="badge badge-muted">{% trans "Signed out" %}</span>{% endif %}</div><div class="card-body"><dl class="detail-list">
+  <dt>{% trans "Email" %}</dt><dd>{{ session.user.email }}</dd>
+  <dt>{% trans "App" %}</dt><dd>{{ session.device|default:_("It did not say") }}</dd>
+  <dt>{% trans "From" %}</dt><dd>{{ session.address }}</dd>
+  <dt>{% trans "Signed in" %}</dt><dd>{{ session.created_at|date:"j M Y, H:i" }}</dd>
+  <dt>{% trans "Last used" %}</dt><dd>{{ session.last_used_at|date:"j M Y, H:i" }}</dd>
+  <dt>{% trans "Ends if not used by" %}</dt><dd>{{ session.expires_at|date:"j M Y, H:i" }}</dd>
+</dl></div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Commission" %} {{ payout.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Doctor" %}</span>{{ payout.doctor }}</div><div><span class="sheet-label">{% trans "Paid on" %}</span>{{ payout.paid_on|date:"j F Y" }}</div><div><span class="sheet-label">{% trans "How" %}</span>{{ payout.mode }} {{ payout.reference }}</div>
+</section>
+{% include "billing/_entries.html" with rows=entries table_class="sheet-table" %}
+<p class="sheet-note"><strong>{% trans "Paid" %}: {{ payout.amount }}</strong></p>
+<footer class="sheet-foot sheet-foot-split"><div class="sheet-sign"><p class="sheet-sign-line">{{ payout.doctor }}</p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div><div class="sheet-sign"><p class="sheet-sign-line">{{ payout.paid_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Paid by" %}</p></div></footer>
+{% endblock %}

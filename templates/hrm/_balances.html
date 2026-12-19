@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Kind" %}</th><th class="text-end">{% trans "Left" %}</th><th class="text-end">{% trans "Taken" %}</th><th class="text-end">{% trans "A year" %}</th><th class="text-end">{% trans "Added" %}</th></tr></thead>
+  <tbody>{% for row in balances %}<tr><td>{{ row.type }}{% if row.waiting %} <span class="text-muted small">({% blocktrans with n=row.waiting %}{{ n }} waiting{% endblocktrans %})</span>{% endif %}</td>{% if row.type.is_paid %}<td class="text-end"><strong>{{ row.left }}</strong></td><td class="text-end">{{ row.used }}</td><td class="text-end">{{ row.given }}</td><td class="text-end">{{ row.moved }}</td>{% else %}<td></td><td class="text-end">{{ row.used }}</td><td></td><td></td>{% endif %}</tr>{% empty %}<tr><td colspan="5" class="text-muted">{% trans "No kinds of leave are set up yet." %}</td></tr>{% endfor %}</tbody>
+</table></div>

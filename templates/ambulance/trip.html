@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_edit %}<a class="btn btn-secondary" href="{% url 'ambulance:trip_edit' trip.pk %}">{% trans "Edit" %}</a>{% endif %}
+  {% if arrive_url and perms.emergency.add_emergencyvisit %}<a class="btn btn-secondary" href="{{ arrive_url }}">{% trans "Put them on the emergency board" %}</a>{% endif %}
+  {% if trip.status != "cancelled" %}<a class="btn btn-primary" href="{% url 'ambulance:trip_print' trip.pk %}" target="_blank">{% trans "Print the trip sheet" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ trip.get_kind_display }}</span>{% if trip.is_urgent %}<span class="badge badge-danger">{% trans "Urgent" %}</span>{% endif %}<span class="badge {{ trip.status_class }}">{% if trip.is_late %}{% trans "Should have left" %}{% else %}{{ trip.get_status_display }}{% endif %}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "From" %}</dt><dd>{{ trip.from_place }}</dd>
+      <dt>{% trans "To" %}</dt><dd>{{ trip.to_place }}</dd>
+      <dt>{% trans "When" %}</dt><dd>{{ trip.wanted_at|date:"j M Y, H:i" }}, {% blocktrans with n=trip.minutes %}about {{ n }} minutes{% endblocktrans %}</dd>
+      <dt>{% trans "Patient" %}</dt><dd>{% if trip.patient %}{% if perms.patients.view_patient %}<a href="{% url 'patients:detail' trip.patient_id %}">{{ trip.patient.full_name }}</a>{% else %}{{ trip.patient.full_name }}{% endif %} ({{ trip.patient.mrn }}){% else %}{% trans "Not known yet" %}{% endif %}</dd>
+      <dt>{% trans "Who called" %}</dt><dd>{{ trip.caller }}, {{ trip.caller_phone }}</dd>
+      {% if trip.note %}<dt>{% trans "Note" %}</dt><dd>{{ trip.note }}</dd>{% endif %}
+      {% if trip.ambulance %}<dt>{% trans "Ambulance" %}</dt><dd>{{ trip.ambulance }}{% if trip.driver %}, {{ trip.driver }}, {{ trip.driver.phone }}{% endif %}</dd>{% endif %}
+      {% if trip.attendant %}<dt>{% trans "With them" %}</dt><dd>{{ trip.attendant }}</dd>{% endif %}
+      {% if trip.sent_at %}<dt>{% trans "Left" %}</dt><dd>{{ trip.sent_at|date:"j M, H:i" }} ({{ trip.km_out }} km)</dd>{% endif %}
+      {% if trip.reached_at %}<dt>{% trans "Reached them" %}</dt><dd>{{ trip.reached_at|date:"j M, H:i" }}</dd>{% endif %}
+      {% if trip.back_at %}<dt>{% trans "Back" %}</dt><dd>{{ trip.back_at|date:"j M, H:i" }} ({{ trip.km_in }} km)</dd>
+      <dt>{% trans "Distance" %}</dt><dd>{{ trip.distance }} km{% if trip.waiting_minutes %}, {% blocktrans with n=trip.waiting_minutes %}waited {{ n }} minutes{% endblocktrans %}{% endif %}</dd>
+      <dt>{% trans "Charge" %}</dt><dd><strong>{{ trip.charge }}</strong>{% if trip.charge_note %}. {{ trip.charge_note }}{% endif %}</dd>{% endif %}
+      {% if trip.cancel_reason %}<dt>{% trans "Cancelled" %}</dt><dd>{{ trip.cancel_reason }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if trip.status == "booked" and "send" in may %}
+    {% trans "Send it" as title %}{% trans "Send it out" as button %}
+    {% include "core/_action.html" with name="send" form=send_form %}
+  {% endif %}
+  {% if trip.status == "out" and "finish" in may %}
+    {% if not trip.reached_at %}<div class="card"><div class="card-head"><span class="card-title">{% trans "On the way" %}</span></div><div class="card-body"><form method="post">{% csrf_token %}<button class="btn btn-secondary" name="action" value="reach" type="submit">{% trans "It has reached them" %}</button></form></div></div>{% endif %}
+    {% trans "It is back" as title %}{% trans "Close the trip" as button %}
+    {% include "core/_action.html" with name="finish" form=finish_form %}
+  {% endif %}
+  {% if trip.status == "done" and not trip.patient and "name" in may %}
+    {% trans "Who was it?" as title %}{% trans "Save" as button %}{% trans "Register them first if they are new. The charge then goes on their account." as hint %}
+    {% include "core/_action.html" with name="name" form=name_form %}
+  {% endif %}
+  {% if trip.status == "booked" and "cancel" in may %}
+    {% trans "Cancel the booking" as title %}{% trans "Cancel it" as button %}
+    {% include "core/_action.html" with name="cancel" form=cancel_form style="btn-danger-ghost" %}
+  {% endif %}
+</div>
+{% endblock %}

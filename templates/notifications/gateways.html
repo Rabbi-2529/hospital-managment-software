@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid cols-3">
+  {% for row in rows %}
+  <section class="card">
+    <div class="card-head"><h2>{{ row.channel.label }}</h2>{% if row.gateway.is_active %}<span class="badge badge-success">{% trans "On" %}</span>{% elif row.shared %}<span class="badge badge-info">{% trans "Shared server" %}</span>{% else %}<span class="badge badge-muted">{% trans "Not set up" %}</span>{% endif %}</div>
+    <div class="card-body">
+      {% if row.gateway %}<p>{{ row.gateway.get_provider_display }}{% if row.gateway.sender %}, {{ row.gateway.sender }}{% endif %}</p><p class="form-hint">{% if row.gateway.checked_at %}{% blocktrans with when=row.gateway.checked_at|date:"j M Y, H:i" %}A test worked on {{ when }}.{% endblocktrans %}{% else %}{% trans "No test has worked yet." %}{% endif %}</p>
+      {% elif row.shared %}<p>{% trans "Email goes through the server this system shares, in your hospital's name. Set up your own to send from your own address." %}</p>
+      {% else %}<p>{% trans "Nothing goes out this way until you enter the account your hospital has with a company that sends them." %}</p>{% endif %}
+      {% if perms.notifications.change_gateway %}<a class="btn btn-secondary btn-sm" href="{% url 'notifications:gateway' row.channel %}">{% if row.gateway %}{% trans "Change" %}{% else %}{% trans "Set up" %}{% endif %}</a>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

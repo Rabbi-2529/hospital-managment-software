@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<p class="text-muted">{% trans "For what no document posts: a correction, a bank charge, money the owner put in a bank. Every line is a debit or a credit, and the two sides have to come out the same." %}</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  <div class="card"><div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div></div></div>
+  <div class="card"><div class="card-body">
+    {{ lines.management_form }}
+    {% if lines.non_form_errors %}<div class="alert alert-danger">{{ lines.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="table-wrap"><table class="table table-plain books-lines">
+      <thead><tr><th>{% trans "Account" %}</th><th class="num">{% trans "Debit" %}</th><th class="num">{% trans "Credit" %}</th></tr></thead>
+      <tbody>
+        {% for line in lines %}<tr>
+          <td>{{ line.account }}{% for e in line.account.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</td>
+          <td>{{ line.debit }}{% for e in line.debit.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</td>
+          <td>{{ line.credit }}{% for e in line.credit.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div></div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+    <a class="btn btn-ghost" href="{% url 'accounting:journal' %}">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

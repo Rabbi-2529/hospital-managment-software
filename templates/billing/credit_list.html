@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar"><span class="text-muted">{% trans "Written from the bill they take something off." %}</span><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a></div>
+  <table class="table" id="credit-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Bill" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Why" %}</th><th>{% trans "Amount" %}</th><th>{% trans "By" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#credit-table", {
+    url: "{% url 'billing:credit_notes_data' %}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "written_at", searchable: false }, { data: "bill" }, { data: "patient" }, { data: "reason" },
+      { data: "amount", searchable: false, className: "text-end" }, { data: "written_by", defaultContent: "" },
+      { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

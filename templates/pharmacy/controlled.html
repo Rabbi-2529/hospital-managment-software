@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}<button class="btn btn-ghost" type="button" onclick="window.print()">{% trans "Print" %}</button>{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  {% include "pharmacy/_range.html" %}
+  <div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "When" %}</th><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "What" %}</th><th>{% trans "Given to" %}</th><th>{% trans "Prescribed by" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Left in batch" %}</th><th>{% trans "By" %}</th></tr></thead>
+      <tbody>{% for m in moves %}<tr><td class="date-cell">{{ m.moved_at|date:"j M Y, H:i" }}</td><td>{{ m.batch.medicine.label }}</td><td>{{ m.batch.batch_no }}</td><td>{{ m.get_kind_display }}{% if m.reference %}<br><small class="text-muted">{{ m.reference }}</small>{% endif %}</td><td>{{ m.given_to }}</td><td>{{ m.prescriber }}</td><td class="num">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity }}</td><td class="num">{{ m.balance }}</td><td>{{ m.moved_by.full_name }}</td></tr>{% empty %}<tr><td colspan="9" class="text-muted">{% trans "No controlled drug moved in that time." %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

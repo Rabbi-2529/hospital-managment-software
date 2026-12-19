@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.billing.add_package %}<a class="btn btn-primary" href="{% url 'billing:package_add' %}">{% trans "New package" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  {% for row in rows %}
+    <div class="panel-row">
+      <div class="panel-row-text">{% if perms.billing.change_package %}<a class="panel-row-title" href="{% url 'billing:package_edit' row.pk %}">{{ row }}</a>{% else %}<span class="panel-row-title">{{ row }}</span>{% endif %}
+        <span class="panel-row-note">{% for item in row.items.all %}{{ item }}{% if item.max_quantity %} x{{ item.max_quantity }}{% endif %}{% if item.max_amount %} ({% blocktrans with n=item.max_amount %}up to {{ n }}{% endblocktrans %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+      {% if not row.is_active %}<span class="badge badge-muted">{% trans "Off" %}</span>{% endif %}<strong>{{ row.price }}</strong>
+    </div>
+  {% empty %}<p class="text-muted">{% trans "No packages yet. Add the package to the price list first, in a category of the kind Package, then say here what it includes." %}</p>{% endfor %}
+</div></div>
+{% endblock %}

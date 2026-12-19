@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n report_tags %}
+
+{% block page_actions %}
+  {% for label, url in files %}<a class="btn btn-ghost" href="{{ url }}"{% if forloop.last %} target="_blank" rel="noopener"{% endif %}>{{ label }}</a>{% endfor %}
+  {% if can_schedule %}<a class="btn btn-secondary" href="{% url 'reports:schedule_add' %}?report={{ report.key }}">{% trans "Email it regularly" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<form class="card" method="get" id="report-filters"><div class="card-body report-filters">
+  {% for field in form %}<div{% if field.name == "start" or field.name == "end" %} data-custom-dates{% endif %}><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+  <div><button class="btn btn-primary" type="submit">{% trans "Show" %}</button></div>
+</div></form>
+{% if sheet.headlines %}<div class="stat-row report-after">{% for label, value in sheet.headlines %}<div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{{ label }}</span><span class="stat-value">{{ value|cash }}</span></div>{% endfor %}</div>{% endif %}
+{% if chart %}
+<div class="card report-after"><div class="card-head"><h2>{{ chart.label }}</h2></div><div class="card-body">
+  <div class="chart-box{% if chart.kind == 'bar' %} is-bars{% endif %}"><canvas data-chart="report-chart" role="img" aria-label="{{ chart.label }}. {% trans 'The same figures are in the table below.' %}"></canvas></div>
+</div></div>
+{{ chart|json_script:"report-chart" }}
+{% endif %}
+<div class="card report-after">
+  <div class="card-head"><h2>{% for line in lines %}{{ line }}{% if not forloop.last %} &middot; {% endif %}{% endfor %}</h2></div>
+  <div class="card-body"><div class="table-wrap">{% include "reports/_table.html" with table_class="table table-plain" %}</div>
+  {% if sheet.note %}<p class="form-hint">{{ sheet.note }}</p>{% endif %}</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.reportDates("#id_preset", "[data-custom-dates]");</script>{% endblock %}

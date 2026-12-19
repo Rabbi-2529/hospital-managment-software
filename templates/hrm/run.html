@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if run.status != "draft" and "pay" in may %}<a class="btn btn-secondary" href="{% url 'hrm:bank_file' run.pk %}">{% trans "File for the bank" %}</a>{% endif %}
+  <a class="btn btn-secondary" href="{% url 'hrm:run_print' run.pk %}" target="_blank">{% trans "Print" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Earned" %}</span><span class="stat-value">{{ total.earned }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Taken off" %}</span><span class="stat-value">{{ total.taken_off }}</span></div>
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "To be paid" %}</span><span class="stat-value">{{ total.net }}</span></div>
+</div>
+{% if missing %}<div class="alert alert-warning">{% trans "No salary is set for these people, so they are not on it:" %} {% for person in missing %}{% if perms.hrm.view_employee %}<a href="{{ person.get_absolute_url }}">{{ person.full_name }}</a>{% else %}{{ person.full_name }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ run.number }}</span><span class="badge {{ run.status_class }}">{{ run.get_status_display }}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">{% if run.worked_out_at %}{% blocktrans with w=run.worked_out_at|date:"j M Y, H:i" %}Worked out {{ w }}.{% endblocktrans %}{% endif %} {% if run.approved_at %}{% blocktrans with w=run.approved_at|date:"j M Y, H:i" who=run.approved_by.full_name %}Approved {{ w }}, {{ who }}.{% endblocktrans %}{% endif %}</p>
+      <div class="table-wrap"><table class="table table-plain">
+        <thead><tr>{% if run.status == "approved" and "pay" in may %}<th><input type="checkbox" class="form-check-input" id="tick-all" aria-label="{% trans 'Everybody' %}"></th>{% endif %}<th>{% trans "Who" %}</th><th class="text-end">{% trans "Days" %}</th><th class="text-end">{% trans "Without pay" %}</th><th class="text-end">{% trans "Overtime (h)" %}</th><th class="text-end">{% trans "Earned" %}</th><th class="text-end">{% trans "Taken off" %}</th><th class="text-end">{% trans "To be paid" %}</th><th>{% trans "Paid" %}</th></tr></thead>
+        <tbody>{% for slip in slips %}<tr>{% if run.status == "approved" and "pay" in may %}<td>{% if not slip.paid_on %}<input type="checkbox" class="form-check-input" name="slip" value="{{ slip.pk }}" data-tick aria-label="{{ slip.employee.full_name }}"{% if slip.pk|stringformat:"d" in ticked %} checked{% endif %}>{% endif %}</td>{% endif %}<td>{% if perms.hrm.view_payslip %}<a href="{{ slip.get_absolute_url }}">{{ slip.employee.full_name }}</a>{% else %}{{ slip.employee.full_name }}{% endif %}<br><span class="text-muted small">{{ slip.designation }}</span></td><td class="text-end">{{ slip.days_employed }}</td><td class="text-end">{{ slip.days_unpaid }}</td><td class="text-end">{{ slip.overtime_hours }}</td><td class="text-end">{{ slip.earned }}</td><td class="text-end">{{ slip.taken_off }}</td><td class="text-end"><strong>{{ slip.net }}</strong></td><td>{% if slip.paid_on %}{{ slip.paid_on|date:"j M Y" }}<br><span class="text-muted small">{{ slip.mode }} {{ slip.reference }}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="9" class="text-muted">{% trans "There is nobody on it." %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="button-row">
+        {% if run.status == "draft" %}
+          {% if "again" in may %}<button class="btn btn-secondary" name="action" value="again" type="submit">{% trans "Work it out again" %}</button>{% endif %}
+          {% if "approve" in may %}<button class="btn btn-primary" name="action" value="approve" type="submit">{% trans "Approve" %}</button>{% else %}<span class="text-muted">{% trans "Waiting for somebody to approve it." %}</span>{% endif %}
+        {% elif run.status == "approved" and "back" in may and not some_paid %}<button class="btn btn-ghost" name="action" value="back" type="submit">{% trans "Open it again" %}</button>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% if run.status == "approved" and "pay" in may %}
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Pay the people ticked" %}</span></div><div class="card-body">
+    {% include "inventory/_errors.html" with form=pay_form %}
+    <div class="form-grid">{% include "ipd/_fields.html" with fields=pay_form %}</div>
+    <button class="btn btn-primary" name="action" value="pay" type="submit">{% trans "Record them as paid" %}</button>
+  </div></div>
+  {% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}<script>
+  (function () {
+    var all = document.getElementById("tick-all");
+    if (all) all.addEventListener("change", function () { document.querySelectorAll("[data-tick]").forEach(function (box) { box.checked = all.checked; }); });
+  })();
+</script>{% endblock %}

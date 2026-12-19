@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-secondary" href="{% url 'billing:shift_print' counter.pk %}" target="_blank">{% trans "Print" %}</a>{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ counter.user.full_name }}{% if counter.counter %}, {{ counter.counter }}{% endif %}</span><span class="badge {% if counter.is_open %}badge-info{% elif counter.checked_at %}badge-success{% else %}badge-warning{% endif %}">{% if counter.is_open %}{% trans "Open" %}{% elif counter.checked_at %}{% trans "Checked" %}{% else %}{% trans "To be checked" %}{% endif %}</span></div>
+    <div class="card-body">
+      <p class="text-muted">{% blocktrans with when=counter.opened_at|date:"j M Y, H:i" %}Opened {{ when }}{% endblocktrans %}{% if counter.closed_at %}, {% blocktrans with when=counter.closed_at|date:"j M Y, H:i" %}closed {{ when }}{% endblocktrans %}{% endif %}{% if counter.handed_to %}, {% blocktrans with who=counter.handed_to %}handed to {{ who }}{% endblocktrans %}{% endif %}{% if counter.checked_at %}, {% blocktrans with who=counter.checked_by.full_name %}checked by {{ who }}{% endblocktrans %}{% endif %}</p>
+      {% include "billing/_shift_figures.html" with table_class="table table-plain" %}
+      {% if not counter.is_open and not counter.checked_at and "check" in may and not mine %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="check" type="submit">{% trans "I have checked this and have the cash" %}</button></form>{% endif %}
+    </div>
+  </div>
+  {% if counter.is_open and mine %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Count it and close" %}</span></div>
+      <div class="card-body">
+        <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="close">{% include "inventory/_errors.html" with form=close_form %}{% include "ipd/_fields.html" with fields=close_form %}<button class="btn btn-primary" type="submit">{% trans "Close my counter" %}</button></form>
+        <details class="bed-more" style="margin-top:1rem" {% if opened == "move" %}open{% endif %}><summary>{% trans "Cash put in or taken out" %}</summary>
+          <form method="post" class="panel-form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="move">{% include "inventory/_errors.html" with form=move_form %}{% include "ipd/_fields.html" with fields=move_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button></form></details>
+      </div>
+    </div>
+  {% endif %}
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "What went through it" %}</span></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "When" %}</th><th>{% trans "No." %}</th><th>{% trans "Who" %}</th><th>{% trans "How" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for row in receipts %}<tr {% if row.voided_at %}class="is-struck"{% endif %}><td class="date-cell">{{ row.taken_at|date:"H:i" }}</td><td><a href="{% url 'billing:receipt' row.pk %}">{{ row.number }}</a></td><td>{{ row.patient.full_name }}</td><td>{% for part in row.parts.all %}{{ part.mode }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+      {% for row in refunds %}<tr><td class="date-cell">{{ row.paid_at|date:"H:i" }}</td><td><a href="{% url 'billing:refund' row.pk %}">{{ row.number }}</a></td><td>{{ row.paid_to }}</td><td>{{ row.mode }}</td><td class="num">-{{ row.amount }}</td></tr>{% endfor %}
+      {% for row in moves %}<tr><td class="date-cell">{{ row.moved_at|date:"H:i" }}</td><td></td><td>{{ row.reason }}</td><td>{% trans "Cash" %}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+      {% if not receipts and not refunds and not moves %}<tr><td colspan="5" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endif %}
+    </tbody>
+  </table></div></div>
+</div>
+{% endblock %}

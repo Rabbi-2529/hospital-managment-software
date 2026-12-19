@@ -1,0 +1,17 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Terms of service" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow prose">
+  <h1>{% trans "Terms of service" %}</h1>
+  <p class="muted">
+    {% trans "This is a placeholder. Replace it with terms written for your jurisdiction before taking a paying customer." %}
+  </p>
+  <h2>{% trans "Your data" %}</h2>
+  <p>{% trans "The records you enter belong to your hospital. We store and process them to provide the service." %}</p>
+  <h2>{% trans "Suspension" %}</h2>
+  <p>{% trans "If a subscription lapses, records stay readable rather than being taken away." %}</p>
+</section>
+{% endblock %}

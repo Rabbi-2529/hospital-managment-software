@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_add %}
+    {% if spec.import_fields %}
+      <a class="btn btn-secondary" href="{% url 'masters:import' slug=spec.slug %}">{% trans "Import" %}</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'masters:add' slug=spec.slug %}">{% blocktrans with thing=spec.title|lower %}Add {{ thing }}{% endblocktrans %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if spec.hint %}<p class="page-subtitle">{{ spec.hint }}</p>{% endif %}
+
+{% if blockers %}
+  <div class="banner banner-info">
+    {% trans "Add these first:" %}
+    {% for blocker in blockers %}
+      <a href="{% url 'masters:list' slug=blocker.slug %}">{{ blocker.plural|lower }}</a>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'masters:export' slug=spec.slug %}">{% trans "Export Excel" %}</a>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="master-table" style="width:100%">
+      <thead>
+        <tr>
+          {% for column in spec.columns %}<th>{{ column.title }}</th>{% endfor %}
+          <th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ column_names|json_script:"column-names" }}
+<script>
+  (function () {
+    var columns = JSON.parse(document.getElementById("column-names").textContent)
+      .map(function (name) { return { data: name, defaultContent: "" }; });
+    columns.push({
+      data: "actions", orderable: false, searchable: false, className: "text-end",
+      render: function (urls) {
+        var html = "";
+        if (urls.detail) { html += HMS.openLink(urls.detail) + ' '; }
+        if (urls.edit)   { html += '<a class="' + (urls.detail ? 'btn btn-ghost btn-xs' : 'row-open') + '" href="' + urls.edit + '">{% trans "Edit" %}</a> '; }
+        if (urls.remove) { html += '<a class="btn btn-danger-ghost btn-xs" href="' + urls.remove + '">{% trans "Delete" %}</a>'; }
+        return html;
+      }
+    });
+    HMS.dataTable("#master-table", {
+      url: "{% url 'masters:data' slug=spec.slug %}",
+      exportButton: "#export-csv",
+      columns: columns
+    });
+  })();
+</script>
+{% endblock %}

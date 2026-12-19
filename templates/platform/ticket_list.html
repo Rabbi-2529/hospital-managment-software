@@ -1,0 +1,46 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Support inbox" %}</h2>
+    <div class="card-actions">
+      <select class="form-select form-select-sm" id="statusFilter">
+        <option value="open" {% if active_status == "open" %}selected{% endif %}>{% trans "Open & waiting" %}</option>
+        <option value="">{% trans "Everything" %}</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <a class="btn btn-ghost btn-sm" href="{% url 'platform:ticket_data' %}?export=csv">{% trans "Export CSV" %}</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="table table-hover" id="ticketTable" data-url="{% url 'platform:ticket_data' %}">
+      <thead><tr>
+        <th>{% trans "Ref" %}</th><th>{% trans "Hospital" %}</th><th>{% trans "Subject" %}</th>
+        <th>{% trans "Priority" %}</th><th>{% trans "Status" %}</th><th>{% trans "Assigned" %}</th>
+        <th>{% trans "Opened" %}</th><th></th>
+      </tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#ticketTable", {
+      columns: [
+        { data: "reference" }, { data: "hospital" }, { data: "subject" }, { data: "priority" },
+        { data: "status" }, { data: "assigned" }, { data: "opened" },
+        { data: "actions", orderable: false,
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { d.status = document.getElementById("statusFilter").value; }
+    });
+    document.getElementById("statusFilter").addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

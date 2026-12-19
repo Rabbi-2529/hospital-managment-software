@@ -1,0 +1,55 @@
+{% load i18n %}
+{% comment %}
+One side panel on the patient record: a list plus the form that adds to it. Shared
+by allergies, conditions, kin, insurance and documents, because all five are the same
+shape -- a short list a clinician reads at a glance and occasionally appends to.
+{% endcomment %}
+<div class="card patient-panel">
+  <div class="card-head">
+    <span class="card-title">{{ title }}</span>
+    {% if can_change %}
+      <button class="btn btn-ghost btn-xs" type="button" data-panel-toggle="{{ kind }}">{% trans "Add" %}</button>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for row in rows %}
+        <li class="panel-row">
+          <div class="panel-row-text">
+            <span class="panel-row-title">
+              {% if kind == "document" and row.file %}<a href="{{ row.file.url }}">{{ row }}</a>{% else %}{{ row }}{% endif %}
+              {% if kind == "allergy" and row.is_critical %}<span class="badge badge-danger">{{ row.get_severity_display }}</span>{% endif %}
+              {% if kind == "insurance" and not row.is_in_force %}<span class="badge badge-muted">{% trans "expired" %}</span>{% endif %}
+            </span>
+            {% if kind == "allergy" and row.reaction %}<span class="panel-row-note">{{ row.reaction }}</span>{% endif %}
+            {% if kind == "kin" %}<span class="panel-row-note">{{ row.phone|default:"--" }}</span>{% endif %}
+            {% if kind == "condition" and row.diagnosis %}<span class="panel-row-note">{{ row.diagnosis.code }}</span>{% endif %}
+            {% if kind == "document" %}<span class="panel-row-note">{{ row.get_kind_display }}</span>{% endif %}
+          </div>
+          {% if can_change %}
+            <form method="post" action="{% url 'patients:sub_delete' patient.pk kind row.pk %}" class="panel-row-action">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{{ empty }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if can_change %}
+      <form method="post" action="{% url 'patients:sub_add' patient.pk kind %}" class="panel-form" id="panel-{{ kind }}"
+            {% if upload %}enctype="multipart/form-data"{% endif %} hidden>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Save" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>

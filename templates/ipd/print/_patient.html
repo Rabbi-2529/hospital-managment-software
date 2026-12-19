@@ -1,0 +1,13 @@
+{% load i18n %}
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>{{ patient.age_display }} / {{ patient.get_gender_display }}</div>
+  {% if admission %}
+    <div><span class="sheet-label">{% trans "Admission" %}</span>{{ admission.number }}</div>
+    <div><span class="sheet-label">{% trans "Admitted" %}</span>{{ admission.admitted_at|date:"j M Y, H:i" }}</div>
+    {% if admission.discharged_at %}<div><span class="sheet-label">{% trans "Left" %}</span>{{ admission.discharged_at|date:"j M Y, H:i" }}</div>{% endif %}
+    {% if admission.last_bed %}<div><span class="sheet-label">{% trans "Bed" %}</span>{{ admission.last_bed }}</div>{% endif %}
+    <div><span class="sheet-label">{% trans "Under" %}</span>{{ admission.consultant.display_name }}</div>
+  {% endif %}
+</section>

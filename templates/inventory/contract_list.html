@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.inventory.add_servicecontract %}<a class="btn btn-primary" href="{% url 'inventory:contract_add' %}">{% trans "Add a contract" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Running" %}</span></div>
+  <div class="card-body">{% include "inventory/_contracts.html" with rows=running %}</div>
+</div>
+{% if ended %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Ended" %}</span></div>
+    <div class="card-body">{% include "inventory/_contracts.html" with rows=ended %}</div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'pharmacy:customer_add' %}">{% trans "New customer" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card tone-warning"><span class="stat-rule"></span><span class="stat-label">{% trans "Owed by customers" %}</span><span class="stat-value">{{ owed }}</span></div>
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "Customers who owe" %}</span><span class="stat-value">{{ owing }}</span></div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <label class="form-check"><input class="form-check-input" type="checkbox" id="filter-owing" value="1"> {% trans "Only those who owe" %}</label>
+    </div>
+    <table class="table" id="customer-table" style="width:100%">
+      <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Phone" %}</th><th class="num">{% trans "Credit limit" %}</th><th class="num">{% trans "Usual discount %" %}</th>
+        <th class="num">{% trans "Owes" %}</th><th class="num">{% trans "Points" %}</th><th></th></tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var owing = document.getElementById("filter-owing");
+    var table = HMS.dataTable("#customer-table", {
+      url: "{% url 'pharmacy:customers_data' %}",
+      columns: [
+        { data: "name" }, { data: "phone" },
+        { data: "credit_limit", className: "num" }, { data: "discount_percent", className: "num" },
+        { data: "owes", className: "num" }, { data: "points", className: "num" },
+        { data: "url", orderable: false, searchable: false,
+          render: HMS.openLink }
+      ],
+      extraParams: function () { return { owing: owing.checked ? 1 : "" }; },
+      exportButton: true
+    });
+    owing.addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

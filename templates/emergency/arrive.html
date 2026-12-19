@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <div class="grid-2">
+    {% for side in sides %}
+      <div>
+        {% for title, fields in side %}
+          <div class="card"><div class="card-head"><span class="card-title">{{ title }}</span></div>
+            <div class="card-body">{% include "ipd/_fields.html" %}</div></div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <p class="form-hint">{% trans "What is wrong and male or female is enough to start. The rest can be filled in later." %}</p>
+  <div class="form-actions"><button class="btn btn-danger" type="submit">{% trans "Put them on the board" %}</button>
+    <a class="btn btn-ghost" href="{% url 'emergency:board' %}">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load i18n %}{% get_current_language as LANG %}{% get_available_languages as LANGS %}
+{% comment %}
+  English / বাংলা. Two plain buttons in one form, so it works on pages without
+  Bootstrap's scripts too (the portal, the login page). Kept on the person when signed
+  in, in a cookie when not; accounts:language sends them back to this page.
+  Each language is named in itself, so somebody who cannot read the other one can still
+  find their own.
+{% endcomment %}
+<form class="lang-switch" method="post" action="{% url 'accounts:language' %}" aria-label="{% trans 'Language' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% for code, name in LANGS %}
+    <button class="lang-option{% if code == LANG %} is-current{% endif %}" type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == LANG %} aria-pressed="true"{% endif %}>{% get_language_info for code as info %}{{ info.name_local }}</button>
+  {% endfor %}
+</form>

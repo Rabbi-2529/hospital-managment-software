@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <p class="form-hint">{% trans "Quotations are made at the till. Scan one there, or type its number, to ring it up." %}</p>
+  <div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Made" %}</th><th>{% trans "For" %}</th><th class="num">{% trans "Lines" %}</th><th class="num">{% trans "Total" %}</th><th>{% trans "Valid until" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for q in quotations %}
+        <tr><td>{{ q.number }}</td><td class="date-cell">{{ q.made_at|date:"j M Y, H:i" }}</td><td>{{ q.buyer|default:"--" }}</td><td class="num">{{ q.lines|length }}</td><td class="num">{{ q.total }}</td>
+          <td class="date-cell">{{ q.valid_until|date:"j M Y" }}</td>
+          <td>{% if q.sale %}<a class="badge badge-success" href="{% url 'pharmacy:sale' q.sale_id %}">{{ q.sale.number }}</a>{% elif q.is_expired %}<span class="badge badge-muted">{{ q.state }}</span>{% else %}<span class="badge badge-info">{{ q.state }}</span>{% endif %}</td>
+          <td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:quotation_print' q.pk %}" target="_blank">{% trans "Print" %}</a></td></tr>
+      {% empty %}<tr><td colspan="8" class="text-muted">{% trans "No quotations yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

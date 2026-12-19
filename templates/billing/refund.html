@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "billing/_counter.html" %}{% if refund.status == "paid" %}<a class="btn btn-primary" href="{% url 'billing:refund_print' refund.pk %}" target="_blank">{% trans "Print" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ refund.number }}</span><span class="badge {{ refund.status_class }}">{{ refund.get_status_display }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt><dd><a href="{% url 'billing:account' refund.patient_id %}">{{ refund.patient.full_name }}</a></dd>
+        <dt>{% trans "From" %}</dt><dd>{% if refund.bill %}<a href="{{ refund.bill.get_absolute_url }}">{{ refund.bill }}</a>{% else %}{% trans "Deposit" %} <a href="{% url 'billing:receipt' refund.deposit_id %}">{{ refund.deposit }}</a>{% endif %}</dd>
+        <dt>{% trans "Amount" %}</dt><dd><strong>{{ refund.amount }}</strong></dd>
+        <dt>{% trans "Why" %}</dt><dd>{{ refund.reason }}</dd>
+        <dt>{% trans "Asked" %}</dt><dd>{{ refund.asked_at|date:"j M Y, H:i" }}, {{ refund.asked_by.full_name }}</dd>
+        {% if refund.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ refund.decided_at|date:"j M Y, H:i" }}, {{ refund.decided_by.full_name }}{% if refund.decision_note %}. {{ refund.decision_note }}{% endif %}</dd>{% endif %}
+        {% if refund.paid_at %}<dt>{% trans "Paid out" %}</dt><dd>{{ refund.paid_at|date:"j M Y, H:i" }}, {{ refund.mode }}{% if refund.reference %} {{ refund.reference }}{% endif %}, {% blocktrans with who=refund.paid_to by=refund.paid_by.full_name %}to {{ who }}, by {{ by }}{% endblocktrans %}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  {% if refund.status == "asked" %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Approval" %}</span></div><div class="card-body">
+      {% if is_mine %}<p class="text-muted">{% trans "You asked for this, so somebody else has to approve it." %}</p>
+      {% elif "approve" in may %}
+        <form method="post" class="table-toolbar">{% csrf_token %}<input type="text" name="note" maxlength="200" class="form-control" style="max-width:280px" aria-label="{% trans 'Note' %}" placeholder="{% trans 'note, or why it is refused' %}"><button class="btn btn-primary" name="action" value="approve" type="submit">{% trans "Approve" %}</button><button class="btn btn-danger-ghost" name="action" value="refuse" type="submit">{% trans "Refuse" %}</button></form>
+      {% else %}<p class="text-muted">{% trans "Waiting for somebody to approve it." %}</p>{% endif %}
+    </div></div>
+  {% elif refund.status == "approved" and "pay" in may %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Pay it out" %}</span></div><div class="card-body">
+      {% if shift %}<form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="pay">{% include "inventory/_errors.html" with form=pay_form %}{% include "ipd/_fields.html" with fields=pay_form %}<button class="btn btn-primary" type="submit">{% blocktrans with amount=refund.amount %}Pay {{ amount }}{% endblocktrans %}</button></form>
+      {% else %}<p class="text-muted">{% trans "Open your counter first, so the money is counted against it." %}</p>{% endif %}
+    </div></div>
+  {% endif %}
+</div>
+{% endblock %}

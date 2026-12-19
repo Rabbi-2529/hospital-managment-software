@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if is_own %}<form method="post">{% csrf_token %}<button class="btn btn-ghost" name="action" value="reset" type="submit">{% trans "Back to the standard wording" %}</button></form>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <form class="card" method="post" novalidate>{% csrf_token %}
+    <div class="card-head"><h2>{{ channel_label }}</h2></div>
+    <div class="card-body">
+      {% include "ipd/_fields.html" with fields=form %}
+      <p class="form-hint">{% trans "These are filled in for each patient:" %} {% for word in words %}<code>&#123;{{ word }}&#125;</code> {% endfor %}</p>
+      <p class="form-hint">{% trans "Leave out anything about somebody's health. Others may read the screen." %}</p>
+      <button class="btn btn-primary" type="submit">{{ save_label }}</button>
+    </div>
+  </form>
+  <div class="card">
+    <div class="card-head"><h2>{% trans "How it reads now" %}</h2></div>
+    <div class="card-body"><p class="thread-text">{{ example }}</p>{% if parts %}<p class="form-hint">{% blocktrans count n=parts %}{{ n }} text message.{% plural %}{{ n }} text messages, and each is charged for.{% endblocktrans %} {% trans "Bangla letters leave room for fewer than half as many." %}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

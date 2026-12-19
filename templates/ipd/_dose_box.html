@@ -1,0 +1,48 @@
+{% load i18n %}
+{# One due dose: what became of it, or the two ways of charting it. #}
+{% if cell.dose %}
+  <div class="dose dose-{{ cell.state }}">
+    <span class="dose-time">{{ cell.due_at|date:"H:i" }}</span>
+    <span>{{ cell.dose.get_status_display }}{% if cell.dose.status == "given" %} {{ cell.dose.recorded_at|date:"H:i" }}{% endif %}</span>
+    {% if cell.dose.reason %}<span class="dose-note">{{ cell.dose.reason }}</span>{% endif %}
+    <span class="dose-note">{{ cell.dose.recorded_by.full_name }}</span>
+    {% if can_give and not hide_strike and admission.is_in_house %}
+      <details class="bed-more">
+        <summary>{% trans "Wrong?" %}</summary>
+        <form method="post" action="{% url 'ipd:dose_strike' admission.pk cell.dose.pk %}">
+          {% csrf_token %}
+          <input type="text" name="reason" class="form-control" required maxlength="200"
+                 aria-label="{% trans 'What was wrong' %}" placeholder="{% trans 'what was wrong' %}">
+          <button class="btn btn-danger-ghost btn-xs" type="submit">{% trans "Strike out" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="dose dose-{{ cell.state }}">
+    <span class="dose-time">{{ cell.due_at|date:"H:i" }}</span>
+    {% if cell.state == "late" %}<span class="dose-note">{% trans "late" %}</span>{% endif %}
+    {% if cell.open and can_give and admission.is_in_house %}
+      <form method="post" action="{% url 'ipd:dose' admission.pk cell.order.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="due_at" value="{{ cell.due_at.isoformat }}">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <button class="btn btn-primary btn-xs" name="status" value="given">{% trans "Given" %}</button>
+      </form>
+      <details class="bed-more">
+        <summary>{% trans "Not given" %}</summary>
+        <form method="post" action="{% url 'ipd:dose' admission.pk cell.order.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="due_at" value="{{ cell.due_at.isoformat }}">
+          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+          <select name="status" class="form-select" aria-label="{% trans 'What happened' %}">
+            {% for value, label in not_given %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select>
+          <input type="text" name="reason" class="form-control" required maxlength="200"
+                 aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}">
+          <button class="btn btn-secondary btn-xs" type="submit">{% trans "Record" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+{% endif %}

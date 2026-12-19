@@ -1,0 +1,12 @@
+{% load i18n %}
+<dl class="detail-list">
+  {% if note.diagnosis_after %}<dt>{% trans "Diagnosis after operating" %}</dt><dd>{{ note.diagnosis_after }}</dd>{% endif %}
+  <dt>{% trans "Operation done" %}</dt><dd>{{ note.done|linebreaksbr|default:"--" }}</dd>
+  <dt>{% trans "Findings" %}</dt><dd>{{ note.findings|linebreaksbr|default:"--" }}</dd>
+  {% if note.technique %}<dt>{% trans "How it was done" %}</dt><dd>{{ note.technique|linebreaksbr }}</dd>{% endif %}
+  {% if note.anaesthetic %}<dt>{% trans "Anaesthetic" %}</dt><dd>{{ note.anaesthetic|linebreaksbr }}</dd>{% endif %}
+  {% if note.blood_loss_ml is not None %}<dt>{% trans "Blood loss" %}</dt><dd>{{ note.blood_loss_ml }} ml</dd>{% endif %}
+  {% if note.specimens %}<dt>{% trans "Specimens" %}</dt><dd>{{ note.specimens }}</dd>{% endif %}
+  {% if note.complications %}<dt>{% trans "Complications" %}</dt><dd>{{ note.complications }}</dd>{% endif %}
+  <dt>{% trans "Orders for the ward" %}</dt><dd>{{ note.orders|linebreaksbr|default:"--" }}</dd>
+</dl>

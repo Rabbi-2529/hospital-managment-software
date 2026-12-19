@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ payment.number }}{% endblock %}
+
+{% block body %}
+<div class="sheet-wrap">
+<div class="slip-bar no-print">
+  <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">{% trans "Print" %}</button>
+  <button class="btn btn-ghost btn-sm" type="button" onclick="window.close()">{% trans "Close" %}</button>
+</div>
+<article class="slip slip-80">
+  <header class="slip-head"><strong>{{ brand.site_name }}</strong>{% if brand.hotline %}<span>{{ brand.hotline }}</span>{% endif %}</header>
+  <p class="slip-line">{{ payment.number }} &middot; {{ payment.received_at|date:"j M Y, H:i" }}</p>
+  <p class="slip-line">{{ payment.customer }}</p>
+  <table class="slip-table">
+    <tr class="slip-total"><td>{% trans "Received" %}</td><td class="num">{{ payment.amount }}</td></tr>
+    <tr><td colspan="2">{{ payment.mode }}{% if payment.reference %} {{ payment.reference }}{% endif %}</td></tr>
+    <tr class="slip-rule"><td>{% if balance < 0 %}{% trans "In credit" %}{% else %}{% trans "Still owed" %}{% endif %}</td><td class="num">{{ balance }}</td></tr>
+  </table>
+  <p class="slip-line slip-foot">{% trans "Received by" %} {{ payment.received_by.full_name }}</p>
+</article>
+</div>
+{% endblock %}

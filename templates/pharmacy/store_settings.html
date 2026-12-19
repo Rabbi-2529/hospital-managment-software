@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card narrow"><div class="card-body">
+  <p class="form-hint">{% blocktrans %}How the till at {{ store }} adds VAT, rounds the total, and gives and takes loyalty points.{% endblocktrans %}</p>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="store" value="{{ store.pk }}">
+    {% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>
+  </form>
+</div></div>
+{% endblock %}

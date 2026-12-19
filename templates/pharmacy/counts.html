@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+{% if form %}
+<div class="card narrow">
+  <div class="card-head"><span class="card-title">{% trans "Start a count" %}</span></div>
+  <div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="store" value="{{ store.pk }}">{% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Start" %}</button></div></form>
+    <p class="form-hint">{% trans "The sheet lists every batch on those shelves with what the books say now. Sales go on while you count: posting moves each batch only by what you found or missed." %}</p>
+  </div>
+</div>
+{% endif %}
+<div class="card"><div class="card-body"><div class="table-wrap">
+  <table class="table table-plain">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Started" %}</th><th>{% trans "Rack" %}</th><th>{% trans "Status" %}</th><th class="num">{% trans "Found" %}</th><th class="num">{% trans "Missing" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for c in counts %}
+        <tr><td>{{ c.number }}</td><td class="date-cell">{{ c.started_at|date:"j M Y, H:i" }}</td><td>{% if c.rack %}{{ c.rack }}{% else %}{% trans "Whole store" %}{% endif %}</td>
+          <td><span class="badge {% if c.status == 'posted' %}badge-success{% elif c.status == 'counting' %}badge-info{% else %}badge-muted{% endif %}">{{ c.get_status_display }}</span></td>
+          <td class="num">{% if c.status == 'posted' %}{{ c.found_value }}{% endif %}</td><td class="num">{% if c.status == 'posted' %}{{ c.missing_value }}{% endif %}</td>
+          <td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:count' c.pk %}">{% trans "Open" %}</a></td></tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No counts yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} &middot; {{ brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% include "partials/_sidebar.html" %}
+
+  <div class="app-main">
+    {% include "partials/_topbar.html" %}
+    {% include "partials/_banners.html" %}
+
+    <main class="app-content">
+      {% comment %}
+      Written out here rather than included. A `{% block %}` inside an `{% include %}`
+      belongs to the included template, not to this inheritance chain, so every
+      `{% block page_actions %}` a page defined was silently discarded -- the "Add",
+      "Export" and "Book" buttons never reached a single screen. Keep this inline.
+      {% endcomment %}
+      <div class="page-head">
+        <div>
+          {% if breadcrumbs %}
+            <div class="breadcrumbs">
+              {% for crumb in breadcrumbs %}
+                <span>
+                  {% if crumb.href %}<a href="{{ crumb.href }}">{{ crumb.label }}</a>
+                  {% elif crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                  {% else %}{{ crumb.label }}{% endif %}
+                </span>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <h1>{{ page_title }}</h1>
+          {% if page_subtitle %}<p class="page-subtitle">{{ page_subtitle }}</p>{% endif %}
+        </div>
+        <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+      </div>
+      {% if announcements %}
+        {% for item in announcements %}
+          <div class="alert alert-{{ item.level }}">
+            <strong>{{ item.title }}</strong> {{ item.body }}
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      {{ brand.copyright_text|default:brand.site_name }}
+      {% if brand.footer_note %} &middot; {{ brand.footer_note }}{% endif %}
+      {% if brand.hotline %} &middot; {% trans "Hotline" %}: {{ brand.hotline }}{% endif %}
+    </footer>
+  </div>
+</div>
+
+{% include "partials/_command_palette.html" %}
+{% include "partials/_messages.html" %}
+{% endblock %}

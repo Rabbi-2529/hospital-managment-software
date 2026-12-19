@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.ambulance.add_trip %}<a class="btn btn-primary" href="{% url 'ambulance:trip_add' %}">{% trans "Book an ambulance" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <a class="card stat-card tone-info" href="{% url 'ambulance:trips' %}?show=booked"><span class="stat-rule"></span><span class="stat-label">{% trans "Booked" %}</span><span class="stat-value">{{ booked_count }}</span></a>
+  <a class="card stat-card{% if late_count %} tone-warning{% endif %}" href="{% url 'ambulance:trips' %}?show=booked"><span class="stat-rule"></span><span class="stat-label">{% trans "Should have left" %}</span><span class="stat-value">{{ late_count }}</span></a>
+  <a class="card stat-card{% if unnamed_count %} tone-warning{% endif %}" href="{% url 'ambulance:trips' %}?show=unnamed"><span class="stat-rule"></span><span class="stat-label">{% trans "Nobody to charge" %}</span><span class="stat-value">{{ unnamed_count }}</span></a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Vehicles" %}</span></div>
+    <div class="card-body">{% include "ambulance/_fleet.html" %}</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Booked" %}</span></div>
+    <div class="card-body">
+      {% for trip in booked %}
+        <div class="panel-row">
+          <div class="panel-row-text"><a class="panel-row-title" href="{{ trip.get_absolute_url }}">{{ trip.wanted_at|date:"j M, H:i" }}, {{ trip.from_place }}</a><span class="panel-row-note">{% blocktrans with to=trip.to_place %}to {{ to }}{% endblocktrans %}. {% if trip.ambulance %}{{ trip.ambulance.name }}{% else %}{% trans "No vehicle yet" %}{% endif %}</span></div>
+          {% if trip.is_late %}<span class="badge badge-danger">{% trans "Late" %}</span>{% elif trip.is_urgent %}<span class="badge badge-warning">{% trans "Urgent" %}</span>{% endif %}
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Nothing is booked." %}</p>{% endfor %}
+    </div>
+  </div>
+  {% if licences %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Licences running out" %}</span></div>
+    <div class="card-body">{% for driver, label, day, over in licences %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ driver }}</span><span class="panel-row-note">{{ day|date:"j M Y" }}</span></div><span class="badge {% if over %}badge-danger{% else %}badge-warning{% endif %}">{% if over %}{% trans "Run out" %}{% else %}{% trans "Soon" %}{% endif %}</span></div>{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

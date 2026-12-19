@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <select name="ward" class="form-select" style="max-width:240px" onchange="this.form.submit()" aria-label="{% trans 'Ward' %}">
+        <option value="">{% trans "Every ward" %}</option>
+        {% for w in ward_choices %}<option value="{{ w.pk }}" {% if chosen_ward.pk == w.pk %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <span class="text-muted small">{% blocktrans count n=doses|length %}{{ n }} dose to give{% plural %}{{ n }} doses to give{% endblocktrans %}</span>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% for cell in doses %}
+      <div class="mar-row">
+        <div class="mar-order">
+          <a class="rx-name" href="{% url 'ipd:detail' cell.order.admission.pk %}?tab=medicines">{{ cell.order.admission.patient.full_name }}</a>
+          <span class="text-muted small">{{ cell.order.admission.patient.mrn }}{% if cell.bed %} &middot; {{ cell.bed.room.ward.name }}, {{ cell.bed.room.number }} / {{ cell.bed.number }}{% endif %}</span>
+          {% for allergy in cell.order.admission.patient.allergies.all %}
+            <span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>
+          {% endfor %}
+          <span class="rx-directions"><strong>{{ cell.order.written_as }}</strong>, {{ cell.order.dose }}, {{ cell.order.get_route_display }}
+            {% if cell.order.instructions %}&middot; {{ cell.order.instructions }}{% endif %}</span>
+        </div>
+        <div class="mar-doses">{% include "ipd/_dose_box.html" with admission=cell.order.admission next_url=request.get_full_path %}</div>
+      </div>
+    {% empty %}
+      <p class="text-muted">{% trans "Nothing is due. Doses appear here an hour before their time." %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

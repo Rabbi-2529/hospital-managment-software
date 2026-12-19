@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card" style="max-width:520px">
+  <div class="card-body">
+    <p>{% blocktrans with thing=object %}Remove <strong>{{ thing }}</strong>?{% endblocktrans %}</p>
+    <p class="text-muted small">
+      {% trans "Anything already recorded against it keeps pointing at it, so if it is in use you will be asked to mark it inactive instead." %}
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">{% trans "Remove" %}</button>
+        <a class="btn btn-ghost" href="{% url 'masters:list' slug=spec.slug %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

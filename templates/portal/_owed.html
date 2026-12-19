@@ -1,0 +1,3 @@
+{% load i18n report_tags %}
+<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'portal:bill' slug bill.pk %}" target="_blank" rel="noopener">{{ bill.number }}</a><span class="panel-row-note">{{ bill.issued_at|date:"j M Y" }}{% if bill.due > 0 %}, {% blocktrans with due=bill.due|cash %}{{ due }} to pay{% endblocktrans %}{% else %}, {% trans "paid" %}{% endif %}</span></div>
+{% if bill.due > 0 and portal.can_pay %}<form method="post" action="{% url 'portal:pay' slug bill.pk %}">{% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">{% blocktrans with due=bill.due|cash %}Pay {{ due }}{% endblocktrans %}</button></form>{% endif %}</div>

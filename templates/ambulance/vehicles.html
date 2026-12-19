@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.ambulance.view_driver %}<a class="btn btn-secondary" href="{% url 'masters:list' 'ambulance-drivers' %}">{% trans "Drivers" %}</a>{% endif %}
+  {% if perms.ambulance.add_ambulance %}<a class="btn btn-primary" href="{% url 'masters:add' 'ambulances' %}">{% trans "Add a vehicle" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">{% include "ambulance/_fleet.html" %}</div></div>
+{% if idle %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Not in use" %}</span></div><div class="card-body">{% for vehicle in idle %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ vehicle.get_absolute_url }}">{{ vehicle }}</a></div></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

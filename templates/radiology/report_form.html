@@ -1,0 +1,110 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="consult-layout">
+  <div class="consult-main">
+    <form method="post" id="report-form" novalidate>
+      {% csrf_token %}
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{{ study.patient.full_name }}</span>
+          <span class="text-muted small">
+            {{ study.patient.get_gender_display }}, {{ study.patient.age_display }} &middot; {{ study.number }}
+          </span>
+        </div>
+        <div class="card-body">
+          {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+          {% if templates %}
+            <div class="form-row">
+              <label class="form-label" for="template-picker">{% trans "Start from a template" %}</label>
+              <select id="template-picker" class="form-select">
+                <option value="">{% trans "Blank report" %}</option>
+                {% for t in templates %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          {% for field in form %}
+            {% if field.name == "is_critical" %}
+              <label class="form-check">{{ field }} <span>{{ field.label }}</span></label>
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            {% else %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-actions" style="margin-top:1.25rem">
+        <button class="btn btn-primary" type="submit" name="sign" value="1">{% trans "Sign the report" %}</button>
+        <button class="btn btn-secondary" type="submit" name="draft" value="1">{% trans "Save the draft" %}</button>
+        <a class="btn btn-ghost" href="{% url 'radiology:detail' study.pk %}">{% trans "Back" %}</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="consult-side">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "What was asked" %}</span></div>
+      <div class="card-body">
+        <p><strong>{{ study.procedure.name }}</strong></p>
+        <p>{{ study.clinical_note|linebreaksbr|default:_("No clinical note was given.") }}</p>
+        {% if study.referrer %}<p class="text-muted small">{{ study.referrer }}</p>{% endif %}
+        {% if study.contrast_given %}<p class="text-muted small">{% trans "Contrast" %}: {{ study.contrast_given }}</p>{% endif %}
+        {% if study.technician_note %}<p class="text-muted small">{{ study.technician_note|linebreaksbr }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Pictures and files" %}</span></div>
+      <div class="card-body">{% include "radiology/_files.html" %}</div>
+    </div>
+    {% if earlier %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Earlier imaging" %}</span></div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for old in earlier %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <a class="panel-row-title" href="{% url 'radiology:report' old.pk %}" target="_blank">{{ old.procedure.name }}</a>
+                  <span class="panel-row-note">{{ old.reported_at|date:"j M Y" }} &middot; {{ old.report.impression|truncatechars:120 }}</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ templates|json_script:"report-templates" }}
+<script>
+  (function () {
+    var picker = document.getElementById("template-picker");
+    if (!picker) return;
+    var templates = JSON.parse(document.getElementById("report-templates").textContent);
+    var boxes = ["technique", "findings", "impression"].map(function (name) {
+      return document.getElementById("id_" + name);
+    });
+    picker.addEventListener("change", function () {
+      var chosen = templates.find(function (t) { return String(t.id) === picker.value; });
+      if (!chosen) return;
+      // Never over something already written, without asking first.
+      var written = boxes.some(function (box) { return box.value.trim(); });
+      if (written && !window.confirm("{% trans 'Replace what is already written?' %}")) {
+        picker.value = "";
+        return;
+      }
+      boxes.forEach(function (box) { box.value = chosen[box.name] || ""; });
+    });
+  })();
+</script>
+{% endblock %}

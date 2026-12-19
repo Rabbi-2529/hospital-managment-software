@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="alert alert-warning">
+  <strong>{% trans "Read both records before merging." %}</strong>
+  {% trans "Everything on the second record moves to the first. The second is kept as a pointer, so old paperwork still finds its way here, but the two cannot be separated again." %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Keeping this record" %}</span></div>
+    <div class="card-body">{% include "patients/_merge_side.html" with patient=keep %}</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Merging this one away" %}</span></div>
+    <div class="card-body">{% include "patients/_merge_side.html" with patient=merge %}</div>
+  </div>
+</div>
+
+<form method="post" class="card" style="margin-top:1.25rem">
+  {% csrf_token %}
+  <div class="card-body">
+    {% for field in form %}
+      <div class="form-row">
+        {% if field.field.widget.input_type == "checkbox" %}
+          <label class="form-check">{{ field }} <span>{{ field.label }}</span></label>
+        {% else %}
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="btn btn-danger" type="submit">
+        {% blocktrans with old=merge.mrn new=keep.mrn %}Merge {{ old }} into {{ new }}{% endblocktrans %}
+      </button>
+      <a class="btn btn-ghost" href="{{ keep.get_absolute_url }}">{% trans "Cancel" %}</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if perms.inventory.add_itemreceipt %}<a class="btn btn-primary" href="{% url 'inventory:receipt_add' %}">{% trans "Count in a delivery" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar"><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a></div>
+  <table class="table" id="receipt-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Delivery note" %}</th><th>{% trans "Cost" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#receipt-table", {
+    url: "{% url 'inventory:receipts_data' %}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "received_at" }, { data: "supplier", defaultContent: "" }, { data: "challan_no" },
+      { data: "total", orderable: false, searchable: false },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

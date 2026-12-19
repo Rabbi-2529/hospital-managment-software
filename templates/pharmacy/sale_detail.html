@@ -1,0 +1,94 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'pharmacy:sale_print' sale.pk %}" target="_blank">{% trans "Print the receipt" %}</a>
+  {% if perms.pharmacy.add_sale %}<a class="btn btn-primary" href="{% url 'pharmacy:counter' %}">{% trans "Next customer" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if sale.change %}<div class="alert alert-info">{% blocktrans with change=sale.change %}Change to give: {{ change }}{% endblocktrans %}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Sale" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "For" %}</dt><dd>{% if sale.patient %}<a href="{% url 'patients:detail' sale.patient_id %}">{{ sale.buyer }}</a>{% else %}{{ sale.buyer }}{% if sale.customer_phone %}, {{ sale.customer_phone }}{% endif %}{% endif %}</dd>
+        <dt>{% trans "When" %}</dt><dd>{{ sale.sold_at|date:"j M Y, H:i" }}</dd>
+        <dt>{% trans "Sold by" %}</dt><dd>{{ sale.sold_by.full_name|default:"--" }}, {{ sale.store }}</dd>
+        {% if sale.prescribed_by %}<dt>{% trans "Prescribed by" %}</dt><dd>{{ sale.prescribed_by }}{% if sale.prescription %} ({{ sale.prescription.number }}){% endif %}</dd>{% endif %}
+        {% if sale.allergy_note %}<dt>{% trans "Despite an allergy" %}</dt><dd>{{ sale.allergy_note }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Money" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Subtotal" %}</dt><dd>{{ sale.subtotal }}</dd>
+        {% if sale.discount %}<dt>{% trans "Discount" %}</dt><dd>{{ sale.discount }} ({{ sale.discount_reason }})</dd>{% endif %}
+        <dt>{% trans "Total" %}</dt><dd><strong>{{ sale.total }}</strong></dd>
+        <dt>{% trans "Paid" %}</dt><dd>{% if sale.admission %}<a href="{% url 'ipd:detail' sale.admission_id %}?tab=bill">{% blocktrans with number=sale.admission.number %}On the bill of {{ number }}{% endblocktrans %}</a>{% else %}{{ sale.mode|default_if_none:"--" }}{% if sale.reference %}, {{ sale.reference }}{% endif %}{% endif %}</dd>
+        {% if sale.refunded %}<dt>{% trans "Refunded" %}</dt><dd>{{ sale.refunded }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Medicines" %}</span></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'pharmacy:sale_return' sale.pk %}">
+      {% csrf_token %}
+      <div class="table-wrap">
+        <table class="table table-plain">
+          <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th class="num">{% trans "Price" %}</th>
+            <th class="num">{% trans "Units" %}</th><th class="num">{% trans "Amount" %}</th><th class="num">{% trans "Returned" %}</th>
+            {% if can_return %}<th class="coming-back">{% trans "Coming back" %}</th><th class="coming-back">{% trans "Sealed, back on the shelf" %}</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for line in sale.lines.all %}
+              <tr>
+                <td>{{ line.medicine.label }}</td><td>{{ line.batch.batch_no }}</td><td class="date-cell">{{ line.batch.expires_on|date:"j M Y" }}</td>
+                <td class="num">{{ line.unit_price }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.amount }}</td><td class="num">{{ line.returned }}</td>
+                {% if can_return %}
+                  <td class="coming-back">{% if line.returnable %}<input type="number" class="form-control cell-number" name="back_{{ line.pk }}" min="0" max="{{ line.returnable }}" aria-label="{% trans 'Coming back' %}">{% endif %}</td>
+                  <td class="coming-back">{% if line.returnable and not line.batch.is_expired %}<input type="checkbox" class="form-check-input" name="shelf_{{ line.pk }}" aria-label="{% trans 'Back on the shelf' %}">{% endif %}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can_return %}
+        <details class="panel-form">
+          <summary>{% trans "Take medicines back" %}</summary>
+          <p class="form-hint">{% trans "Fill in how many of each are coming back, above." %}</p>
+          <div class="table-toolbar">
+            <input type="text" name="reason" class="form-control" style="max-width:280px" maxlength="200" aria-label="{% trans 'Why' %}" placeholder="{% trans 'Why' %}">
+            {% if not sale.admission %}
+              <select name="mode" class="form-select" style="max-width:200px" aria-label="{% trans 'Refund by' %}">
+                <option value="">{% trans "Refund by..." %}</option>
+                {% for mode in modes %}<option value="{{ mode.pk }}" {% if mode.pk == sale.mode_id %}selected{% endif %}>{{ mode }}</option>{% endfor %}
+              </select>
+            {% endif %}
+            <button class="btn btn-secondary" type="submit">{% trans "Take them back" %}</button>
+          </div>
+        </details>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% if sale.returns.all %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Returns" %}</span></div>
+    <div class="card-body">
+      {% for back in sale.returns.all %}
+        <div class="panel-row">
+          <div class="panel-row-text"><span class="panel-row-title">{{ back.number }}, {{ back.returned_at|date:"j M Y, H:i" }}</span>
+            <span class="panel-row-note">{{ back.reason }}</span></div>
+          <span>{{ back.refund }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

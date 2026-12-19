@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:receipt_print' receipt.pk %}" target="_blank">{% trans "Print" %}</a>{% endblock %}
+
+{% block content %}
+{% if receipt.voided_at %}<div class="alert alert-error">{% blocktrans with when=receipt.voided_at|date:"j M Y, H:i" who=receipt.voided_by.full_name reason=receipt.void_reason %}Struck out {{ when }} by {{ who }}: {{ reason }}{% endblocktrans %}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ receipt.number }}</span><span class="badge badge-info">{{ receipt.get_kind_display }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt><dd><a href="{% url 'billing:account' receipt.patient_id %}">{{ receipt.patient.full_name }}</a>, {{ receipt.patient.mrn }}</dd>
+        {% if receipt.paid_by_name %}<dt>{% trans "Paid by" %}</dt><dd>{{ receipt.paid_by_name }}</dd>{% endif %}
+        {% if receipt.bill %}<dt>{% trans "Bill" %}</dt><dd><a href="{{ receipt.bill.get_absolute_url }}">{{ receipt.bill }}</a></dd>{% endif %}
+        {% if receipt.admission %}<dt>{% trans "Stay" %}</dt><dd>{{ receipt.admission.number }}</dd>{% endif %}
+        <dt>{% trans "Taken" %}</dt><dd>{{ receipt.taken_at|date:"j M Y, H:i" }}{% if receipt.shift %}, {{ receipt.taken_by.full_name }} ({{ receipt.shift }}){% else %}, {% trans "online" %}{% endif %}</dd>
+        {% if receipt.note %}<dt>{% trans "Note" %}</dt><dd>{{ receipt.note }}</dd>{% endif %}
+        {% for part in receipt.parts.all %}<dt>{{ part.mode }}</dt><dd>{{ part.amount }}{% if part.reference %}, {{ part.reference }}{% endif %}</dd>{% endfor %}
+        <dt><strong>{% trans "Total" %}</strong></dt><dd><strong>{{ receipt.amount }}</strong></dd>
+        {% if receipt.kind == "deposit" %}<dt>{% trans "Still held" %}</dt><dd>{{ receipt.left }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  {% if receipt.uses.all or can_void and "void" in may %}
+    <div class="card"><div class="card-body">
+      {% for use in receipt.uses.all %}{% if not use.undone_at %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ use.bill.get_absolute_url }}">{{ use.bill }}</a><span class="panel-row-note">{{ use.used_at|date:"j M Y, H:i" }}</span></div><strong>{{ use.amount }}</strong></div>{% endif %}{% endfor %}
+      {% if can_void and "void" in may %}
+        <form method="post" class="table-toolbar">{% csrf_token %}<input type="hidden" name="action" value="void"><input type="text" name="reason" required maxlength="200" class="form-control" style="max-width:280px" aria-label="{% trans 'Why' %}" placeholder="{% trans 'what was wrong with it' %}"><button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Strike it out" %}</button></form>
+        <p class="form-hint">{% trans "For a receipt typed in wrongly. Money that was really taken goes back as a refund." %}</p>
+      {% endif %}
+    </div></div>
+  {% endif %}
+</div>
+{% endblock %}

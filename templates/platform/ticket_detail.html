@@ -1,0 +1,64 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ ticket.subject }}</h2>
+      <span class="badge">{{ ticket.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Reference" %}</dt><dd>{{ ticket.reference }}</dd>
+        <dt>{% trans "Hospital" %}</dt>
+        <dd><a href="{% url 'platform:tenant_detail' ticket.tenant_id %}">{{ ticket.tenant.name }}</a></dd>
+        <dt>{% trans "Opened by" %}</dt><dd>{{ ticket.opened_by.full_name|default:"--" }}</dd>
+        <dt>{% trans "Opened" %}</dt><dd>{{ ticket.created_at|date:"d M Y H:i" }}</dd>
+        <dt>{% trans "Priority" %}</dt><dd>{{ ticket.get_priority_display }}</dd>
+      </dl>
+
+      {% if perms.platform.change_supportticket %}
+        <form method="post" action="{% url 'platform:ticket_assign' ticket.pk %}" class="inline-form">
+          {% csrf_token %}
+          {{ assign_form.assigned_to }}{{ assign_form.priority }}{{ assign_form.status }}
+          <button class="btn btn-ghost btn-sm" type="submit">{% trans "Update" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Conversation" %}</h2></div>
+    <div class="card-body">
+      <div class="thread">
+        {% for message in thread %}
+          <div class="thread-item{% if message.from_platform %} thread-ours{% endif %}{% if message.is_internal %} thread-internal{% endif %}">
+            <div class="thread-meta">
+              {{ message.author.full_name|default:"--" }}
+              &middot; {{ message.created_at|date:"d M H:i" }}
+              {% if message.is_internal %}<span class="badge">{% trans "internal" %}</span>{% endif %}
+            </div>
+            <div class="thread-text">{{ message.body|linebreaksbr }}</div>
+          </div>
+        {% empty %}
+          <p class="muted">{% trans "No messages yet." %}</p>
+        {% endfor %}
+      </div>
+
+      {% if perms.platform.change_supportticket %}
+        <form method="post" action="{% url 'platform:ticket_reply' ticket.pk %}" novalidate>
+          {% csrf_token %}
+          {% for field in reply_form %}
+            <div class="form-row">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary" type="submit">{% trans "Send reply" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

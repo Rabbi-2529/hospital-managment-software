@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Till" %} &middot; {{ store }} &middot; {{ brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="pos" id="pos">
+  <header class="pos-bar">
+    <a class="pos-brand" href="{% url 'pharmacy:home' %}" title="{% trans 'Back to the pharmacy' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ brand.site_name }}</a>
+    <form method="get" class="pos-store">
+      <select class="form-select form-select-sm" name="store" aria-label="{% trans 'Store' %}" onchange="this.form.submit()">
+        {% for row in stores %}{% if row.sells %}<option value="{{ row.pk }}"{% if row.pk == store.pk %} selected{% endif %}>{{ row }}</option>{% endif %}{% endfor %}
+      </select>
+    </form>
+    <span class="pos-spacer"></span>
+    {% if shift %}
+      <a class="pos-register is-open" href="{% url 'pharmacy:register' %}"><i class="bi bi-cash-stack" aria-hidden="true"></i> {{ shift.number }}</a>
+    {% else %}
+      <a class="pos-register" href="{% url 'pharmacy:register' %}"><i class="bi bi-lock" aria-hidden="true"></i> {% trans "Register closed: open it" %}</a>
+    {% endif %}
+    <button class="pos-waiting" type="button" id="pos-waiting" hidden><i class="bi bi-cloud-upload" aria-hidden="true"></i> <span id="pos-waiting-count">0</span> {% trans "waiting to be sent" %}</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="pos-recall">{% trans "Baskets put aside" %} <kbd>F6</kbd></button>
+    <span class="pos-who">{{ request.user.full_name }}</span>
+  </header>
+  <div class="pos-offline" id="pos-offline" role="status" hidden>
+    <i class="bi bi-wifi-off" aria-hidden="true"></i> {% trans "No internet. Selling from this computer's copy of the shelves; each sale is sent when the line is back." %}
+  </div>
+
+  <main class="pos-main">
+    <section class="pos-left">
+      <div class="pos-search">
+        <i class="bi bi-upc-scan" aria-hidden="true"></i>
+        <input class="form-control" id="pos-q" type="search" autocomplete="off" autofocus
+               placeholder="{% trans 'Scan, or type a name or generic' %}" aria-label="{% trans 'Scan or search' %}">
+        <kbd>F2</kbd>
+      </div>
+      <p class="pos-results-title" id="pos-results-title">{% trans "Sold most lately" %}</p>
+      <div class="pos-results" id="pos-results" aria-live="polite"></div>
+
+      <div class="pos-cart-wrap">
+        <table class="pos-cart">
+          <thead><tr>
+            <th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Sold as" %}</th>
+            <th class="num">{% trans "How many" %}</th><th class="num">{% trans "Price" %}</th>
+            <th class="num">{% trans "Less %" %}</th><th class="num">{% trans "Amount" %}</th><th></th>
+          </tr></thead>
+          <tbody id="pos-lines"></tbody>
+        </table>
+        <p class="pos-empty" id="pos-empty">{% trans "Nothing in the basket yet. Scan a pack, or pick from above." %}</p>
+      </div>
+    </section>
+
+    <aside class="pos-side">
+      <div class="pos-customer">
+        <div class="pos-customer-find">
+          <input class="form-control" id="pos-customer" maxlength="120" autocomplete="off" placeholder="{% trans 'Customer: name or phone (optional)' %}" aria-label="{% trans 'Customer' %}" aria-controls="pos-customer-list">
+          {% if can_add_customer %}<a class="btn btn-ghost btn-sm" href="{% url 'pharmacy:customer_add' %}" target="_blank" title="{% trans 'New customer' %}" aria-label="{% trans 'New customer' %}"><i class="bi bi-person-plus" aria-hidden="true"></i></a>{% endif %}
+        </div>
+        <ul class="pos-customer-list" id="pos-customer-list" hidden></ul>
+        <input class="form-control" id="pos-phone" maxlength="30" placeholder="{% trans 'Phone' %}" aria-label="{% trans 'Phone' %}">
+        <div class="pos-account" id="pos-account" hidden>
+          <div class="pos-account-head"><i class="bi bi-person-check" aria-hidden="true"></i> <strong id="pos-account-name"></strong>
+            <button class="btn btn-ghost btn-xs" type="button" id="pos-account-drop" aria-label="{% trans 'Not this customer' %}" title="{% trans 'Not this customer' %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+          <div class="pos-account-facts" id="pos-account-facts"></div>
+        </div>
+      </div>
+      <div class="pos-rx" id="pos-rx" hidden>
+        <p class="pos-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "A controlled drug is in the basket." %}</p>
+        <input class="form-control" id="pos-prescriber" maxlength="160" placeholder="{% trans 'Prescribed by' %}" aria-label="{% trans 'Prescribed by' %}">
+        <label class="form-check"><input class="form-check-input" type="checkbox" id="pos-rx-seen"> {% trans "I have seen the prescription" %}</label>
+      </div>
+
+      <dl class="pos-sums">
+        <dt>{% trans "Subtotal" %}</dt><dd id="pos-subtotal">0.00</dd>
+        <dt><label for="pos-discount">{% trans "Discount" %}</label></dt>
+        <dd class="pos-discount">
+          <input class="form-control form-control-sm" id="pos-discount" inputmode="decimal" value="" placeholder="0">
+          <select class="form-select form-select-sm" id="pos-discount-as" aria-label="{% trans 'Discount as' %}"><option value="amount">৳</option><option value="percent">%</option></select>
+        </dd>
+        <dt class="pos-reason-row" hidden><label for="pos-reason">{% trans "Why" %}</label></dt>
+        <dd class="pos-reason-row" hidden><select class="form-select form-select-sm" id="pos-reason"><option value="">{% trans "Choose..." %}</option></select></dd>
+        <dt class="pos-vat-row">{% trans "VAT" %} <span id="pos-vat-rate"></span></dt><dd class="pos-vat-row" id="pos-vat">0.00</dd>
+        <dt class="pos-round-row">{% trans "Rounding" %}</dt><dd class="pos-round-row" id="pos-rounding">0.00</dd>
+        <dt class="pos-bill-row">{% trans "Bill" %}</dt><dd class="pos-bill-row" id="pos-bill">0.00</dd>
+        <dt class="pos-due-row"><label for="pos-due">{% trans "On account" %}</label></dt>
+        <dd class="pos-due-row"><input class="form-control form-control-sm" id="pos-due" inputmode="decimal" placeholder="0"></dd>
+        <dt class="pos-points-row"><label for="pos-points">{% trans "Spend points" %}</label></dt>
+        <dd class="pos-points-row"><input class="form-control form-control-sm" id="pos-points" type="number" min="0" step="1" placeholder="0"></dd>
+      </dl>
+      <div class="pos-total"><span>{% trans "To pay" %}</span><strong id="pos-total">0.00</strong></div>
+
+      <div class="pos-payments" id="pos-payments"></div>
+      <button class="btn btn-ghost btn-sm" type="button" id="pos-add-payment">{% trans "Another way of paying" %}</button>
+      <div class="pos-change"><span id="pos-change-label">{% trans "Change" %}</span><strong id="pos-change">0.00</strong></div>
+
+      <p class="pos-message" id="pos-message" role="alert"></p>
+
+      <div class="pos-actions">
+        <button class="btn btn-secondary" type="button" id="pos-hold">{% trans "Put aside" %} <kbd>F4</kbd></button>
+        {% if can_quote %}<button class="btn btn-secondary" type="button" id="pos-quote">{% trans "Quotation" %} <kbd>F8</kbd></button>{% endif %}
+        <button class="btn btn-ghost" type="button" id="pos-clear">{% trans "Clear" %} <kbd>Esc</kbd></button>
+        <button class="btn btn-primary btn-lg pos-pay" type="button" id="pos-pay" {% if not shift %}disabled{% endif %}>{% trans "Take payment" %} <kbd>F9</kbd></button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog class="pos-dialog" id="pos-done">
+    <h2>{% trans "Sold" %} <span id="pos-done-number"></span></h2>
+    <p class="pos-done-change">{% trans "Change" %} <strong id="pos-done-change"></strong></p>
+    <p class="pos-done-extra" id="pos-done-extra"></p>
+    <div class="pos-done-print" id="pos-done-print">
+      <a class="btn btn-secondary" data-size="58" target="_blank">{% trans "Slip 58 mm" %}</a>
+      <a class="btn btn-secondary" data-size="80" target="_blank">{% trans "Slip 80 mm" %}</a>
+      <a class="btn btn-secondary" data-size="a4" target="_blank">{% trans "A4" %}</a>
+    </div>
+    <button class="btn btn-secondary" type="button" id="pos-done-slip" hidden><i class="bi bi-printer" aria-hidden="true"></i> {% trans "Print slip" %}</button>
+    <div class="pos-done-text" id="pos-done-text">
+      <input class="form-control" id="pos-text-phone" maxlength="30" placeholder="{% trans 'Phone' %}" aria-label="{% trans 'Phone to text the bill to' %}">
+      <button class="btn btn-secondary" type="button" id="pos-text"><i class="bi bi-chat-dots" aria-hidden="true"></i> {% trans "Send the bill by SMS" %}</button>
+      <span class="pos-done-said" id="pos-text-said" role="status"></span>
+    </div>
+    <button class="btn btn-primary btn-lg" type="button" id="pos-next">{% trans "Next customer" %} <kbd>Enter</kbd></button>
+  </dialog>
+
+  <dialog class="pos-dialog" id="pos-queue-dialog">
+    <h2>{% trans "Sold without internet" %}</h2>
+    <p class="pos-queue-about">{% trans "Kept on this computer until they are sent. Only you can send yours, into your open register." %}</p>
+    <ul class="pos-queue" id="pos-queue"></ul>
+    <p class="pos-done-said" id="pos-queue-said" role="status"></p>
+    <div class="pos-queue-foot">
+      <button class="btn btn-primary" type="button" id="pos-send-now"><i class="bi bi-cloud-upload" aria-hidden="true"></i> {% trans "Send now" %}</button>
+      <button class="btn btn-ghost" type="button" data-close>{% trans "Close" %}</button>
+    </div>
+  </dialog>
+
+  <dialog class="pos-dialog" id="pos-held-dialog">
+    <h2>{% trans "Baskets put aside" %}</h2>
+    <ul class="pos-held" id="pos-held"></ul>
+    <button class="btn btn-ghost" type="button" data-close>{% trans "Close" %}</button>
+  </dialog>
+</div>
+<div class="pos-slip" id="pos-slip" aria-hidden="true"></div>
+{% csrf_token %}
+{{ settings|json_script:"pos-settings" }}
+<script>
+  window.TILL_WORDS = {
+    "Amount": "{% filter escapejs %}{% trans 'Amount' %}{% endfilter %}",
+    "Batch": "{% filter escapejs %}{% trans 'Batch' %}{% endfilter %}",
+    "How many": "{% filter escapejs %}{% trans 'How many' %}{% endfilter %}",
+    "Less %": "{% filter escapejs %}{% trans 'Less %' %}{% endfilter %}",
+    "Paid by": "{% filter escapejs %}{% trans 'Paid by' %}{% endfilter %}",
+    "Sold as": "{% filter escapejs %}{% trans 'Sold as' %}{% endfilter %}",
+    "In stock": "{% filter escapejs %}{% trans 'In stock' %}{% endfilter %}",
+    "None left": "{% filter escapejs %}{% trans 'None left' %}{% endfilter %}",
+    "First to expire": "{% filter escapejs %}{% trans 'First to expire' %}{% endfilter %}",
+    "Sold most lately": "{% filter escapejs %}{% trans 'Sold most lately' %}{% endfilter %}",
+    "Found": "{% filter escapejs %}{% trans 'Found' %}{% endfilter %}",
+    "Nothing found.": "{% filter escapejs %}{% trans 'Nothing found.' %}{% endfilter %}",
+    "Remove": "{% filter escapejs %}{% trans 'Remove' %}{% endfilter %}",
+    "Only %s left.": "{% filter escapejs %}{% trans 'Only %s left.' %}{% endfilter %}",
+    "Still to pay": "{% filter escapejs %}{% trans 'Still to pay' %}{% endfilter %}",
+    "Change": "{% filter escapejs %}{% trans 'Change' %}{% endfilter %}",
+    "Transaction no.": "{% filter escapejs %}{% trans 'Transaction no.' %}{% endfilter %}",
+    "Who is it for? (optional)": "{% filter escapejs %}{% trans 'Who is it for? (optional)' %}{% endfilter %}",
+    "Put aside.": "{% filter escapejs %}{% trans 'Put aside.' %}{% endfilter %}",
+    "Nothing put aside.": "{% filter escapejs %}{% trans 'Nothing put aside.' %}{% endfilter %}",
+    "lines": "{% filter escapejs %}{% trans 'lines' %}{% endfilter %}",
+    "Say why there is a discount.": "{% filter escapejs %}{% trans 'Say why there is a discount.' %}{% endfilter %}",
+    "Clear the basket?": "{% filter escapejs %}{% trans 'Clear the basket?' %}{% endfilter %}",
+    "Something went wrong. Try again.": "{% filter escapejs %}{% trans 'Something went wrong. Try again.' %}{% endfilter %}",
+    "Owes": "{% filter escapejs %}{% trans 'Owes' %}{% endfilter %}",
+    "In credit": "{% filter escapejs %}{% trans 'In credit' %}{% endfilter %}",
+    "May still owe": "{% filter escapejs %}{% trans 'May still owe' %}{% endfilter %}",
+    "Points": "{% filter escapejs %}{% trans 'Points' %}{% endfilter %}",
+    "Usual discount": "{% filter escapejs %}{% trans 'Usual discount' %}{% endfilter %}",
+    "No customer by that name or phone.": "{% filter escapejs %}{% trans 'No customer by that name or phone.' %}{% endfilter %}",
+    "Promotion": "{% filter escapejs %}{% trans 'Promotion' %}{% endfilter %}",
+    "Quotation %s is loaded.": "{% filter escapejs %}{% trans 'Quotation %s is loaded.' %}{% endfilter %}",
+    "Quotation %s is made.": "{% filter escapejs %}{% trans 'Quotation %s is made.' %}{% endfilter %}",
+    "Points earned: %s": "{% filter escapejs %}{% trans 'Points earned: %s' %}{% endfilter %}",
+    "Left on account: %s": "{% filter escapejs %}{% trans 'Left on account: %s' %}{% endfilter %}",
+    "Sending...": "{% filter escapejs %}{% trans 'Sending...' %}{% endfilter %}",
+    "You are signed out. Sign in again.": "{% filter escapejs %}{% trans 'You are signed out. Sign in again.' %}{% endfilter %}",
+    "Sign in again to send the sales made without internet.": "{% filter escapejs %}{% trans 'Sign in again to send the sales made without internet.' %}{% endfilter %}",
+    "%s sales made without internet could not be sent. See why.": "{% filter escapejs %}{% trans '%s sales made without internet could not be sent. See why.' %}{% endfilter %}",
+    "A sale made without internet could not be sent. See why.": "{% filter escapejs %}{% trans 'A sale made without internet could not be sent. See why.' %}{% endfilter %}",
+    "The sale made without internet was sent.": "{% filter escapejs %}{% trans 'The sale made without internet was sent.' %}{% endfilter %}",
+    "%s sales made without internet were sent.": "{% filter escapejs %}{% trans '%s sales made without internet were sent.' %}{% endfilter %}",
+    "No internet. A customer's account, points and quotations need it: sell without them, or wait.": "{% filter escapejs %}{% trans "No internet. A customer's account, points and quotations need it: sell without them, or wait." %}{% endfilter %}",
+    "This computer could not keep the sale. Try again.": "{% filter escapejs %}{% trans 'This computer could not keep the sale. Try again.' %}{% endfilter %}",
+    "Kept on this computer. It is sent when the internet is back.": "{% filter escapejs %}{% trans 'Kept on this computer. It is sent when the internet is back.' %}{% endfilter %}",
+    "Sold without internet. The bill number follows when it is sent.": "{% filter escapejs %}{% trans 'Sold without internet. The bill number follows when it is sent.' %}{% endfilter %}",
+    "Nothing is waiting.": "{% filter escapejs %}{% trans 'Nothing is waiting.' %}{% endfilter %}",
+    "Put back in the basket": "{% filter escapejs %}{% trans 'Put back in the basket' %}{% endfilter %}",
+    "Remove this sale? It will not be sent.": "{% filter escapejs %}{% trans 'Remove this sale? It will not be sent.' %}{% endfilter %}",
+    "Some of it is no longer on the shelves.": "{% filter escapejs %}{% trans 'Some of it is no longer on the shelves.' %}{% endfilter %}",
+    "Still no internet.": "{% filter escapejs %}{% trans 'Still no internet.' %}{% endfilter %}",
+    "Subtotal": "{% filter escapejs %}{% trans 'Subtotal' %}{% endfilter %}",
+    "Discount": "{% filter escapejs %}{% trans 'Discount' %}{% endfilter %}",
+    "VAT": "{% filter escapejs %}{% trans 'VAT' %}{% endfilter %}",
+    "Total": "{% filter escapejs %}{% trans 'Total' %}{% endfilter %}",
+    "Paid": "{% filter escapejs %}{% trans 'Paid' %}{% endfilter %}"
+  };
+</script>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/till_offline.js' %}"></script><script src="{% static 'js/till.js' %}"></script>{% endblock %}

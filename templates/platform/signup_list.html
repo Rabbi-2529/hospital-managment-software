@@ -1,0 +1,63 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Signups" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr>
+        <th>{% trans "Hospital" %}</th><th>{% trans "Contact" %}</th><th>{% trans "Plan" %}</th>
+        <th>{% trans "Status" %}</th><th>{% trans "When" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for signup in signups %}
+        <tr>
+          <td>
+            {% if signup.tenant %}
+              <a href="{% url 'platform:tenant_detail' signup.tenant_id %}">{{ signup.hospital_name }}</a>
+            {% else %}{{ signup.hospital_name }}{% endif %}
+            <br><small class="muted">{{ signup.slug }}</small>
+          </td>
+          <td>{{ signup.admin_name }}<br><small class="muted">{{ signup.admin_email }}</small></td>
+          <td>{{ signup.plan.name|default:"--" }}</td>
+          <td><span class="badge">{{ signup.get_status_display }}</span></td>
+          <td>{{ signup.created_at|date:"d M Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% trans "Nobody has signed up yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Demo requests" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <tbody>
+      {% for demo in demos %}
+        <tr>
+          <td><strong>{{ demo.hospital }}</strong><br><small class="muted">{{ demo.name }}</small></td>
+          <td>{{ demo.email }}<br><small class="muted">{{ demo.phone }}</small></td>
+          <td>{% if demo.beds %}{{ demo.beds }} {% trans "beds" %}{% endif %}</td>
+          <td>{{ demo.message|truncatewords:20 }}</td>
+          <td>{{ demo.created_at|date:"d M" }}</td>
+          <td>
+            {% if perms.public.change_demorequest %}
+              <form method="post" action="{% url 'platform:demo_handled' demo.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-ghost btn-xs" type="submit">{% trans "Mark handled" %}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td class="muted">{% trans "Nothing waiting." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

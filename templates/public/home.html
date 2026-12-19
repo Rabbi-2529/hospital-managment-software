@@ -1,0 +1,61 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Hospital management software" %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>{% trans "One system for the whole hospital." %}</h1>
+    <p class="lead">
+      {% trans "Outpatients, wards, theatre, laboratory, pharmacy and billing -- in one place, in your hospital's own colours, on your own address." %}
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'public:signup' %}">{% trans "Start a free trial" %}</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
+    </div>
+    <p class="muted small">{% trans "No card needed. Your hospital is ready in a couple of minutes." %}</p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-card"></div>
+    <div class="hero-card hero-card-2"></div>
+    <div class="hero-card hero-card-3"></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>{% trans "Everything a hospital runs on" %}</h2>
+  <div class="feature-grid">
+    {% for key, pair in modules.items %}
+      <div class="feature-card">
+        <h3>{{ pair.0 }}</h3>
+        <p class="muted">{{ pair.1 }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <h2>{% trans "It looks like your hospital, not like our software" %}</h2>
+  <p class="lead">
+    {% trans "Your logo, your name and your colours drive every screen, every chart and every printed report. Change a palette and the whole system follows -- no developer, no wait." %}
+  </p>
+</section>
+
+{% if plans %}
+<section class="section">
+  <h2>{% trans "Simple plans" %}</h2>
+  <div class="plan-grid">
+    {% for plan in plans %}
+      <div class="plan-card{% if plan.is_featured %} plan-featured{% endif %}">
+        <h3>{{ plan.name }}</h3>
+        <p class="muted">{{ plan.tagline }}</p>
+        <p class="plan-price">{{ plan.price }} <span>{{ plan.currency }}/{{ plan.get_period_display|lower }}</span></p>
+        <a class="btn btn-primary" href="{% url 'public:signup' %}?plan={{ plan.slug }}">{% trans "Start trial" %}</a>
+      </div>
+    {% endfor %}
+  </div>
+  <p><a href="{% url 'public:pricing' %}">{% trans "Compare every plan" %}</a></p>
+</section>
+{% endif %}
+{% endblock %}

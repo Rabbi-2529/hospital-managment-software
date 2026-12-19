@@ -1,0 +1,95 @@
+{% load i18n %}
+<div class="card">
+  <div class="card-head">
+    <span class="card-title">{% trans "Medicine chart" %}, {{ day|date:"l j F" }}</span>
+    <div class="toolbar-group">
+      <a class="btn btn-ghost btn-xs" href="{% url 'ipd:detail' admission.pk %}?tab=medicines&amp;day={{ previous_day|date:'Y-m-d' }}">&larr; {{ previous_day|date:"j M" }}</a>
+      {% if not is_today %}
+        <a class="btn btn-ghost btn-xs" href="{% url 'ipd:detail' admission.pk %}?tab=medicines">{% trans "Today" %}</a>
+        <a class="btn btn-ghost btn-xs" href="{% url 'ipd:detail' admission.pk %}?tab=medicines&amp;day={{ next_day|date:'Y-m-d' }}">{{ next_day|date:"j M" }} &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    {% for row in chart %}
+      <div class="mar-row {% if not row.order.is_running %}mar-stopped{% endif %}">
+        <div class="mar-order">
+          <span class="rx-name">{{ row.order.written_as }}</span>
+          <span class="rx-directions">
+            {{ row.order.dose }}, {{ row.order.get_route_display }}
+            {% if row.order.kind == "regular" %}&middot; {{ row.order.times|join:", " }}{% else %}&middot; {{ row.order.get_kind_display }}{% endif %}
+            {% if row.order.max_per_day %}&middot; {% blocktrans with n=row.order.max_per_day %}at most {{ n }} in 24 hours{% endblocktrans %}{% endif %}
+            {% if row.order.ends_on %}&middot; {% trans "until" %} {{ row.order.ends_on|date:"j M" }}{% endif %}
+          </span>
+          {% if row.order.instructions %}<span class="rx-directions">{{ row.order.instructions }}</span>{% endif %}
+          <span class="text-muted small">{{ row.order.doctor.display_name }}, {{ row.order.started_at|date:"j M H:i" }}</span>
+          {% if row.order.allergy_override %}<span class="field-error">{% trans "Given despite an allergy" %}: {{ row.order.allergy_override }}</span>{% endif %}
+          {% if row.order.stopped_at %}
+            <span class="text-muted small">{% trans "Stopped" %} {{ row.order.stopped_at|date:"j M H:i" }}: {{ row.order.stop_reason }}</span>
+          {% elif perms.ipd.change_medicationorder and admission.is_in_house %}
+            <details class="bed-more">
+              <summary>{% trans "Stop" %}</summary>
+              <form method="post" action="{% url 'ipd:medicine_stop' admission.pk row.order.pk %}">
+                {% csrf_token %}
+                <input type="text" name="reason" class="form-control" required maxlength="200"
+                       aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}">
+                <button class="btn btn-danger-ghost btn-xs" type="submit">{% trans "Stop this medicine" %}</button>
+              </form>
+            </details>
+          {% endif %}
+        </div>
+        <div class="mar-doses">
+          {% for cell in row.cells %}{% include "ipd/_dose_box.html" %}{% endfor %}
+          {% for dose in row.as_needed %}
+            <div class="dose dose-{{ dose.status }}">
+              <span class="dose-time">{{ dose.recorded_at|date:"H:i" }}</span>
+              <span>{{ dose.get_status_display }}</span>
+              {% if dose.reason %}<span class="dose-note">{{ dose.reason }}</span>{% endif %}
+              <span class="dose-note">{{ dose.recorded_by.full_name }}</span>
+            </div>
+          {% endfor %}
+          {% for dose in row.struck %}
+            <div class="dose dose-struck">
+              <s>{{ dose.due_at|default:dose.recorded_at|date:"H:i" }} {{ dose.get_status_display }}</s>
+              <span class="dose-note">{{ dose.strike_reason }}</span>
+            </div>
+          {% endfor %}
+          {% if row.order.kind == "prn" and row.order.is_running and is_today and can_give and admission.is_in_house %}
+            <form method="post" action="{% url 'ipd:dose' admission.pk row.order.pk %}" class="dose">
+              {% csrf_token %}
+              <input type="text" name="reason" class="form-control" maxlength="200"
+                     aria-label="{% trans 'What for' %}" placeholder="{% trans 'what for' %}">
+              <button class="btn btn-primary btn-xs" name="status" value="given">{% trans "Give one now" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">{% trans "No medicines on the chart for this day." %}</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if can_order and admission.status == "admitted" %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Order a medicine" %}</span></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'ipd:medicine_add' admission.pk %}" novalidate>
+        {% csrf_token %}
+        {% if order_form.non_field_errors %}<div class="alert alert-error">{{ order_form.non_field_errors.0 }}</div>{% endif %}
+        <div class="form-grid">
+          {% for field in order_form %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Add to the chart" %}</button>
+      </form>
+      <p class="form-hint">{% trans "Allergies are matched by name only. This does not check doses or interactions." %}</p>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,27 @@
+{% load i18n %}
+<div class="stat-row">
+  <div class="card stat-card {% if untriaged %}tone-danger{% endif %}"><span class="stat-rule"></span><span class="stat-label">{% trans "Not triaged" %}</span><span class="stat-value">{{ untriaged }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Waiting for a doctor" %}</span><span class="stat-value">{{ waiting }}</span></div>
+  <div class="card stat-card {% if overdue %}tone-danger{% endif %}"><span class="stat-rule"></span><span class="stat-label">{% trans "Waited too long" %}</span><span class="stat-value">{{ overdue }}</span></div>
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "With a doctor" %}</span><span class="stat-value">{{ with_doctor }}</span></div>
+</div>
+<div class="card"><div class="card-body"><div class="table-wrap">
+  <table class="table table-plain">
+    <thead><tr><th>{% trans "Level" %}</th><th>{% trans "Patient" %}</th><th>{% trans "What is wrong" %}</th><th>{% trans "Where" %}</th><th>{% trans "Arrived" %}</th><th>{% trans "Doctor" %}</th></tr></thead>
+    <tbody>
+      {% for v in visits %}
+        <tr>
+          <td><span class="{{ v.level_class }}">{% if v.level %}{{ v.get_level_display }}{% else %}{% trans "Triage now" %}{% endif %}</span></td>
+          <td><a href="{% url 'emergency:detail' v.pk %}">{{ v.patient.full_name }}</a><br>
+            <small class="text-muted">{{ v.patient.get_gender_display }}{% if v.patient.age_display %}, {{ v.patient.age_display }}{% endif %}</small>
+            {% if v.is_mlc %}<span class="badge badge-warning">{% trans "Medico-legal" %}</span>{% endif %}
+            {% if v.patient.allergies.all %}<span class="badge badge-danger">{% trans "Allergy" %}</span>{% endif %}</td>
+          <td>{{ v.complaint }}</td>
+          <td>{{ v.place|default:"--" }}</td>
+          <td class="date-cell">{{ v.arrived_at|date:"H:i" }}<br><small {% if v.is_overdue %}class="field-error"{% else %}class="text-muted"{% endif %}>{% if v.seen_at %}{% blocktrans with n=v.minutes_here %}here {{ n }} min{% endblocktrans %}{% else %}{% blocktrans with n=v.waited %}waiting {{ n }} min{% endblocktrans %}{% endif %}</small></td>
+          <td>{{ v.doctor.display_name|default:"--" }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nobody is here." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div></div>

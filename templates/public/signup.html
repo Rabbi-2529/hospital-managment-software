@@ -1,0 +1,76 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Start your free trial" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow">
+  <h1>{% trans "Start your free trial" %}</h1>
+  {% if is_shop %}<p class="muted">{% trans "For a medicine shop: the counter, the stock, suppliers and customers. No patients' records, wards or doctors." %}</p>
+  {% elif business_plan %}<p class="muted">{% blocktrans with plan=business_plan.name %}For a business that uses {{ plan }} on its own. No patients' records, wards or doctors.{% endblocktrans %}</p>{% endif %}
+  <p class="lead">{% trans "Two steps. We confirm your email, then you choose a password and a colour scheme." %}</p>
+
+  <form method="post" novalidate class="stacked-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+    {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.name == "slug" %}<div id="slugStatus" class="slug-status"></div>{% endif %}
+        {% if field.help_text %}<small class="muted">{{ field.help_text|safe }}</small>{% endif %}
+        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+
+    <button class="btn btn-primary btn-lg" type="submit">{% if is_shop %}{% trans "Create my shop" %}{% elif business_plan %}{% trans "Create my business" %}{% else %}{% trans "Create my hospital" %}{% endif %}</button>
+    <p class="muted small">
+      {% trans "Nothing is created until you confirm your email address." %}
+    </p>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Live "is this address free?" check. Debounced so typing does not hammer the server.
+  (function () {
+    var input = document.getElementById("id_slug");
+    var status = document.getElementById("slugStatus");
+    var name = document.getElementById("id_hospital_name");
+    var touched = false;
+    if (!input || !status) { return; }
+
+    if (name) {
+      name.addEventListener("input", function () {
+        if (touched || !input) { return; }
+        // Match Django's slugify: apostrophes are dropped, not turned into a dash,
+        // so the preview says what the address will actually be.
+        input.value = name.value.toLowerCase()
+          .replace(/['\u2019]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 60);
+        check();
+      });
+    }
+    input.addEventListener("input", function () { touched = true; check(); });
+
+    var timer = null;
+    function check() {
+      clearTimeout(timer);
+      var value = input.value.trim();
+      if (value.length < 3) { status.textContent = ""; status.className = "slug-status"; return; }
+      timer = setTimeout(function () {
+        fetch("{% url 'public:slug_available' %}?slug=" + encodeURIComponent(value))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            status.textContent = data.message;
+            status.className = "slug-status " + (data.available ? "is-free" : "is-taken");
+          });
+      }, 300);
+    }
+  })();
+</script>
+{% endblock %}

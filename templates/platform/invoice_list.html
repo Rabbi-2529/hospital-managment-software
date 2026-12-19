@@ -1,0 +1,53 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="stat-card"><span class="stat-label">{% trans "Outstanding" %}</span>
+    <span class="stat-value">{{ receivables.outstanding }}</span>
+    <span class="stat-note">{{ receivables.count }} {% trans "invoices" %}</span></div>
+  <div class="stat-card"><span class="stat-label">{% trans "Overdue" %}</span>
+    <span class="stat-value">{{ receivables.overdue }}</span></div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Subscription invoices" %}</h2>
+    <div class="card-actions">
+      <select class="form-select form-select-sm" id="statusFilter">
+        <option value="">{% trans "Every status" %}</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <a class="btn btn-ghost btn-sm" href="{% url 'platform:invoice_data' %}?export=csv">{% trans "Export CSV" %}</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="table table-hover" id="invoiceTable" data-url="{% url 'platform:invoice_data' %}">
+      <thead><tr>
+        <th>{% trans "Invoice" %}</th><th>{% trans "Hospital" %}</th><th>{% trans "Plan" %}</th>
+        <th>{% trans "Issued" %}</th><th>{% trans "Due" %}</th><th>{% trans "Total" %}</th>
+        <th>{% trans "Balance" %}</th><th>{% trans "Status" %}</th><th></th>
+      </tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#invoiceTable", {
+      columns: [
+        { data: "number" }, { data: "hospital" }, { data: "plan" }, { data: "issued_on" },
+        { data: "due_on" }, { data: "total" }, { data: "balance" }, { data: "status" },
+        { data: "actions", orderable: false,
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { d.status = document.getElementById("statusFilter").value; }
+    });
+    document.getElementById("statusFilter").addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

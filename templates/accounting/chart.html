@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'accounting:heading_add' %}">{% trans "New expense heading" %}</a>
+  <a class="btn btn-secondary" href="{% url 'accounting:heading_add' %}?type=income">{% trans "New income heading" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<p class="text-muted">{% trans "The accounts with a lock are kept by the books themselves: bills, sales, deliveries and salaries post to them. The rest are your own headings, and can be renamed." %}</p>
+{% for label, rows in groups %}
+<div class="card books-group"><div class="card-head"><span class="card-title">{{ label }}</span></div><div class="card-body">
+  <div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Code" %}</th><th>{% trans "Account" %}</th><th class="num">{% trans "Balance" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for account, value in rows %}
+      <tr{% if not account.is_active %} class="is-closed"{% endif %}><td class="books-code">{{ account.code }}</td>
+        <td><a href="{{ account.get_absolute_url }}">{{ account.label }}</a>{% if account.is_locked %} <i class="bi bi-lock books-lock" title="{% trans 'Kept by the books' %}" aria-label="{% trans 'Kept by the books' %}"></i>{% endif %}{% if not account.is_active %} <span class="badge badge-muted">{% trans "Closed" %}</span>{% endif %}</td>
+        <td class="num">{{ value|floatformat:2 }}</td>
+        <td>{% if can_add and not account.is_locked %}<a class="btn btn-ghost btn-xs" href="{% url 'accounting:heading_edit' account.pk %}">{% trans "Edit" %}</a>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">{% trans "None yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endfor %}
+{% endblock %}

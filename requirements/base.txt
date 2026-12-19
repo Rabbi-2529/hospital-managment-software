@@ -1,0 +1,27 @@
+# Core runtime -- everything the app needs in any environment.
+Django>=5.1,<6.0
+django-environ>=0.11
+Pillow>=10.3
+whitenoise>=6.6
+
+# Forms & UI helpers (used from Phase 2 onward, pinned here so envs stay identical)
+django-crispy-forms>=2.1
+crispy-bootstrap5>=2024.2
+
+# Master data & patients (Phases 6-7): Excel import/export, patient card QR codes
+openpyxl>=3.1
+qrcode>=8.0
+
+# Background jobs (Phase 1 expiry reminders, Phase 20 scheduled reports)
+celery>=5.4
+redis>=5.0
+
+# REST API (Phase 22)
+djangorestframework>=3.16,<4
+PyJWT>=2.10,<3
+django-filter>=25.1
+drf-spectacular>=0.28
+Babel>=2.16,<3
+
+# Encrypted fields (Phase 23): sensitive values are stored encrypted, see apps/core/crypto.py
+cryptography>=44,<47

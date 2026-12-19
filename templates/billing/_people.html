@@ -1,0 +1,5 @@
+{% load i18n %}
+<table class="{{ table_class }}">
+  <thead><tr><th>{% trans "Counter" %}</th><th class="num">{% trans "Taken" %}</th><th class="num">{% trans "Given back" %}</th><th class="num">{% trans "Kept" %}</th></tr></thead>
+  <tbody>{% for row in book.people %}<tr><td>{{ row.name }}</td><td class="num">{{ row.taken }}</td><td class="num">{{ row.refunded }}</td><td class="num">{{ row.net }}</td></tr>{% empty %}<tr><td colspan="4">{% trans "Nobody." %}</td></tr>{% endfor %}</tbody>
+</table>

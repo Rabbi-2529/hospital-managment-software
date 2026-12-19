@@ -1,0 +1,4 @@
+{% load i18n %}
+{% for row in contracts %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ row.employee.get_absolute_url }}">{{ row.employee.full_name }}</a><span class="panel-row-note">{% trans "Contract" %}, {{ row.get_kind_display }}</span></div><span class="badge badge-warning">{{ row.ends_on|date:"j M Y" }}</span></div>{% endfor %}
+{% for row in documents %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ row.employee.get_absolute_url }}">{{ row.employee.full_name }}</a><span class="panel-row-note">{{ row.title }}</span></div><span class="badge badge-warning">{{ row.expires_on|date:"j M Y" }}</span></div>{% endfor %}
+{% if not contracts and not documents %}<p class="text-muted">{% trans "No contract or licence runs out soon." %}</p>{% endif %}

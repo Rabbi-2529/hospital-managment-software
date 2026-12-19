@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_invoice and not receipt.invoice %}<a class="btn btn-primary" href="{% url 'pharmacy:invoice_add' %}?receipt={{ receipt.pk }}">{% trans "Enter the supplier's bill" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ receipt.supplier }}</span></div>
+  <div class="card-body">
+    <dl class="detail-list">
+      <dt>{% trans "Received" %}</dt><dd>{{ receipt.received_at|date:"j M Y, H:i" }}, {{ receipt.received_by.full_name }}</dd>
+      <dt>{% trans "Into" %}</dt><dd>{{ receipt.store }}</dd>
+      {% if receipt.order %}<dt>{% trans "Order" %}</dt><dd><a href="{% url 'pharmacy:order' receipt.order_id %}">{{ receipt.order }}</a></dd>{% endif %}
+      {% if receipt.challan_no %}<dt>{% trans "Delivery note" %}</dt><dd>{{ receipt.challan_no }}</dd>{% endif %}
+      {% if receipt.invoice %}<dt>{% trans "Bill" %}</dt><dd><a href="{% url 'pharmacy:invoice' receipt.invoice_id %}">{{ receipt.invoice.invoice_no }}</a></dd>{% endif %}
+      {% if receipt.note %}<dt>{% trans "Note" %}</dt><dd>{{ receipt.note }}</dd>{% endif %}
+    </dl>
+    <div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th class="num">{% trans "Packs" %}</th><th class="num">{% trans "Free" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Cost of one" %}</th><th class="num">{% trans "Price of one" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+        <tbody>{% for line in receipt.lines.all %}<tr><td>{% if perms.pharmacy.view_stocklevel %}<a href="{% url 'pharmacy:card' line.batch.medicine_id %}">{{ line.batch.medicine.label }}</a>{% else %}{{ line.batch.medicine.label }}{% endif %}</td><td>{{ line.batch.batch_no }}</td><td class="date-cell">{{ line.batch.expires_on|date:"j M Y" }}</td><td class="num">{{ line.packs }}</td><td class="num">{{ line.free_packs }}</td><td class="num">{{ line.units }}</td><td class="num">{{ line.batch.unit_cost|floatformat:2 }}</td><td class="num">{{ line.batch.sale_price }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="8">{% trans "Total" %}</th><th class="num">{{ receipt.total }}</th></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

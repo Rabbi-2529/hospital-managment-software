@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'appointments:queue_action' a.pk action %}" class="queue-action-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn {{ style }} btn-xs" type="submit">{{ label }}</button>
+</form>

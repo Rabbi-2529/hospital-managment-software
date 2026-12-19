@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="table-wrap">
+  <table class="table table-plain">
+    <thead><tr><th></th><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th>{% trans "Kind" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><input type="checkbox" class="form-check-input" name="charge" value="{{ row.key }}" checked aria-label="{{ row.description }}"></td>
+          <td class="date-cell">{{ row.charged_on|date:"j M" }}</td><td>{{ row.description }}</td><td>{{ row.kind_label }}</td>
+          <td class="num">{{ row.unit_price }}</td><td class="num">{{ row.quantity }}</td><td class="num">{{ row.amount }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

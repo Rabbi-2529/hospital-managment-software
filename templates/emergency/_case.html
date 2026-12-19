@@ -1,0 +1,11 @@
+{% load i18n %}
+<dl class="detail-list">
+  <dt>{% trans "Kind" %}</dt><dd>{{ case.get_kind_display }}</dd>
+  {% if case.happened_at %}<dt>{% trans "Happened" %}</dt><dd>{{ case.happened_at|date:"j F Y, H:i" }}</dd>{% endif %}
+  {% if case.happened_where %}<dt>{% trans "Where" %}</dt><dd>{{ case.happened_where }}</dd>{% endif %}
+  {% if case.told_by %}<dt>{% trans "Told by" %}</dt><dd>{{ case.told_by }}</dd>{% endif %}
+  <dt>{% trans "What they said happened" %}</dt><dd>{{ case.account|linebreaksbr }}</dd>
+  <dt>{% trans "Injuries found" %}</dt><dd>{{ case.injuries|linebreaksbr }}</dd>
+  <dt>{% trans "Opinion" %}</dt><dd>{{ case.opinion|linebreaksbr|default:"--" }}</dd>
+  {% if case.samples %}<dt>{% trans "Samples and clothing" %}</dt><dd>{{ case.samples }}</dd>{% endif %}
+</dl>

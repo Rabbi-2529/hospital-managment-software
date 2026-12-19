@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:claim_print' claim.pk %}" target="_blank">{% trans "Print the claim" %}</a>{% endblock %}
+
+{% block content %}
+{% if claim.is_late %}<div class="alert alert-error">{% blocktrans with day=claim.due_on|date:"j M Y" %}They should have paid by {{ day }}.{% endblocktrans %}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ claim.number }}</span><span class="badge {{ claim.status_class }}">{{ claim.get_status_display }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt><dd><a href="{% url 'billing:account' claim.patient_id %}">{{ claim.patient.full_name }}</a>, {{ claim.patient.mrn }}</dd>
+        <dt>{% trans "Payer" %}</dt><dd>{{ claim.payer }}{% if claim.payer.phone %}, {{ claim.payer.phone }}{% endif %}</dd>
+        <dt>{% trans "Policy" %}</dt><dd>{{ claim.policy.provider }}, {{ claim.policy.policy_no }}</dd>
+        {% if claim.admission %}<dt>{% trans "Stay" %}</dt><dd>{{ claim.admission.number }}</dd>{% endif %}
+        <dt>{% trans "Bill" %}</dt><dd>{% if claim.bill %}<a href="{{ claim.bill.get_absolute_url }}">{{ claim.bill }}</a>, {{ claim.bill.net }}{% else %}{% trans "Made when the stay ends" %}{% endif %}</dd>
+        {% if claim.preauth_ref %}<dt>{% trans "Their approval" %}</dt><dd>{{ claim.preauth_ref }}, {{ claim.preauth_amount }}{% if claim.preauth_until %}, {% blocktrans with day=claim.preauth_until|date:"j M Y" %}until {{ day }}{% endblocktrans %}{% endif %}</dd>{% endif %}
+        {% if claim.claim_ref %}<dt>{% trans "Their claim number" %}</dt><dd>{{ claim.claim_ref }}</dd>{% endif %}
+        {% if claim.submitted_on %}<dt>{% trans "Sent" %}</dt><dd>{{ claim.submitted_on|date:"j M Y" }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "The money" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Claimed" %}</dt><dd>{{ claim.claimed }}</dd>
+        {% for row in settlements %}<dt>{{ row.settlement.number }}</dt><dd>-{{ row.amount }}, {{ row.settlement.received_on|date:"j M Y" }}</dd>{% endfor %}
+        {% if claim.back_to_patient %}<dt>{% trans "Back to the patient" %}</dt><dd>-{{ claim.back_to_patient }}</dd>{% endif %}
+        {% if claim.written_off %}<dt>{% trans "Written off" %}</dt><dd>-{{ claim.written_off }}</dd>{% endif %}
+        <dt><strong>{% trans "They owe" %}</strong></dt><dd><strong>{{ claim.balance }}</strong></dd>
+      </dl>
+      <p class="form-hint">{% blocktrans with n=used %}Already claimed on this policy before: {{ n }}.{% endblocktrans %}{% for note in cover.notes %} {{ note }}{% endfor %}</p>
+      {% if claim.balance and perms.billing.add_settlement and shortfall_form %}<a class="btn btn-primary btn-sm" href="{% url 'billing:settlement_add' claim.payer_id %}">{% trans "They have paid" %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% if "preauth" in may %}
+<div class="grid-2" style="margin-top:1.25rem">
+  {% if answer_form %}{% trans "What they said" as title %}{% trans "Save their answer" as button %}{% include "billing/_claim_form.html" with form=answer_form action="answer" %}{% endif %}
+  {% if submit_form %}{% trans "Send it" as title %}{% trans "Mark as sent" as button %}{% include "billing/_claim_form.html" with form=submit_form action="submit" %}{% endif %}
+  {% if query_form %}{% trans "They have a question" as title %}{% trans "Note it" as button %}{% include "billing/_claim_form.html" with form=query_form action="query" %}{% endif %}
+  {% if shortfall_form %}{% trans "They paid less, or will not pay the rest" as title %}{% trans "Save" as button %}{% include "billing/_claim_form.html" with form=shortfall_form action="shortfall" %}{% endif %}
+  {% if reject_form %}{% trans "They refused all of it" as title %}{% trans "Put it all back to the patient" as button %}{% include "billing/_claim_form.html" with form=reject_form action="reject" %}{% endif %}
+  {% if preauth_form %}{% trans "Ask them to agree first" as title %}{% trans "Mark as asked" as button %}{% include "billing/_claim_form.html" with form=preauth_form action="preauth" %}{% endif %}
+  {% if amount_form %}{% trans "Claim a different amount" as title %}{% trans "Save" as button %}{% include "billing/_claim_form.html" with form=amount_form action="amount" %}{% endif %}
+</div>
+{% if can_withdraw %}<form method="post" style="margin-top:1rem">{% csrf_token %}<button class="btn btn-danger-ghost btn-sm" name="action" value="withdraw" type="submit">{% trans "Withdraw this claim" %}</button></form>{% endif %}
+{% endif %}
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "What has happened" %}</span></div>
+  <div class="card-body">{% for event in events %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ event.get_status_display }}</span><span class="panel-row-note">{{ event.at|date:"j M Y, H:i" }}, {{ event.by.full_name|default:"--" }}{% if event.note %}: {{ event.note }}{% endif %}</span></div></div>{% endfor %}</div>
+</div>
+{% endblock %}

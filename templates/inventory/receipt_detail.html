@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ receipt.number }}</span></div>
+  <div class="card-body">
+    <dl class="detail-list">
+      <dt>{% trans "From" %}</dt><dd>{{ receipt.supplier|default_if_none:"--" }}</dd>
+      <dt>{% trans "Into" %}</dt><dd>{{ receipt.store }}</dd>
+      <dt>{% trans "When" %}</dt><dd>{{ receipt.received_at|date:"j M Y, H:i" }}, {{ receipt.received_by.full_name|default:"--" }}</dd>
+      {% if receipt.challan_no %}<dt>{% trans "Delivery note" %}</dt><dd>{{ receipt.challan_no }}</dd>{% endif %}
+      {% if receipt.note %}<dt>{% trans "Note" %}</dt><dd>{{ receipt.note }}</dd>{% endif %}
+    </dl>
+    <div class="table-wrap" style="margin-top:1rem">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Item" %}</th><th class="num">{% trans "How many" %}</th><th>{% trans "Unit" %}</th><th class="num">{% trans "Cost" %}</th></tr></thead>
+        <tbody>{% for line in receipt.lines.all %}<tr><td><a href="{% url 'inventory:card' line.item_id %}">{{ line.item }}</a></td><td class="num">{{ line.quantity }}</td><td>{{ line.item.unit|default_if_none:"" }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="3">{% trans "Total" %}</th><th class="num">{{ receipt.total }}</th></tr></tfoot>
+      </table>
+    </div>
+    {% if receipt.supplier and perms.pharmacy.add_supplierinvoice %}<p class="form-hint">{% trans "Enter what the supplier charges for this under Supplier bills, with everything else they are owed." %} <a href="{% url 'pharmacy:invoice_add' %}">{% trans "New supplier bill" %}</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  <div class="card"><div class="card-head"><span class="card-title">{{ payer }}</span></div><div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div></div></div>
+  <div class="card" style="margin-top:1.25rem"><div class="card-head"><span class="card-title">{% trans "What it is for" %}</span></div><div class="card-body">
+    <div class="table-wrap"><table class="table table-plain">
+      <thead><tr><th>{% trans "Claim" %}</th><th>{% trans "Patient" %}</th><th>{% trans "Bill" %}</th><th>{% trans "Their number" %}</th><th class="num">{% trans "Owed" %}</th><th>{% trans "Paid" %}</th></tr></thead>
+      <tbody>{% for claim in waiting %}<tr><td><a href="{{ claim.get_absolute_url }}">{{ claim.number }}</a></td><td>{{ claim.patient.full_name }}</td><td>{{ claim.bill }}</td><td>{{ claim.claim_ref }}</td><td class="num">{{ claim.balance }}</td><td><input type="text" inputmode="decimal" name="claim-{{ claim.pk }}" value="{{ claim.typed }}" class="form-control" style="max-width:130px" aria-label="{% trans 'Paid on' %} {{ claim.number }}"></td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "No claim of theirs has been sent and not paid." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="form-hint">{% trans "Leave a claim blank if this payment is not for it. If they paid less than they owe, say what happens to the rest on the claim itself." %}</p>
+  </div></div>
+  {% if waiting %}<div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save the payment" %}</button></div>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'pharmacy:transfer_add' %}">{% trans "Send stock" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body"><div class="table-wrap">
+  <table class="table table-plain">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Sent" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th class="num">{% trans "Lines" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for t in transfers %}
+        <tr><td class="date-cell">{{ t.number }}</td><td class="date-cell">{{ t.sent_at|date:"j M Y, H:i" }}</td><td>{{ t.from_store }}</td><td>{{ t.to_store }}</td><td class="num">{{ t.lines.all|length }}</td>
+          <td><span class="badge {{ t.status_class }}">{{ t.get_status_display }}</span></td><td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:transfer' t.pk %}">{% trans "Open" %}</a></td></tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No transfers yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div></div>
+{% endblock %}

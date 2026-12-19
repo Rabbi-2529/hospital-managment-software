@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  {% for title, fields in form.groups %}<div class="card"><div class="card-head"><span class="card-title">{{ title }}</span></div><div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" %}</div></div></div>{% endfor %}
+  <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>
+</form>
+{% endblock %}

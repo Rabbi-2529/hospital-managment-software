@@ -1,0 +1,29 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if bill.is_draft %}<p class="sheet-draft">{% trans "DRAFT, not a bill" %}</p>{% elif bill.status == "cancelled" %}<p class="sheet-draft">{% trans "CANCELLED" %}</p>{% endif %}
+<h1 class="sheet-title">{% if bill.kind == "ipd" %}{% trans "Inpatient bill" %}{% else %}{% trans "Bill" %}{% endif %} {{ bill.number }}</h1>
+{% if bill.issued_at %}{% include "billing/print/_patient.html" with patient=bill.patient when=bill.issued_at %}{% else %}{% include "billing/print/_patient.html" with patient=bill.patient when=bill.created_at %}{% endif %}
+{% if bill.admission %}<p class="sheet-note">{{ bill.admission.number }}, {{ bill.admission.admitted_at|date:"j M Y" }}{% if bill.admission.discharged_at %} - {{ bill.admission.discharged_at|date:"j M Y" }}{% endif %}</p>{% endif %}
+{% for group in groups %}
+  <section class="sheet-block">
+    <h3>{{ group.label }}</h3>
+    <table class="sheet-table">
+      <thead><tr><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+      <tbody>{% for line in group.lines %}<tr><td>{{ line.charged_on|date:"j M Y" }}</td><td>{{ line.description }}{% if line.package %} <small>({% trans "in the package" %})</small>{% endif %}</td><td class="num">{{ line.unit_price }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}
+      {% if groups|length > 1 %}<tr><th colspan="4">{{ group.label }}</th><th class="num">{{ group.total }}</th></tr>{% endif %}</tbody>
+    </table>
+  </section>
+{% endfor %}
+<section class="sheet-block">{% include "billing/_totals.html" %}</section>
+{% if claim %}<p class="sheet-note">{{ claim.payer }}, {{ claim.policy.policy_no }}: {{ claim.share }}</p>{% endif %}
+{% if receipts or deposit_uses %}
+  <section class="sheet-block"><h3>{% trans "Paid" %}</h3><table class="sheet-table"><tbody>
+    {% for row in receipts %}<tr><td>{{ row.number }}</td><td>{{ row.taken_at|date:"j M Y" }}</td><td>{% for part in row.parts.all %}{{ part.mode }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+    {% for row in deposit_uses %}<tr><td>{{ row.deposit }}</td><td>{{ row.used_at|date:"j M Y" }}</td><td>{% trans "From a deposit" %}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+  </tbody></table></section>
+{% endif %}
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ bill.issued_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Billing" %}</p></div></footer>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.emr.add_consultation %}<a class="btn btn-primary" href="{% url 'emr:clinic' %}">{% trans "My clinic" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="filter-doctor" class="form-select" style="max-width:240px">
+        <option value="">{% trans "Every doctor" %}</option>
+        {% for d in doctors %}<option value="{{ d.pk }}">{{ d.display_name }}</option>{% endfor %}
+      </select>
+      <select id="filter-status" class="form-select" style="max-width:190px">
+        <option value="">{% trans "Any status" %}</option>
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      {% if drafts %}
+        <span class="badge badge-warning">{% blocktrans count n=drafts %}{{ n }} unsigned{% plural %}{{ n }} unsigned{% endblocktrans %}</span>
+      {% endif %}
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="consultation-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "When" %}</th><th>{% trans "No." %}</th><th>{% trans "Patient" %}</th>
+          <th>{% trans "MRN" %}</th><th>{% trans "Doctor" %}</th><th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#consultation-table", {
+      url: "{% url 'emr:data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "seen_at" }, { data: "number", defaultContent: "" }, { data: "patient" },
+        { data: "mrn" }, { data: "doctor" },
+        { data: "status", render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) {
+        d.doctor = document.getElementById("filter-doctor").value;
+        d.status = document.getElementById("filter-status").value;
+      }
+    });
+    ["filter-doctor", "filter-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

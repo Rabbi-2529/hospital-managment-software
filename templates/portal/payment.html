@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% load i18n report_tags %}
+{% block content %}
+<section class="card"><div class="card-head"><h2>{{ payment.bill.number }}</h2><span class="badge {{ payment.state_class }}">{{ payment.get_state_display }}</span></div><div class="card-body">
+  {% if payment.state == "paid" %}<p>{% blocktrans with amount=payment.amount|cash %}Thank you. We have your {{ amount }}.{% endblocktrans %}</p>{% if payment.receipt_id %}<a class="btn btn-primary" href="{% url 'portal:receipt' slug payment.receipt_id %}" target="_blank" rel="noopener">{% trans "Receipt" %}</a>{% endif %}
+  {% elif payment.state == "held" %}<p>{% trans "The payment company has told us about this payment, and somebody here has to look at it first. You do not have to pay again." %}</p>
+  {% elif payment.state == "failed" %}<p>{% trans "This was not paid. Nothing is taken for a payment that fails; if your bank shows otherwise, please ring us before you try again." %}</p><a class="btn btn-secondary" href="{% url 'portal:bills' slug %}">{% trans "Back to the bills" %}</a>
+  {% else %}<p>{% trans "We have not heard that it went through. This can take a few minutes. Please do not pay again yet." %}</p><a class="btn btn-secondary" href="{% url 'portal:back' slug payment.reference %}">{% trans "Look again" %}</a>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'deposits' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=deposits">{% trans "Deposits" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="receipt-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "Patient" %}</th><th>{% trans "MRN" %}</th><th>{% trans "Bill" %}</th><th>{% trans "Paid by" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Taken by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#receipt-table", {
+    url: "{% url 'billing:receipts_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "taken_at", searchable: false }, { data: "patient" }, { data: "mrn" }, { data: "bill", defaultContent: "" },
+      { data: "how", orderable: false, searchable: false }, { data: "amount", searchable: false, className: "text-end" }, { data: "taken_by", defaultContent: "" },
+      { data: "status", searchable: false, render: HMS.badge }, { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

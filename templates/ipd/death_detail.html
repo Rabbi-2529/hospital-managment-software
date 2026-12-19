@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'ipd:death_print' record.pk %}" target="_blank">{% trans "Print the certificate" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ record.number }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt><dd>{{ record.patient.full_name }}, {{ record.patient.mrn }}</dd>
+        <dt>{% trans "Died" %}</dt><dd>{{ record.died_at }}</dd>
+        <dt>{% trans "Immediate cause" %}</dt><dd>{{ record.immediate_cause }}</dd>
+        {% if record.antecedent_cause %}<dt>{% trans "Due to" %}</dt><dd>{{ record.antecedent_cause }}</dd>{% endif %}
+        {% if record.underlying_cause %}<dt>{% trans "Underlying cause" %}</dt><dd>{{ record.underlying_cause }}</dd>{% endif %}
+        {% if record.other_conditions %}<dt>{% trans "Also contributing" %}</dt><dd>{{ record.other_conditions }}</dd>{% endif %}
+        <dt>{% trans "Certified by" %}</dt><dd>{{ record.signer_name }}</dd>
+        {% if record.admission %}<dt>{% trans "Stay" %}</dt><dd>{{ record.admission.number }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "The body" %}</span></div>
+    <div class="card-body">
+      {% if record.handed_at %}
+        <p>{% blocktrans with who=record.handed_to rel=record.handed_to_relation when=record.handed_at|date:"j M Y, H:i" %}Handed to {{ who }} ({{ rel }}), {{ when }}.{% endblocktrans %}
+          {% if record.handed_to_nid %}{% trans "National ID" %} {{ record.handed_to_nid }}{% endif %}</p>
+      {% elif can_change %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-row"><label class="form-label" for="handed_to">{% trans "Handed to" %}</label>
+            <input type="text" id="handed_to" name="handed_to" class="form-control" required maxlength="150"></div>
+          <div class="form-row"><label class="form-label" for="relation">{% trans "Relationship" %}</label>
+            <input type="text" id="relation" name="relation" class="form-control" required maxlength="60"></div>
+          <div class="form-row"><label class="form-label" for="nid">{% trans "Their national ID" %}</label>
+            <input type="text" id="nid" name="nid" class="form-control" maxlength="30"></div>
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Record the handover" %}</button>
+        </form>
+      {% else %}
+        <p class="text-muted">{% trans "Not handed over yet." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Check a report" %}{% endblock %}
+
+{% block body %}
+{% comment %}
+Public, so deliberately thin: it says a report with this number was released on this
+date for a patient with these initials, and nothing more. A result behind an
+unauthenticated URL would be somebody's blood work on the open web.
+{% endcomment %}
+<div class="verify-page">
+  <div class="card verify-card">
+    <div class="card-body">
+      {% if order %}
+        <p class="verify-mark verify-ok">&#10003;</p>
+        <h1 class="verify-title">{% trans "This report is genuine" %}</h1>
+        <dl class="detail-list">
+          <dt>{% trans "Report number" %}</dt><dd>{{ order.number }}</dd>
+          <dt>{% trans "Issued by" %}</dt><dd>{{ order.branch.name }}</dd>
+          <dt>{% trans "Released" %}</dt><dd>{{ order.released_at|date:"j F Y" }}</dd>
+          <dt>{% trans "Patient" %}</dt><dd>{{ initials }}</dd>
+        </dl>
+        <p class="text-muted small">
+          {% trans "The results themselves are not shown here. Ask the laboratory or the patient for the printed report." %}
+        </p>
+      {% else %}
+        <p class="verify-mark verify-bad">&times;</p>
+        <h1 class="verify-title">{% trans "No report matches this code" %}</h1>
+        <p class="text-muted">
+          {% trans "The code may have been mistyped, or the report may not have been released. Contact the laboratory." %}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

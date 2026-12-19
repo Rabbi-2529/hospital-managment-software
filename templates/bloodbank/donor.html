@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.bloodbank.change_donor %}<a class="btn btn-secondary" href="{% url 'bloodbank:donor_edit' donor.pk %}">{% trans "Edit" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ donor.full_name }}</span><span class="badge {{ donor.status_class }}">{{ donor.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Number" %}</dt><dd>{{ donor.number }}</dd>
+      <dt>{% trans "Blood group" %}</dt><dd><strong>{{ donor.get_blood_group_display }}</strong></dd>
+      <dt>{% trans "Age" %}</dt><dd>{{ donor.age }}, {{ donor.get_gender_display }}</dd>
+      <dt>{% trans "Phone" %}</dt><dd>{{ donor.phone }}{% if not donor.may_call %} ({% trans "does not want to be called" %}){% endif %}</dd>
+      {% if donor.address %}<dt>{% trans "Address" %}</dt><dd>{{ donor.address }}</dd>{% endif %}
+      <dt>{% trans "Last gave" %}</dt><dd>{{ donor.last_gave_on|date:"j M Y"|default:"--" }}</dd>
+      {% if donor.status == "waiting" %}<dt>{% trans "Can give from" %}</dt><dd>{{ donor.may_give_from|date:"j M Y" }}</dd>{% endif %}
+      {% if donor.deferral_reason %}<dt>{% trans "Why" %}</dt><dd>{{ donor.deferral_reason }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if donor.status == "ready" and "take" in may %}
+    {% trans "Take a bag" as title %}{% trans "Save the bag" as button %}
+    {% include "core/_action.html" with name="take" form=take_form %}
+  {% endif %}
+  {% if "defer" in may and not donor.never_again %}
+    {% trans "They cannot give for now" as title %}{% trans "Defer" as button %}
+    {% include "core/_action.html" with name="defer" form=defer_form style="btn-secondary" %}
+  {% endif %}
+  {% if "allow" in may and donor.never_again or "allow" in may and donor.deferred_until %}
+    {% trans "Let them give again" as title %}{% trans "Lift it" as button %}
+    {% include "core/_action.html" with name="allow" form=allow_form style="btn-secondary" %}
+  {% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Donations" %}</span></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Bag" %}</th><th>{% trans "Taken" %}</th><th>{% trans "ml" %}</th><th>{% trans "Hb" %}</th><th>{% trans "Where" %}</th><th>{% trans "State" %}</th></tr></thead>
+    <tbody>{% for row in donations %}<tr><td>{% if perms.bloodbank.view_donation %}<a href="{{ row.get_absolute_url }}">{{ row.number }}</a>{% else %}{{ row.number }}{% endif %}</td><td>{{ row.taken_at|date:"j M Y, H:i" }}</td><td>{{ row.volume }}</td><td>{{ row.haemoglobin }}</td><td>{{ row.camp|default:"" }}{% if row.for_patient %} {% blocktrans with who=row.for_patient.full_name %}for {{ who }}{% endblocktrans %}{% endif %}</td><td><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "They have not given here yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

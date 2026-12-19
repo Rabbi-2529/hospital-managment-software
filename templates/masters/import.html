@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Upload" %}</span></div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{% trans "Import" %}</button>
+          <a class="btn btn-ghost" href="{% url 'masters:list' slug=spec.slug %}">{% trans "Cancel" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Columns" %}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">{% trans "Your file needs a header row with these columns, in any order." %}</p>
+      <ul class="tick-list">
+        {% for name in spec.import_fields %}<li><code>{{ name }}</code></li>{% endfor %}
+      </ul>
+      <a class="btn btn-secondary btn-sm" href="{% url 'masters:template' slug=spec.slug %}">{% trans "Download the template" %}</a>
+      <p class="text-muted small" style="margin-top:1rem">
+        {% trans "Nothing is saved unless every row is accepted, so a rejected file leaves the list exactly as it was." %}
+      </p>
+    </div>
+  </div>
+</div>
+
+{% if result and result.errors %}
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Nothing was imported" %}</span></div>
+  <div class="card-body">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Row" %}</th><th>{% trans "Problem" %}</th></tr></thead>
+      <tbody>
+        {% for line, problem in result.errors %}
+          <tr><td>{% if line %}{{ line }}{% else %}&mdash;{% endif %}</td><td>{{ problem }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

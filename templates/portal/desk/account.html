@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.portal.change_portalaccount %}<form method="post" class="button-row">{% csrf_token %}{% if row.is_active %}<button class="btn btn-ghost" name="action" value="unlock" type="submit">{% trans "Let them try again" %}</button><button class="btn btn-danger-ghost" name="action" value="stop" type="submit">{% trans "Stop this account" %}</button>{% else %}<button class="btn btn-primary" name="action" value="start" type="submit">{% trans "Let them sign in again" %}</button>{% endif %}</form>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>{{ row.full_name }}</h2>{% if not row.is_active %}<span class="badge badge-danger">{% trans "Stopped" %}</span>{% elif row.is_locked %}<span class="badge badge-warning">{% trans "Too many wrong passwords" %}</span>{% endif %}</div><div class="card-body"><dl class="detail-list">
+    {% if row.phone %}<dt>{% trans "Phone" %}</dt><dd>+{{ row.phone }}</dd>{% endif %}{% if row.email %}<dt>{% trans "Email" %}</dt><dd>{{ row.email }}</dd>{% endif %}
+    <dt>{% trans "Made" %}</dt><dd>{{ row.created_at|date:"j M Y, H:i" }}</dd><dt>{% trans "Last signed in" %}</dt><dd>{{ row.last_seen|date:"j M Y, H:i"|default:"--" }}</dd>
+  </dl></div></div>
+  <div class="card"><div class="card-head"><h2>{% trans "Sees the records of" %}</h2></div><div class="card-body">
+    {% for link in links %}{% include "portal/desk/_link.html" with name=link.patient.full_name %}{% empty %}<p class="text-muted">{% trans "Nobody yet." %}</p>{% endfor %}
+  </div></div>
+</div>
+{% if payments and perms.portal.view_onlinepayment %}<div class="card report-after"><div class="card-head"><h2>{% trans "Payments" %}</h2></div><div class="card-body">{% for payment in payments %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ payment.get_absolute_url }}">{{ payment.bill.number }}</a><span class="panel-row-note">{{ payment.created_at|date:"j M Y, H:i" }}, {{ payment.amount }}</span></div><span class="badge {{ payment.state_class }}">{{ payment.get_state_display }}</span></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

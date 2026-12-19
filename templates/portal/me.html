@@ -1,0 +1,11 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="card"><div class="card-head"><h2>{{ account.full_name }}</h2></div><div class="card-body"><p>{% trans "You sign in with" %} <strong>{% if account.phone %}+{{ account.phone }}{% else %}{{ account.email }}{% endif %}</strong>.</p>
+{% if person %}<dl class="detail-list"><dt>{% trans "Patient" %}</dt><dd>{{ person.full_name }}, {{ person.mrn }}</dd><dt>{% trans "Date of birth" %}</dt><dd>{{ person.date_of_birth|date:"j M Y"|default:"--" }}</dd><dt>{% trans "Phone" %}</dt><dd>{{ person.phone|default:"--" }}</dd><dt>{% trans "Blood group" %}</dt><dd>{{ person.get_blood_group_display }}</dd></dl><p class="form-hint">{% trans "If any of this is wrong, tell the front desk and bring something that shows it." %}</p>{% endif %}</div></section>
+<div class="grid cols-2 portal-add">
+  {% if address_form %}<form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="address"><div class="card-head"><h2>{% trans "Address" %}</h2></div><div class="card-body">{% include "portal/_fields.html" with form=address_form %}<button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div></form>
+  <form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="choices"><div class="card-head"><h2>{% trans "What we may send" %}</h2></div><div class="card-body">{% include "portal/_fields.html" with form=choices_form %}<button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div></form>{% endif %}
+  <form class="card" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="password"><div class="card-head"><h2>{% trans "Password" %}</h2></div><div class="card-body">{% include "portal/_fields.html" with form=password_form %}<button class="btn btn-primary" type="submit">{% trans "Change it" %}</button></div></form>
+</div>
+{% endblock %}

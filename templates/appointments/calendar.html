@@ -1,0 +1,92 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.appointments.add_appointment %}<a class="btn btn-primary" href="{% url 'appointments:book' %}">{% trans "Book an appointment" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <span class="card-title">{% trans "Appointments" %}</span>
+    <div class="toolbar-group">
+      <select id="cal-doctor" class="form-select" style="max-width:240px">
+        <option value="">{% trans "Every doctor" %}</option>
+        {% for d in doctors %}<option value="{{ d.pk }}">{{ d.display_name }}</option>{% endfor %}
+      </select>
+      <select id="cal-branch" class="form-select" style="max-width:200px">
+        <option value="">{% trans "Every branch" %}</option>
+        {% for b in branches %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="card-body">
+    {% comment %}
+    FullCalendar's resource-timeline view (a column per doctor) is a paid plugin, so
+    this filters by doctor instead of pretending to have it. One doctor's day laid out
+    slot by slot is the per-doctor view, and it lives at appointments:doctor_day.
+    {% endcomment %}
+    <p class="text-muted small">
+      {% if can_change %}{% trans "Drag an appointment to move it. The same rules apply as when booking: a full slot, a closed clinic or a doctor on leave will refuse it." %}{% endif %}
+    </p>
+    <div id="appointment-calendar"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var el = document.getElementById("appointment-calendar");
+    if (!el || !window.FullCalendar) return;
+    var doctor = document.getElementById("cal-doctor");
+    var branch = document.getElementById("cal-branch");
+
+    var calendar = new FullCalendar.Calendar(el, {
+      locale: document.documentElement.lang,
+      initialView: "timeGridWeek",
+      height: 760,
+      nowIndicator: true,
+      slotMinTime: "07:00:00",
+      slotMaxTime: "23:00:00",
+      headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek" },
+      editable: {% if can_change %}true{% else %}false{% endif %},
+      events: function (info, success, failure) {
+        var url = "{{ feed_url }}?start=" + info.startStr + "&end=" + info.endStr +
+                  "&doctor=" + encodeURIComponent(doctor.value) +
+                  "&branch=" + encodeURIComponent(branch.value);
+        fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(function (r) { return r.json(); }).then(success).catch(failure);
+      },
+      eventClick: function (arg) {
+        arg.jsEvent.preventDefault();
+        window.location = arg.event.extendedProps.url;
+      },
+      eventDrop: function (arg) {
+        var body = new FormData();
+        body.append("csrfmiddlewaretoken", HMS.csrfToken());
+        body.append("start_at", arg.event.start.toISOString());
+        body.append("reason", "{% trans 'Moved on the calendar' %}");
+        fetch(arg.event.extendedProps.moveUrl, {
+          method: "POST", body: body, headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (result) {
+            if (!result.ok || !result.data.ok) {
+              // Put it back where it was: the server, not the calendar, decides.
+              arg.revert();
+              HMS.toast(result.data.error || "{% trans 'That move was refused.' %}", "error");
+            } else {
+              HMS.toast("{% trans 'Appointment moved.' %}", "success");
+            }
+          })
+          .catch(function () { arg.revert(); });
+      }
+    });
+    calendar.render();
+    [doctor, branch].forEach(function (s) {
+      s.addEventListener("change", function () { calendar.refetchEvents(); });
+    });
+  })();
+</script>
+{% endblock %}

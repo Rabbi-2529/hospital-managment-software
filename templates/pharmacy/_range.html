@@ -1,0 +1,8 @@
+{% load i18n %}
+<form method="get" class="table-toolbar">
+  <label class="form-label" for="range-from">{% trans "From" %}</label>
+  <input type="date" id="range-from" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control" style="max-width:180px">
+  <label class="form-label" for="range-to">{% trans "to" %}</label>
+  <input type="date" id="range-to" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control" style="max-width:180px">
+  <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+</form>

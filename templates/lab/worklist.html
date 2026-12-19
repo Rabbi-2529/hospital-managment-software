@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'lab:turnaround' %}">{% trans "Turnaround" %}</a>
+  {% if perms.lab.view_labtest %}<a class="btn btn-ghost" href="{% url 'lab:catalogue' %}">{% trans "Catalogue" %}</a>{% endif %}
+  {% if perms.lab.add_laborder %}<a class="btn btn-primary" href="{% url 'lab:order_add' %}">{% trans "Take an order" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if overdue %}
+  <div class="alert alert-warning">
+    <strong>{% blocktrans count n=overdue|length %}{{ n }} order is past its promised time{% plural %}{{ n }} orders are past their promised time{% endblocktrans %}.</strong>
+    {% for order in overdue|slice:":6" %}
+      <a href="{% url 'lab:order_detail' order.pk %}">{{ order.number }}</a>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <select name="section" class="form-select" style="max-width:220px" onchange="this.form.submit()">
+        <option value="">{% trans "Every section" %}</option>
+        {% for s in sections %}
+          <option value="{{ s.pk }}" {% if request.GET.section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <span class="text-muted small">
+        {% blocktrans count n=released_today %}{{ n }} released today{% plural %}{{ n }} released today{% endblocktrans %}
+      </span>
+    </form>
+  </div>
+</div>
+
+<div class="queue-board">
+  {% include "lab/_worklist_column.html" with title=_("To collect") rows=to_collect tone="muted" action="collect" empty=_("Nothing waiting.") %}
+  {% include "lab/_worklist_column.html" with title=_("In process") rows=in_process tone="info" action="" empty=_("Nothing running.") %}
+  {% include "lab/_worklist_column.html" with title=_("To verify") rows=to_verify tone="warning" action="verify" empty=_("Nothing to check.") %}
+  {% include "lab/_worklist_column.html" with title=_("To release") rows=to_release tone="success" action="release" empty=_("Nothing to send out.") %}
+</div>
+{% endblock %}

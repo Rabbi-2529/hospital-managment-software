@@ -1,0 +1,103 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" with keep_prescription=prescription.pk %}
+  {% if perms.emr.view_prescription %}<a class="btn btn-ghost" href="{% url 'pharmacy:queue' %}">{% trans "Prescriptions" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not store.sells %}
+  <div class="alert alert-warning">{% blocktrans %}{{ store }} has no counter. Choose a pharmacy to sell from.{% endblocktrans %}</div>
+{% endif %}
+{% if form.non_field_errors %}<div class="alert alert-error" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+
+{% if prescription %}
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{{ prescription.number }}, {{ prescription.patient.full_name }}</span>
+      <span class="text-muted small">{{ prescription.doctor.display_name }}, {{ prescription.written_at|date:"j M Y" }}</span>
+      <span class="spacer"></span>
+      {% if prescription.is_dispensed %}<span class="badge badge-success">{% trans "Dispensed" %}</span>{% endif %}
+    </div>
+    <div class="card-body">
+      {% if allergies %}
+        <div class="alert alert-error">{% trans "Allergic to" %}: {% for a in allergies %}{{ a.substance }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+      {% endif %}
+      <div class="table-wrap">
+        <table class="table table-plain">
+          <thead><tr><th>{% trans "Prescribed" %}</th><th>{% trans "Directions" %}</th><th class="num">{% trans "Needs" %}</th>
+            <th class="num">{% trans "Given" %}</th><th class="num">{% trans "Here" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for row in rx_lines %}
+              <tr>
+                <td>{{ row.item.written_as }}{% if row.allergies %}<br><span class="badge badge-danger">{% trans "Recorded allergy" %}</span>{% endif %}</td>
+                <td>{{ row.item.directions }}</td>
+                <td class="num">{{ row.needed|default_if_none:"?" }}</td>
+                <td class="num">{{ row.given }}</td>
+                <td class="num">{{ row.available }}</td>
+                <td>
+                  {% if row.medicine and row.available %}
+                    <button class="btn btn-ghost btn-xs" type="button" data-add="{{ row.medicine.pk }}" data-item="{{ row.item.pk }}" data-units="{{ row.left|default:1 }}">{% trans "Add" %}</button>
+                  {% elif not row.medicine %}
+                    <span class="text-muted small">{% trans "Written by hand. Find it below." %}</span>
+                  {% endif %}
+                  {% for other in row.instead %}
+                    <button class="btn btn-ghost btn-xs" type="button" data-add="{{ other.medicine.pk }}" data-item="{{ row.item.pk }}" data-units="{{ row.left|default:1 }}">{% blocktrans with name=other.medicine.label units=other.available %}{{ name }} instead ({{ units }}){% endblocktrans %}</button>
+                  {% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if prescription.note %}<p class="form-hint">{{ prescription.note }}</p>{% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<form method="post" id="counter-form" action="{% url 'pharmacy:counter' %}" novalidate
+      data-lookup="{% url 'pharmacy:lookup' %}" data-short="{% trans 'only' %}" data-none="{% trans 'None left' %}"
+      data-nothing="{% trans 'No medicine matches that.' %}" data-controlled="{% trans 'Controlled drug' %}"
+      data-offline="{% trans 'Could not look that up. Check the connection.' %}" data-remove="{% trans 'Remove' %}" data-change="{% trans 'Change:' %}">
+  {% csrf_token %}
+  <input type="hidden" name="store" value="{{ store.pk }}">
+  {% if prescription %}<input type="hidden" name="prescription" value="{{ prescription.pk }}">{% endif %}
+  {{ form.expected_total }}
+  <div class="till">
+    <div class="card">
+      <div class="card-body">
+        <div class="till-search">
+          <input type="search" id="till-search" class="form-control" autocomplete="off"
+                 placeholder="{% trans 'Scan a pack, or type a name' %}" aria-label="{% trans 'Scan a pack, or type a name' %}"
+                 {% if not prescription %}autofocus{% endif %}>
+          <div class="till-results" id="till-results" hidden></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table table-plain">
+            <thead><tr><th>{% trans "Medicine" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Amount" %}</th><th></th></tr></thead>
+            <tbody id="till-cart"></tbody>
+          </table>
+        </div>
+        <p class="text-muted" id="till-empty">{% trans "Nothing in the basket yet." %}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Who for" %}</span></div>
+      <div class="card-body form-grid">{% include "ipd/_fields.html" with fields=form.buyer_fields %}</div>
+    </div>
+    <div class="card till-pay">
+      <div class="card-head"><span class="card-title">{% trans "Paying" %}</span></div>
+      <div class="card-body">
+        <p class="lead-figure" id="till-total" aria-live="polite">0.00</p>
+        <p class="form-hint" id="till-change"></p>
+        <div id="till-paying">{% include "ipd/_fields.html" with fields=form.paying_fields %}</div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit" id="till-save">{% trans "Save the sale" %}</button></div>
+      </div>
+    </div>
+  </div>
+</form>
+{{ cart|json_script:"till-data" }}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/counter.js' %}"></script>{% endblock %}

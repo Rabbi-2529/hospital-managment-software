@@ -1,0 +1,18 @@
+[Unit]
+Description=HMS Celery worker
+After=network.target redis-server.service postgresql.service
+
+[Service]
+User=hms
+Group=hms
+WorkingDirectory=/srv/hms/app
+EnvironmentFile=/srv/hms/.env.production
+ExecStart=/srv/hms/venv/bin/celery -A config worker -l info --concurrency 4
+# A worker finishes the job it is on before it stops.
+KillSignal=SIGTERM
+TimeoutStopSec=300
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

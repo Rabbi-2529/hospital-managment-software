@@ -1,0 +1,14 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Stock count" %} {{ count.number }}</h1>
+<p class="sheet-meta">{{ count.store }}{% if count.category %}, {{ count.category }}{% endif %}, {{ count.started_at|date:"j F Y" }}</p>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Shelf" %}</th><th>{% trans "Item" %}</th><th>{% trans "Code" %}</th><th>{% trans "Unit" %}</th><th>{% trans "Counted" %}</th></tr></thead>
+  <tbody>{% for line in lines %}<tr><td>{{ line.shelf|default:"" }}</td><td>{{ line.item }}</td><td>{{ line.item.code }}</td><td>{{ line.item.unit|default_if_none:"" }}</td><td class="sheet-blank"></td></tr>{% endfor %}</tbody>
+</table>
+<p class="sheet-legend">{% trans "Count what is there. Do not write what you expect to find." %}</p>
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">&nbsp;</p><p class="sheet-sign-sub">{% trans "Counted by" %}</p></div></footer>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ row.units }} x {{ row.component }}</span><span class="badge {{ row.urgency_class }}">{{ row.get_urgency_display }}</span><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Patient" %}</dt><dd>{% if perms.patients.view_patient %}<a href="{% url 'patients:detail' patient.pk %}">{{ patient.full_name }}</a>{% else %}{{ patient.full_name }}{% endif %} ({{ patient.mrn }})</dd>
+      <dt>{% trans "Blood group" %}</dt><dd><strong>{{ row.get_blood_group_display }}</strong> <span class="text-muted small">{% if row.group_tested_at %}{% blocktrans with when=row.group_tested_at|date:"j M, H:i" %}tested {{ when }}{% endblocktrans %}{% else %}{% trans "from their record, not tested" %}{% endif %}</span></dd>
+      {% if row.admission %}<dt>{% trans "Stay" %}</dt><dd>{% if perms.ipd.view_admission %}<a href="{% url 'ipd:detail' row.admission_id %}">{{ row.admission }}</a>{% else %}{{ row.admission }}{% endif %}</dd>{% endif %}
+      <dt>{% trans "Why" %}</dt><dd>{{ row.reason }}</dd>
+      {% if row.needed_by %}<dt>{% trans "Needed by" %}</dt><dd>{{ row.needed_by|date:"j M Y, H:i" }}</dd>{% endif %}
+      <dt>{% trans "Asked" %}</dt><dd>{{ row.asked_at|date:"j M Y, H:i" }}{% if row.asked_by %}, {{ row.asked_by.full_name }}{% endif %}</dd>
+      {% if waiting %}<dt>{% trans "Still to give" %}</dt><dd>{{ still }}</dd>{% endif %}
+      {% if row.cancel_reason %}<dt>{% trans "Cancelled" %}</dt><dd>{{ row.cancel_reason }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if waiting and needs_match and not row.group_tested_at and "group" in may %}
+    {% trans "1. Their group" as title %}{% trans "Save the group" as button %}{% trans "Test it on the sample that came with this request, whatever their record says." as hint %}
+    {% include "core/_action.html" with name="group" form=group_form %}
+  {% endif %}
+  {% if can_match and "match" in may %}
+    {% if offered or match_form.errors %}
+      {% trans "Cross-match a unit" as title %}{% trans "Save the result" as button %}{% trans "Only groups this patient can have are listed, theirs first and the oldest first." as hint %}
+      {% include "core/_action.html" with name="match" form=match_form %}
+    {% else %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Cross-match a unit" %}</span></div><div class="card-body"><p class="text-muted">{% trans "There is nothing on the shelf this patient can have." %}</p></div></div>{% endif %}
+  {% endif %}
+  {% if holding %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Held for this patient" %}</span></div>
+    <div class="card-body">
+      {% for match in holding %}
+        <div class="panel-row">
+          <div class="panel-row-text"><span class="panel-row-title">{{ match.unit }}</span><span class="panel-row-note">{% if match.is_stale %}{% trans "Matched too long ago. Put it back and match it again." %}{% else %}{% blocktrans with when=match.good_until|date:"j M, H:i" %}held until {{ when }}{% endblocktrans %}{% endif %}</span></div>
+          {% if "issue" in may and not match.is_stale %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="issue"><input type="hidden" name="match" value="{{ match.pk }}"><input class="form-control" name="taken_by" maxlength="120" required placeholder="{% trans 'taken by' %}" aria-label="{% trans 'Taken by' %}"><button class="btn btn-primary btn-sm" type="submit">{% trans "Hand over" %}</button></form>{% endif %}
+          {% if "release" in may %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="release"><input type="hidden" name="match" value="{{ match.pk }}"><button class="btn btn-ghost btn-sm" type="submit">{% trans "Put back" %}</button></form>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if can_shelf and "shelf" in may %}
+    {% if offered or shelf_form.errors %}
+      {% if needs_match %}{% trans "Give it without a cross-match" as title %}{% trans "Hand over unmatched" as button %}{% trans "Until the sample is grouped, only O negative red cells are listed." as hint %}{% include "core/_action.html" with name="shelf" form=shelf_form style="btn-danger" %}
+      {% else %}{% trans "Hand over" as title %}{% trans "Hand over" as button %}{% include "core/_action.html" with name="shelf" form=shelf_form hint="" %}{% endif %}
+    {% else %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Hand over" %}</span></div><div class="card-body"><p class="text-muted">{% trans "There is nothing on the shelf that is safe for this patient." %}</p></div></div>{% endif %}
+  {% endif %}
+  {% if waiting and "cancel" in may %}
+    {% trans "Cancel the request" as title %}{% trans "Cancel it" as button %}
+    {% include "core/_action.html" with name="cancel" form=cancel_form style="btn-danger-ghost" hint="" %}
+  {% endif %}
+</div>
+{% if issues or matches %}<div class="card"><div class="card-head"><span class="card-title">{% trans "What was done" %}</span></div><div class="card-body">
+  {% for issue in issues %}<div class="panel-row"><div class="panel-row-text">{% if perms.bloodbank.view_bloodissue %}<a class="panel-row-title" href="{{ issue.get_absolute_url }}">{{ issue.unit }}</a>{% else %}<span class="panel-row-title">{{ issue.unit }}</span>{% endif %}<span class="panel-row-note">{{ issue.issued_at|date:"j M Y, H:i" }}, {% blocktrans with who=issue.taken_by %}taken by {{ who }}{% endblocktrans %}{% if issue.unmatched_reason %}. {% blocktrans with why=issue.unmatched_reason %}No cross-match: {{ why }}{% endblocktrans %}{% endif %}</span></div><span class="badge {{ issue.status_class }}">{{ issue.get_status_display }}</span></div>{% endfor %}
+  {% for match in matches %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% blocktrans with unit=match.unit %}Cross-match with {{ unit }}{% endblocktrans %}</span><span class="panel-row-note">{{ match.tested_at|date:"j M Y, H:i" }}{% if match.tested_by %}, {{ match.tested_by.full_name }}{% endif %}{% if match.note %}. {{ match.note }}{% endif %}</span></div><span class="badge {% if match.compatible %}badge-success{% else %}badge-danger{% endif %}">{% if match.compatible %}{% trans "Compatible" %}{% else %}{% trans "Not compatible" %}{% endif %}</span></div>{% endfor %}
+</div></div>{% endif %}
+{% endblock %}

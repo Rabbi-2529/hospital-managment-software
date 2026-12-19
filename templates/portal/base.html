@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }}, {{ brand.site_name }}{% endblock %}
+{% block vendor_js %}{% endblock %}
+
+{% block body %}
+<header class="portal-top">
+  <div class="portal-width portal-bar">
+    <a class="portal-brand" href="{% url 'portal:home' slug %}">{% site_logo variant="light" css_class="brand-logo" %}<span>{{ brand.site_name }}</span></a>
+    {% include "partials/_language_switch.html" %}
+    {% if account %}<form method="post" action="{% url 'portal:sign_out' slug %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% trans "Sign out" %}</button></form>{% endif %}
+  </div>
+  {% if account %}
+  <nav class="portal-width portal-nav" aria-label="{% trans 'Pages' %}">
+    <a href="{% url 'portal:home' slug %}"{% if here == "home" %} aria-current="page"{% endif %}>{% trans "Home" %}</a>
+    <a href="{% url 'portal:visits' slug %}"{% if here == "visits" %} aria-current="page"{% endif %}>{% trans "Appointments" %}</a>
+    <a href="{% url 'portal:papers' slug %}"{% if here == "papers" %} aria-current="page"{% endif %}>{% trans "Reports" %}</a>
+    <a href="{% url 'portal:bills' slug %}"{% if here == "bills" %} aria-current="page"{% endif %}>{% trans "Bills" %}</a>
+    <a href="{% url 'portal:people' slug %}"{% if here == "people" %} aria-current="page"{% endif %}>{% trans "Family" %}</a>
+    <a href="{% url 'portal:me' slug %}"{% if here == "me" %} aria-current="page"{% endif %}>{% trans "My details" %}</a>
+  </nav>
+  {% endif %}
+</header>
+<main class="portal-width portal-main">
+  {% if person and here != "people" %}
+  <div class="portal-person">
+    <span>{% trans "Showing" %} <strong>{{ person.full_name }}</strong>, {{ person.mrn }}</span>
+    {% for link in links %}{% if link.patient_id != person.pk %}<form method="post" action="{% url 'portal:people' slug %}">{% csrf_token %}<input type="hidden" name="action" value="choose"><button class="btn btn-ghost btn-xs" name="patient" value="{{ link.patient_id }}" type="submit">{{ link.patient.full_name }}</button></form>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  <div class="portal-head"><h1>{{ page_title }}</h1>{% block actions %}{% endblock %}</div>
+  {% block content %}{% endblock %}
+</main>
+<footer class="portal-width portal-foot">{% if brand.address %}{{ brand.address }}{% endif %}{% if brand.hotline %} &middot; {% trans "Hotline" %} <a href="tel:{{ brand.hotline }}">{{ brand.hotline }}</a>{% endif %}<br>{% trans "In an emergency do not use this page. Ring us, or come straight in." %}</footer>
+{% include "partials/_messages.html" %}
+{% endblock %}

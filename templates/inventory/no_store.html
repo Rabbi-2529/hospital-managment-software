@@ -1,0 +1,10 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body"><div class="empty-state">
+  <h3>{% trans "This branch has no storeroom" %}</h3>
+  <p>{% trans "Stock has to be kept somewhere. Add a storeroom for this branch, or switch to a branch that has one." %}</p>
+  {% if perms.inventory.add_storeroom %}<a class="btn btn-primary" href="{% url 'masters:list' 'storerooms' %}">{% trans "Storerooms" %}</a>{% endif %}
+</div></div></div>
+{% endblock %}

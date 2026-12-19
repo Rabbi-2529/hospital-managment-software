@@ -1,0 +1,31 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if run.status == "draft" %}<p class="sheet-draft">{% trans "NOT APPROVED" %}</p>{% endif %}
+<h1 class="sheet-title">{% blocktrans with m=run.month|date:"F Y" %}Payslip for {{ m }}{% endblocktrans %}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ person.full_name }}</div>
+  <div><span class="sheet-label">{% trans "Number" %}</span>{{ person.number }}</div>
+  <div><span class="sheet-label">{% trans "Job" %}</span>{{ slip.designation }}{% if slip.department %}, {{ slip.department }}{% endif %}</div>
+  <div><span class="sheet-label">{% trans "Payslip" %}</span>{{ slip.number|default:"--" }}</div>
+</section>
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "Days employed" %}</th><td>{% blocktrans with a=slip.days_employed b=slip.days_in_month %}{{ a }} of {{ b }}{% endblocktrans %}</td><th>{% trans "Days without pay" %}</th><td>{{ slip.days_unpaid }}</td><th>{% trans "Overtime" %}</th><td>{{ slip.overtime_hours }} h</td></tr>
+</tbody></table>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Earned" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>{% for line in added %}<tr><td>{{ line.label }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}<tr><th>{% trans "Total earned" %}</th><th class="num">{{ slip.earned }}</th></tr></tbody>
+</table>
+{% if off %}<table class="sheet-table">
+  <thead><tr><th>{% trans "Taken off" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>{% for line in off %}<tr><td>{{ line.label }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}<tr><th>{% trans "Total taken off" %}</th><th class="num">{{ slip.taken_off }}</th></tr></tbody>
+</table>{% endif %}
+<table class="sheet-table"><tbody><tr><th>{% trans "To be paid" %}</th><th class="num sheet-value">{{ slip.net }}</th></tr></tbody></table>
+{% if slip.paid_on %}<p class="sheet-note">{% blocktrans with d=slip.paid_on|date:"j F Y" mode=slip.mode %}Paid {{ d }} by {{ mode }}.{% endblocktrans %} {{ slip.reference }}</p>{% elif slip.bank_account %}<p class="sheet-note">{{ slip.bank_name }}, {{ slip.bank_account }}</p>{% endif %}
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line"></p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ run.approved_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Approved by" %}</p></div>
+</footer>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="store" value="{{ store.pk }}">
+  {% if order %}<input type="hidden" name="order" value="{{ order.pk }}">
+    <div class="alert alert-info">{% blocktrans with number=order.number %}Against {{ number }}. Check each line with the boxes in front of you; take off what did not come.{% endblocktrans %}</div>{% endif %}
+  {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ store }}</span></div>
+    <div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ lines_title }}</span></div>
+    <div class="card-body">
+      {{ formset.management_form }}
+      <div class="table-wrap">
+        <table class="table table-plain line-table">
+          <thead><tr>{% for field in formset.empty_form.visible_fields %}{% if field.name != "DELETE" %}<th>{{ field.label }}</th>{% endif %}{% endfor %}<th></th></tr></thead>
+          <tbody id="line-rows">{% for line in formset %}{% include "pharmacy/_line.html" %}{% endfor %}</tbody>
+        </table>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="line-add">{{ add_label }}</button>
+    </div>
+  </div>
+  <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{{ save_label }}</button></div>
+</form>
+<template id="line-template">{% include "pharmacy/_line.html" with line=formset.empty_form %}</template>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/lines.js' %}"></script>{% endblock %}

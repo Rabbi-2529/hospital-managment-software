@@ -1,0 +1,22 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Ambulance trip" %} {{ trip.number }}</h1>
+<table class="sheet-table"><tbody>
+  <tr><th>{% trans "What for" %}</th><td>{{ trip.get_kind_display }}{% if trip.is_urgent %} <strong>({% trans "urgent" %})</strong>{% endif %}</td><th>{% trans "When" %}</th><td>{{ trip.wanted_at|date:"j M Y, H:i" }}</td></tr>
+  <tr><th>{% trans "From" %}</th><td>{{ trip.from_place }}</td><th>{% trans "To" %}</th><td>{{ trip.to_place }}</td></tr>
+  <tr><th>{% trans "Patient" %}</th><td>{% if trip.patient %}{{ trip.patient.full_name }} ({{ trip.patient.mrn }}){% endif %}</td><th>{% trans "Who called" %}</th><td>{{ trip.caller }}, {{ trip.caller_phone }}</td></tr>
+  <tr><th>{% trans "Ambulance" %}</th><td>{{ trip.ambulance|default_if_none:"" }}</td><th>{% trans "Driver" %}</th><td>{{ trip.driver|default_if_none:"" }}</td></tr>
+  <tr><th>{% trans "With them" %}</th><td>{{ trip.attendant }}</td><th>{% trans "Note" %}</th><td>{{ trip.note }}</td></tr>
+  <tr><th>{% trans "Left" %}</th><td>{{ trip.sent_at|date:"j M, H:i" }}</td><th>{% trans "Odometer out" %}</th><td>{{ trip.km_out|default_if_none:"" }}</td></tr>
+  <tr><th>{% trans "Reached them" %}</th><td>{{ trip.reached_at|date:"j M, H:i" }}</td><th>{% trans "Waiting" %}</th><td>{% if trip.back_at %}{{ trip.waiting_minutes }}{% endif %}</td></tr>
+  <tr><th>{% trans "Back" %}</th><td>{{ trip.back_at|date:"j M, H:i" }}</td><th>{% trans "Odometer in" %}</th><td>{{ trip.km_in|default_if_none:"" }}</td></tr>
+  {% if trip.back_at %}<tr><th>{% trans "Distance" %}</th><td>{{ trip.distance }} km</td><th>{% trans "Charge" %}</th><td class="sheet-value">{{ trip.charge }}</td></tr>{% endif %}
+</tbody></table>
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ trip.driver|default_if_none:"" }}</p><p class="sheet-sign-sub">{% trans "Driver" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line"></p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div>
+</footer>
+{% endblock %}

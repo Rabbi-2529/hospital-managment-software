@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <select id="filter-outcome" class="form-select" style="max-width:210px" aria-label="{% trans 'Outcome' %}">
+      <option value="">{% trans "Everybody" %}</option><option value="here">{% trans "Still here" %}</option>
+      {% for value, label in outcomes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <input type="date" id="filter-from" class="form-control" style="max-width:170px" aria-label="{% trans 'From' %}">
+    <input type="date" id="filter-to" class="form-control" style="max-width:170px" aria-label="{% trans 'To' %}">
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="register-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Arrived" %}</th><th>{% trans "Name" %}</th><th>{% trans "MRN" %}</th><th>{% trans "Came by" %}</th><th>{% trans "Brought by" %}</th>
+      <th>{% trans "Complaint" %}</th><th>{% trans "Level" %}</th><th>{% trans "Waited (min)" %}</th><th>{% trans "Doctor" %}</th><th>{% trans "Outcome" %}</th><th>{% trans "Left" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var boxes = { outcome: "filter-outcome", from: "filter-from", to: "filter-to" };
+    var table = HMS.dataTable("#register-table", {
+      url: "{% url 'emergency:register_data' %}", exportButton: "#export-csv",
+      columns: [
+        { data: "number" }, { data: "arrived_at" }, { data: "patient" }, { data: "mrn" }, { data: "arrival" }, { data: "brought_by" },
+        { data: "complaint" }, { data: "level", defaultContent: "", searchable: false }, { data: "waited", orderable: false, searchable: false }, { data: "doctor" },
+        { data: "disposition", searchable: false, render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "left_at", defaultContent: "", searchable: false },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { Object.keys(boxes).forEach(function (k) { d[k] = document.getElementById(boxes[k]).value; }); }
+    });
+    Object.keys(boxes).forEach(function (k) {
+      document.getElementById(boxes[k]).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="stat-row">
+  {% for label, count in totals.items %}
+    <div class="card stat-card">
+      <span class="stat-label">{{ label }}</span>
+      <span class="stat-value">{{ count }}</span>
+    </div>
+  {% endfor %}
+</div>
+
+{% for entry in wards %}
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-head">
+      <span class="card-title">{{ entry.ward.name }}</span>
+      <span class="text-muted small">{{ entry.ward.floor }} &middot; {{ entry.ward.get_gender_display }}</span>
+    </div>
+    <div class="card-body">
+      <div class="bed-grid">
+        {% for bed in entry.beds %}
+          <span class="bed bed-{{ bed.status }}" title="{{ bed.bed_type.name }}">
+            <span class="bed-number">{{ bed.number }}</span>
+            <span class="bed-room">{{ bed.room }}</span>
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="card"><div class="card-body">
+    <p class="text-muted">{% trans "No beds in this branch yet." %}
+      <a href="{% url 'masters:list' slug='wards' %}">{% trans "Start with a ward." %}</a></p>
+  </div></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.billing.view_bill %}<a class="btn btn-secondary" href="{% url 'billing:account' patient.pk %}">{% trans "Account" %}</a>{% endif %}
+  {% if perms.bloodbank.add_bloodrequest and not patient.is_deceased and not patient.is_merged %}<a class="btn btn-ghost" href="{% url 'bloodbank:request_add' %}?patient={{ patient.pk }}">{% trans "Ask for blood" %}</a>{% endif %}
+  {% if perms.portal.view_portallink and not patient.is_merged %}<a class="btn btn-ghost" href="{% url 'online:patient' patient.pk %}">{% trans "Online access" %}</a>{% endif %}
+  {% if can_change and not patient.is_merged %}<a class="btn btn-ghost" href="{% url 'notifications:patient' patient.pk %}">{% trans "Messages" %}</a>{% endif %}
+  <a class="btn btn-ghost" href="{% url 'patients:card' patient.pk %}">{% trans "Patient card" %}</a>
+  {% if can_change %}<a class="btn btn-primary" href="{% url 'patients:edit' patient.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if patient.is_merged %}
+  <div class="alert alert-warning">
+    {% blocktrans with mrn=patient.merged_into.mrn %}This record was merged into {{ mrn }}.{% endblocktrans %}
+    <a href="{% url 'patients:detail' patient.merged_into.pk %}">{% trans "Open the record that was kept" %}</a>
+  </div>
+{% endif %}
+
+<div class="patient-header card">
+  <div class="card-body patient-header-body">
+    <div class="patient-avatar">
+      {% if patient.photo %}
+        <img src="{{ patient.photo.url }}" alt="">
+      {% else %}
+        <span class="patient-initial">{{ patient.full_name|first|upper }}</span>
+      {% endif %}
+    </div>
+    <div class="patient-identity">
+      {# The name is the page's heading just above; the card carries what identifies them. #}
+      <p class="patient-line patient-line-lead">
+        <code>{{ patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ patient.age_display }}
+        {% if patient.blood_group != 'unknown' %}
+          <span class="patient-sep">&middot;</span><span class="badge badge-danger">{{ patient.get_blood_group_display }}</span>
+        {% endif %}
+        {% if patient.is_deceased %}<span class="badge badge-muted">{% trans "Deceased" %}</span>{% endif %}
+      </p>
+      <p class="patient-line text-muted small">
+        {% if patient.phone %}{{ patient.phone }}<span class="patient-sep">&middot;</span>{% endif %}
+        {{ patient.branch.name }}<span class="patient-sep">&middot;</span>
+        {% trans "registered" %} {{ patient.registered_on }}
+      </p>
+    </div>
+    <div class="patient-alerts">
+      {% if patient.is_provisional %}<span class="badge badge-warning">{% trans "Details incomplete" %}</span>{% endif %}
+      {% for allergy in patient.critical_allergies %}
+        <span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>
+      {% endfor %}
+      {% if patient.emergency_contact %}
+        <p class="text-muted small">
+          {% trans "In an emergency" %}: {{ patient.emergency_contact.name }}
+          ({{ patient.emergency_contact.relationship }}) {{ patient.emergency_contact.phone }}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="patient-layout">
+  <div class="patient-main">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">{% trans "Timeline" %}</span>
+        <span class="text-muted small">{% trans "Everything recorded for this patient, newest first" %}</span>
+      </div>
+      <div class="card-body">
+        {% if timeline_problems %}
+          <div class="alert alert-warning">
+            {% trans "Some history could not be loaded:" %}
+            {% for problem in timeline_problems %}{{ problem }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </div>
+        {% endif %}
+        {% for day in timeline %}
+          <div class="timeline-day">
+            <p class="timeline-date">{{ day.day }}</p>
+            <ul class="timeline-list">
+              {% for event in day.events %}
+                <li class="timeline-item timeline-{{ event.kind }}">
+                  <span class="timeline-dot"></span>
+                  <div class="timeline-body">
+                    <p class="timeline-title">
+                      {% if event.url %}<a href="{{ event.url }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %}
+                      {% if event.badge %}<span class="badge {{ event.badge }}">{{ event.meta.source_label }}</span>{% endif %}
+                    </p>
+                    {% if event.detail %}<p class="timeline-detail">{{ event.detail }}</p>{% endif %}
+                  </div>
+                  {% if not event.all_day %}<span class="timeline-time">{{ event.when|time:"H:i" }}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% empty %}
+          <p class="text-muted">{% trans "Nothing recorded yet." %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="patient-side">
+    {% include "patients/_panel.html" with title=_("Allergies") rows=allergies form=allergy_form kind="allergy" empty=_("None recorded.") %}
+    {% include "patients/_panel.html" with title=_("Long-term conditions") rows=conditions form=condition_form kind="condition" empty=_("None recorded.") %}
+    {% include "patients/_panel.html" with title=_("Next of kin") rows=kin form=kin_form kind="kin" empty=_("Nobody recorded.") %}
+    {% include "patients/_panel.html" with title=_("Insurance") rows=policies form=insurance_form kind="insurance" empty=_("No cover recorded.") %}
+    {% include "patients/_panel.html" with title=_("Documents") rows=documents form=document_form kind="document" empty=_("Nothing uploaded.") upload=1 %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.initSelect2(document);
+  document.querySelectorAll("[data-panel-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var form = document.getElementById("panel-" + button.dataset.panelToggle);
+      if (!form) return;
+      form.hidden = !form.hidden;
+      if (!form.hidden) { HMS.initSelect2(form); form.querySelector("input, select, textarea").focus(); }
+    });
+  });
+</script>
+{% endblock %}

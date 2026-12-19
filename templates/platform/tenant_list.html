@@ -1,0 +1,61 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Hospitals" %}</h2>
+    <div class="card-actions">
+      <select class="form-select form-select-sm" id="stateFilter">
+        <option value="">{% trans "Every state" %}</option>
+        {% for value, label in states %}
+          <option value="{{ value }}" {% if active_state == value %}selected{% endif %}>
+{{ label }}</option>
+        {% endfor %}
+      </select>
+      <a class="btn btn-ghost btn-sm" href="{% url 'platform:tenant_data' %}?export=csv">{% trans "Export CSV" %}</a>
+      {% if perms.tenants.add_tenant %}
+        <a class="btn btn-primary btn-sm" href="{% url 'platform:tenant_create' %}">{% trans "New hospital" %}</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="table table-hover" id="tenantTable" data-url="{% url 'platform:tenant_data' %}">
+      <thead>
+        <tr>
+          <th>{% trans "Hospital" %}</th><th>{% trans "Address" %}</th><th>{% trans "Plan" %}</th>
+          <th>{% trans "State" %}</th><th>{% trans "Until" %}</th><th>{% trans "Contact" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ state_labels|json_script:"state-labels" }}
+{{ state_classes|json_script:"state-classes" }}
+<script>
+  (function () {
+    // Both maps come from apps/subscriptions/states.py, so the console cannot drift
+    // from the rule that decides the state in the first place.
+    var STATE_LABEL = JSON.parse(document.getElementById("state-labels").textContent);
+    var STATE_CLASS = JSON.parse(document.getElementById("state-classes").textContent);
+    var table = HMS.dataTable("#tenantTable", {
+      columns: [
+        { data: "name" }, { data: "slug" }, { data: "plan" },
+        { data: "state",
+          render: function (state) {
+            return '<span class="badge ' + (STATE_CLASS[state] || "badge-muted") + '">' +
+                   (STATE_LABEL[state] || state) + '</span>';
+          } },
+        { data: "ends" }, { data: "email" },
+        { data: "actions", orderable: false,
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { d.state = document.getElementById("stateFilter").value; }
+    });
+    document.getElementById("stateFilter").addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

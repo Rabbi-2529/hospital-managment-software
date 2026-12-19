@@ -1,0 +1,59 @@
+code,title,chapter
+A09,"Infectious gastroenteritis and colitis, unspecified",Certain infectious and parasitic diseases
+A15.0,Tuberculosis of lung,Certain infectious and parasitic diseases
+A90,Dengue fever,Certain infectious and parasitic diseases
+A91,Dengue haemorrhagic fever,Certain infectious and parasitic diseases
+B50.9,"Plasmodium falciparum malaria, unspecified",Certain infectious and parasitic diseases
+B54,Unspecified malaria,Certain infectious and parasitic diseases
+C50.9,"Malignant neoplasm of breast, unspecified",Neoplasms
+C34.9,"Malignant neoplasm of bronchus or lung, unspecified",Neoplasms
+D50.9,"Iron deficiency anaemia, unspecified",Diseases of the blood and blood-forming organs
+D64.9,"Anaemia, unspecified",Diseases of the blood and blood-forming organs
+E10.9,Type 1 diabetes mellitus without complications,Endocrine and metabolic diseases
+E11.9,Type 2 diabetes mellitus without complications,Endocrine and metabolic diseases
+E11.2,Type 2 diabetes mellitus with kidney complications,Endocrine and metabolic diseases
+E03.9,"Hypothyroidism, unspecified",Endocrine and metabolic diseases
+E66.9,"Obesity, unspecified",Endocrine and metabolic diseases
+F32.9,"Depressive episode, unspecified",Mental and behavioural disorders
+F41.1,Generalised anxiety disorder,Mental and behavioural disorders
+G40.9,"Epilepsy, unspecified",Diseases of the nervous system
+G43.9,"Migraine, unspecified",Diseases of the nervous system
+H10.9,"Conjunctivitis, unspecified",Diseases of the eye and adnexa
+H66.9,"Otitis media, unspecified",Diseases of the ear and mastoid process
+I10,Essential (primary) hypertension,Diseases of the circulatory system
+I20.9,"Angina pectoris, unspecified",Diseases of the circulatory system
+I21.9,"Acute myocardial infarction, unspecified",Diseases of the circulatory system
+I50.9,"Heart failure, unspecified",Diseases of the circulatory system
+I63.9,"Cerebral infarction, unspecified",Diseases of the circulatory system
+J00,Acute nasopharyngitis (common cold),Diseases of the respiratory system
+J06.9,"Acute upper respiratory infection, unspecified",Diseases of the respiratory system
+J18.9,"Pneumonia, unspecified organism",Diseases of the respiratory system
+J44.9,"Chronic obstructive pulmonary disease, unspecified",Diseases of the respiratory system
+J45.9,"Asthma, unspecified",Diseases of the respiratory system
+K21.9,Gastro-oesophageal reflux disease without oesophagitis,Diseases of the digestive system
+K29.7,"Gastritis, unspecified",Diseases of the digestive system
+K35.8,"Acute appendicitis, other and unspecified",Diseases of the digestive system
+K80.2,Calculus of gallbladder without cholecystitis,Diseases of the digestive system
+L20.9,"Atopic dermatitis, unspecified",Diseases of the skin and subcutaneous tissue
+L30.9,"Dermatitis, unspecified",Diseases of the skin and subcutaneous tissue
+M54.5,Low back pain,Diseases of the musculoskeletal system
+M17.9,"Osteoarthritis of knee, unspecified",Diseases of the musculoskeletal system
+M79.1,Myalgia,Diseases of the musculoskeletal system
+N18.9,"Chronic kidney disease, unspecified",Diseases of the genitourinary system
+N39.0,"Urinary tract infection, site not specified",Diseases of the genitourinary system
+N20.0,Calculus of kidney,Diseases of the genitourinary system
+O80,Single spontaneous delivery,"Pregnancy, childbirth and the puerperium"
+O14.9,"Pre-eclampsia, unspecified","Pregnancy, childbirth and the puerperium"
+P07.3,Preterm newborn,Conditions originating in the perinatal period
+Q21.0,Ventricular septal defect,"Congenital malformations and chromosomal abnormalities"
+R50.9,"Fever, unspecified","Symptoms and abnormal findings, not elsewhere classified"
+R10.4,Other and unspecified abdominal pain,"Symptoms and abnormal findings, not elsewhere classified"
+R51,Headache,"Symptoms and abnormal findings, not elsewhere classified"
+R05,Cough,"Symptoms and abnormal findings, not elsewhere classified"
+R11.0,Nausea,"Symptoms and abnormal findings, not elsewhere classified"
+S52.5,Fracture of lower end of radius,"Injury and poisoning"
+S06.0,Concussion,"Injury and poisoning"
+T14.9,"Injury, unspecified","Injury and poisoning"
+Z00.0,General medical examination,Factors influencing health status
+Z34.9,"Supervision of normal pregnancy, unspecified",Factors influencing health status
+Z23,Immunisation,Factors influencing health status

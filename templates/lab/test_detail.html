@@ -1,0 +1,114 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_change %}<a class="btn btn-primary" href="{% url 'lab:test_edit' test.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <dl class="detail-list">
+      <dt>{% trans "Code" %}</dt><dd>{{ test.code }}</dd>
+      <dt>{% trans "Section" %}</dt><dd>{{ test.section.name|default:"--" }}</dd>
+      <dt>{% trans "Specimen" %}</dt><dd>{{ test.get_specimen_display }} {{ test.container }}</dd>
+      <dt>{% trans "Method" %}</dt><dd>{{ test.method|default:"--" }}</dd>
+      <dt>{% trans "Turnaround" %}</dt><dd>{{ test.turnaround_hours }} {% trans "hours" %}</dd>
+      <dt>{% trans "Billed as" %}</dt><dd>{{ test.service.name|default:"--" }}</dd>
+      {% if test.is_outsourced %}<dt>{% trans "Sent to" %}</dt><dd>{{ test.outsourced_to }}</dd>{% endif %}
+      {% if test.preparation %}<dt>{% trans "Preparation" %}</dt><dd>{{ test.preparation }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head">
+    <span class="card-title">{% trans "Parameters and their reference ranges" %}</span>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small">
+      {% trans "A range can name a sex and an age window. The narrowest one that fits the patient is the one used, so a general pair can sit under tighter ones for women, children or newborns." %}
+    </p>
+    {% for parameter in parameters %}
+      <div class="parameter-block">
+        <div class="parameter-head">
+          <div>
+            <strong>{{ parameter.name }}</strong>
+            {% if parameter.unit %}<span class="text-muted">{{ parameter.unit }}</span>{% endif %}
+            {% if parameter.is_heading %}<span class="badge badge-muted">{% trans "heading" %}</span>{% endif %}
+            {% if not parameter.is_active %}<span class="badge badge-muted">{% trans "retired" %}</span>{% endif %}
+          </div>
+          {% if can_change %}
+            <form method="post" action="{% url 'lab:parameter_delete' test.pk parameter.pk %}">
+              {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+            </form>
+          {% endif %}
+        </div>
+        <ul class="range-list">
+          {% for reference in parameter.ranges.all %}
+            <li class="range-row">
+              <span class="range-who">
+                {% if reference.sex %}{{ reference.get_sex_display }}{% else %}{% trans "anyone" %}{% endif %}
+                {% if reference.min_age_years is not None or reference.max_age_years is not None %}
+                  , {{ reference.min_age_years|default:0 }}&ndash;{{ reference.max_age_years|default:"" }} {% trans "years" %}
+                {% endif %}
+              </span>
+              <span class="range-value">{{ reference.printed }}</span>
+              {% if reference.critical_printed %}
+                <span class="badge badge-danger">{% trans "critical" %} {{ reference.critical_printed }}</span>
+              {% endif %}
+              {% if can_change %}
+                <form method="post" action="{% url 'lab:range_delete' test.pk reference.pk %}">
+                  {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+                </form>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="range-row text-muted small">{% trans "No reference range: results carry no flag." %}</li>
+          {% endfor %}
+        </ul>
+        {% if can_change %}
+          <details class="range-add">
+            <summary>{% trans "Add a reference range" %}</summary>
+            <form method="post" action="{% url 'lab:range_add' test.pk parameter.pk %}" class="panel-form">
+              {% csrf_token %}
+              <div class="vitals-grid">
+                {% for field in range_form %}
+                  <div class="form-row">
+                    <label class="form-label" for="{{ field.id_for_label }}_{{ parameter.pk }}">{{ field.label }}</label>
+                    {{ field }}
+                  </div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-secondary btn-sm" type="submit">{% trans "Add" %}</button>
+            </form>
+          </details>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="text-muted">{% trans "No parameters yet. A test without one cannot hold a result." %}</p>
+    {% endfor %}
+
+    {% if can_change %}
+      <details class="range-add">
+        <summary>{% trans "Add a parameter" %}</summary>
+        <form method="post" action="{% url 'lab:parameter_add' test.pk %}" class="panel-form">
+          {% csrf_token %}
+          <div class="vitals-grid">
+            {% for field in parameter_form %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Add" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(document);</script>{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'pharmacy:count_sheet' count.pk %}" target="_blank">{% trans "Print the sheet" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card tone-info"><span class="stat-rule"></span><span class="stat-label">{% trans "Counted" %}</span><span class="stat-value"><span id="count-counted">{{ counted }}</span> / {{ lines|length }}</span></div>
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Found, at cost" %}</span><span class="stat-value" id="count-found">{% if open %}{{ found }}{% else %}{{ count.found_value }}{% endif %}</span></div>
+  <div class="card stat-card tone-danger"><span class="stat-rule"></span><span class="stat-label">{% trans "Missing, at cost" %}</span><span class="stat-value" id="count-missing">{% if open %}{{ missing }}{% else %}{{ count.missing_value }}{% endif %}</span></div>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ count.store }}{% if count.rack %}, {% trans "rack" %} {{ count.rack }}{% endif %}</span>
+    <span class="badge {% if count.status == 'posted' %}badge-success{% elif open %}badge-info{% else %}badge-muted{% endif %}">{{ count.get_status_display }}</span><span class="spacer"></span>
+    {% if open %}<input class="form-control count-filter" type="search" id="count-filter" placeholder="{% trans 'Find on the sheet' %}" aria-label="{% trans 'Find on the sheet' %}">{% endif %}</div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain" id="count-sheet">
+      <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th class="num">{% trans "The books say" %}</th><th class="num">{% trans "Counted" %}</th><th class="num">{% trans "Difference" %}</th><th class="num">{% trans "At cost" %}</th></tr></thead>
+      <tbody>
+        {% for line in lines %}
+          <tr data-cost="{{ line.batch.unit_cost }}" data-expected="{{ line.expected }}">
+            <td>{{ line.batch.medicine.label }}</td><td>{{ line.batch.batch_no }}</td><td class="date-cell">{{ line.batch.expires_on|date:"m/Y" }}</td><td class="num">{{ line.expected }}</td>
+            <td class="num">{% if open and can_count %}<input class="form-control count-input" type="number" min="0" name="line-{{ line.pk }}" value="{{ line.counted|default_if_none:'' }}" aria-label="{% trans 'Counted' %}">{% else %}{{ line.counted|default_if_none:"--" }}{% endif %}</td>
+            <td class="num count-diff">{% if line.difference %}{{ line.difference }}{% endif %}</td><td class="num count-value">{% if line.difference %}{{ line.value }}{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% if open %}
+<div class="form-actions">
+  {% if can_count %}<button class="btn btn-secondary" type="submit" name="action" value="keep">{% trans "Keep what is typed" %}</button>{% endif %}
+  {% if can_post %}<button class="btn btn-primary" type="submit" name="action" value="post">{% trans "Post the count" %}</button>
+    <button class="btn btn-ghost" type="submit" name="action" value="cancel">{% trans "Cancel the count" %}</button>{% endif %}
+</div>
+<p class="form-hint">{% trans "Leave a line empty if it was not counted: it is left as it is. Posting cannot be undone." %}</p>
+{% elif count.posted_at %}
+<p class="text-muted">{% blocktrans with when=count.posted_at|date:"j M Y, H:i" who=count.posted_by.full_name %}Posted {{ when }} by {{ who }}.{% endblocktrans %}</p>
+{% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var sheet = document.getElementById("count-sheet");
+    sheet.addEventListener("input", function (event) {
+      var input = event.target.closest(".count-input");
+      if (!input) { return; }
+      var row = input.closest("tr");
+      var diff = input.value === "" ? 0 : parseInt(input.value, 10) - parseInt(row.dataset.expected, 10);
+      row.querySelector(".count-diff").textContent = diff ? diff : "";
+      row.querySelector(".count-value").textContent = diff ? (diff * parseFloat(row.dataset.cost)).toFixed(2) : "";
+      // The cards above add up every line typed so far, in paisa so the sums stay exact.
+      var counted = 0, found = 0, missing = 0;
+      sheet.querySelectorAll(".count-input").forEach(function (box) {
+        if (box.value === "") { return; }
+        var line = box.closest("tr");
+        var paisa = Math.round((parseInt(box.value, 10) - parseInt(line.dataset.expected, 10)) * parseFloat(line.dataset.cost) * 100);
+        counted += 1;
+        if (paisa > 0) { found += paisa; } else { missing -= paisa; }
+      });
+      document.getElementById("count-counted").textContent = counted;
+      document.getElementById("count-found").textContent = (found / 100).toFixed(2);
+      document.getElementById("count-missing").textContent = (missing / 100).toFixed(2);
+    });
+    var filter = document.getElementById("count-filter");
+    if (filter) {
+      filter.addEventListener("input", function () {
+        var term = filter.value.toLowerCase();
+        sheet.querySelectorAll("tbody tr").forEach(function (row) {
+          row.hidden = term && row.textContent.toLowerCase().indexOf(term) === -1;
+        });
+      });
+    }
+  })();
+</script>
+{% endblock %}

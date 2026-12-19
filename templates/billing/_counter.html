@@ -1,0 +1,6 @@
+{% load i18n %}
+{% if shift %}
+  <a class="btn btn-ghost" href="{{ shift.get_absolute_url }}">{% blocktrans with n=shift.number %}My counter, {{ n }}{% endblocktrans %}</a>
+{% elif perms.billing.add_cashshift %}
+  <a class="btn btn-secondary" href="{% url 'billing:my_shift' %}">{% trans "Open my counter" %}</a>
+{% endif %}

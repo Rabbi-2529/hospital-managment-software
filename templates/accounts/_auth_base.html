@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="auth-wrap"{% if brand.login_bg %} style="background-image:url('{{ brand.login_bg.url }}');background-size:cover;background-position:center"{% endif %}>
+  <div class="auth-card card">
+    <div class="auth-language">{% include "partials/_language_switch.html" %}</div>
+    <div class="card-body">
+      <div class="auth-brand">
+        {% site_logo variant="light" css_class="brand-logo" %}
+        <h1>{% block auth_title %}{{ brand.site_name }}{% endblock %}</h1>
+        <p>{% block auth_subtitle %}{{ brand.tagline }}{% endblock %}</p>
+      </div>
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% include "partials/_messages.html" %}
+{% endblock %}

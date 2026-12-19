@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head">
+      <h2>{% trans "Roles" %} &times; {% trans "Permissions" %}</h2>
+      <div class="card-actions">
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Save matrix" %}</button>
+      </div>
+    </div>
+    <div class="card-body tight">
+      {% if roles %}
+        <div class="matrix-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>{% trans "Permission" %}</th>
+                {% for role in roles %}<th>{{ role.name }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for group in groups %}
+                <tr class="group-row"><th colspan="{{ roles|length|add:1 }}">{{ group.label }}</th></tr>
+                {% for row in group.permissions %}
+                  <tr>
+                    <th>{{ row.permission.name }}</th>
+                    {% for cell in row.cells %}
+                      <td>
+                        <input class="form-check-input" type="checkbox" name="{{ cell.name }}"
+                               {% if cell.checked %}checked{% endif %}
+                               aria-label="{{ row.permission.name }} - {{ cell.role.name }}">
+                      </td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>{% trans "No roles yet" %}</h3>
+          <p class="small">{% trans "Add a role first, then come back to set what it may do." %}</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'accounts:role_add' %}">{% trans "Add role" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% if roles %}
+    <div class="form-actions" style="margin-top: var(--gap)">
+      <button class="btn btn-primary" type="submit">{% trans "Save matrix" %}</button>
+      <a class="btn btn-secondary" href="{% url 'accounts:role_list' %}">{% trans "Back to roles" %}</a>
+    </div>
+  {% endif %}
+</form>
+{% endblock %}

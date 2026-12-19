@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <p class="form-hint">{% trans "Each label carries the name, the price, the rack in this store and a barcode the counter can scan. A pack with a barcode of its own prints that one." %}</p>
+    <form method="get" action="{% url 'pharmacy:labels_print' %}" target="_blank" id="label-form">
+      <div id="label-rows">
+        <div class="label-row">
+          <select class="select2" name="medicine" data-ajax-url="{% url 'core:select2' 'medicine' %}" data-min-length="2"
+                  data-placeholder="{% trans 'Search a medicine...' %}" aria-label="{% trans 'Medicine' %}"><option value=""></option></select>
+          <input class="form-control label-copies" type="number" name="copies" min="1" max="{{ most }}" value="1" aria-label="{% trans 'How many' %}">
+        </div>
+      </div>
+      <div class="table-toolbar label-actions">
+        <button class="btn btn-ghost" type="button" id="add-row">{% trans "Another medicine" %}</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" type="submit">{% trans "Print labels" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<template id="label-row-template">
+  <div class="label-row">
+    <select class="select2" name="medicine" data-ajax-url="{% url 'core:select2' 'medicine' %}" data-min-length="2"
+            data-placeholder="{% trans 'Search a medicine...' %}" aria-label="{% trans 'Medicine' %}"><option value=""></option></select>
+    <input class="form-control label-copies" type="number" name="copies" min="1" max="{{ most }}" value="1" aria-label="{% trans 'How many' %}">
+  </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById("add-row").addEventListener("click", function () {
+    var row = document.getElementById("label-row-template").content.firstElementChild.cloneNode(true);
+    document.getElementById("label-rows").appendChild(row);
+    HMS.initSelect2(row);
+  });
+</script>
+{% endblock %}

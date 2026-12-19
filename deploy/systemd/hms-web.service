@@ -1,0 +1,24 @@
+[Unit]
+Description=HMS web (gunicorn)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=hms
+Group=hms
+WorkingDirectory=/srv/hms/app
+EnvironmentFile=/srv/hms/.env.production
+ExecStart=/srv/hms/venv/bin/gunicorn config.wsgi:application -c deploy/gunicorn.conf.py --bind 127.0.0.1:8000
+# Zero downtime: HUP starts new workers on the new code before the old ones finish.
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/srv/hms/media /var/backups/hms
+
+[Install]
+WantedBy=multi-user.target

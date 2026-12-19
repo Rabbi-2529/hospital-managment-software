@@ -1,0 +1,16 @@
+[Unit]
+Description=HMS Celery beat (the clock for scheduled jobs)
+After=network.target redis-server.service
+
+[Service]
+User=hms
+Group=hms
+WorkingDirectory=/srv/hms/app
+EnvironmentFile=/srv/hms/.env.production
+ExecStart=/srv/hms/venv/bin/celery -A config beat -l info --schedule /var/lib/hms/celerybeat-schedule
+StateDirectory=hms
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

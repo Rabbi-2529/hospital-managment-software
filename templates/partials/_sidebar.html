@@ -1,0 +1,55 @@
+{% load i18n %}
+{% comment %}
+  The menu, as in MediPOS: headings over sections, each section one line with an icon
+  whose pages fold open underneath. Only the section of the page you are on starts open.
+  Built by apps.core.navigation.build_sidebar from the items this person may open.
+{% endcomment %}
+<aside class="app-sidebar">
+  <div class="sidebar-brand">
+    {% site_logo variant="dark" css_class="brand-logo" %}
+    <span class="brand-text">
+      {{ brand.short_name }}
+      {% if brand.tagline %}<small>{{ brand.tagline|truncatechars:28 }}</small>{% endif %}
+    </span>
+  </div>
+
+  <div class="sidebar-search">
+    <input type="search" data-menu-search placeholder="{% trans 'Filter menu' %}" aria-label="{% trans 'Filter menu' %}">
+  </div>
+
+  <nav class="sidebar-nav" aria-label="{% trans 'Main navigation' %}">
+    {% for group in sidebar %}
+      <div class="nav-group">
+        {% if group.title %}<div class="sidebar-section-label">{{ group.heading }}</div>{% endif %}
+        {% for item in group.items %}
+          {% if item.children %}
+            {% with here=active_menu %}
+            <div class="nav-section">
+              <button class="nav-item nav-toggle{% if not here or here not in item.child_keys %} collapsed{% endif %}" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#nav-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+                      aria-controls="nav-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+                      aria-expanded="{% if here and here in item.child_keys %}true{% else %}false{% endif %}" title="{{ item.text }}">
+                <i class="bi {{ item.icon_class }} nav-icon" aria-hidden="true"></i>
+                <span class="nav-label">{{ item.text }}</span>
+                <i class="bi bi-chevron-right nav-caret" aria-hidden="true"></i>
+              </button>
+              <div class="collapse nav-children{% if here and here in item.child_keys %} show{% endif %}" id="nav-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+                {% for child in item.children %}
+                  <a class="nav-item nav-child{% if child.key == here %} is-active{% endif %}" href="{{ child.href }}"{% if child.key == here %} aria-current="page"{% endif %}>
+                    <span class="nav-label">{{ child.text }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% endwith %}
+          {% else %}
+            <a class="nav-item{% if item.key == active_menu %} is-active{% endif %}" href="{{ item.href }}" title="{{ item.text }}"{% if item.key == active_menu %} aria-current="page"{% endif %}>
+              <i class="bi {{ item.icon_class }} nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">{{ item.text }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </nav>
+</aside>

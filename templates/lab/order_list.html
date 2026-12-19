@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'lab:worklist' %}">{% trans "Worklist" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'lab:order_add' %}">{% trans "Take an order" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="filter-status" class="form-select" style="max-width:190px">
+        <option value="">{% trans "Any status" %}</option>
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <select id="filter-urgency" class="form-select" style="max-width:170px">
+        <option value="">{% trans "Any urgency" %}</option>
+        {% for value, label in urgencies %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <label class="form-check">
+        <input type="checkbox" id="filter-overdue" class="form-check-input">
+        <span>{% trans "Only late ones" %}</span>
+      </label>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="order-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "No." %}</th><th>{% trans "Ordered" %}</th><th>{% trans "Patient" %}</th>
+          <th>{% trans "MRN" %}</th><th>{% trans "Doctor" %}</th><th>{% trans "Urgency" %}</th>
+          <th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#order-table", {
+      url: "{% url 'lab:order_data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "number", defaultContent: "" }, { data: "ordered_at" }, { data: "patient" },
+        { data: "mrn" }, { data: "doctor", defaultContent: "" }, { data: "urgency" },
+        { data: "status", render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) {
+        d.status = document.getElementById("filter-status").value;
+        d.urgency = document.getElementById("filter-urgency").value;
+        d.overdue = document.getElementById("filter-overdue").checked ? "1" : "";
+      }
+    });
+    ["filter-status", "filter-urgency", "filter-overdue"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

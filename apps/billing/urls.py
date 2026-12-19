@@ -1,0 +1,47 @@
+from django.urls import path
+
+from . import views
+
+app_name = "billing"
+
+urlpatterns = [
+    path("", views.HomeView.as_view(), name="home"),
+    path("patient/<int:pk>/", views.AccountView.as_view(), name="account"),
+    path("patient/<int:pk>/statement/", views.StatementPrintView.as_view(), name="statement"),
+    path("bills/", views.BillListView.as_view(), name="bills"),
+    path("bills/data/", views.BillTable.as_view(), name="bills_data"),
+    path("bills/<int:pk>/", views.BillView.as_view(), name="bill"),
+    path("bills/<int:pk>/print/", views.BillPrintView.as_view(), name="bill_print"),
+    path("receipts/", views.ReceiptListView.as_view(), name="receipts"),
+    path("receipts/data/", views.ReceiptTable.as_view(), name="receipts_data"),
+    path("receipts/<int:pk>/", views.ReceiptView.as_view(), name="receipt"),
+    path("receipts/<int:pk>/print/", views.ReceiptPrintView.as_view(), name="receipt_print"),
+    path("refunds/", views.RefundListView.as_view(), name="refunds"),
+    path("refunds/data/", views.RefundTable.as_view(), name="refunds_data"),
+    path("refunds/<int:pk>/", views.RefundView.as_view(), name="refund"),
+    path("refunds/<int:pk>/print/", views.RefundPrintView.as_view(), name="refund_print"),
+    path("credit-notes/", views.CreditNoteListView.as_view(), name="credit_notes"),
+    path("credit-notes/data/", views.CreditNoteTable.as_view(), name="credit_notes_data"),
+    path("credit-notes/<int:pk>/print/", views.CreditNotePrintView.as_view(), name="credit_note_print"),
+    path("claims/", views.ClaimListView.as_view(), name="claims"),
+    path("claims/data/", views.ClaimTable.as_view(), name="claims_data"),
+    path("claims/<int:pk>/", views.ClaimView.as_view(), name="claim"),
+    path("claims/<int:pk>/print/", views.ClaimPrintView.as_view(), name="claim_print"),
+    path("claims/stay/<int:pk>/", views.StayClaimView.as_view(), name="stay_claim"),
+    path("settlements/", views.SettlementListView.as_view(), name="settlements"),
+    path("settlements/new/<int:pk>/", views.SettlementAddView.as_view(), name="settlement_add"),
+    path("counter/", views.MyShiftView.as_view(), name="my_shift"),
+    path("counters/", views.ShiftListView.as_view(), name="shifts"),
+    path("counters/data/", views.ShiftTable.as_view(), name="shifts_data"),
+    path("counters/<int:pk>/", views.ShiftView.as_view(), name="shift"),
+    path("counters/<int:pk>/print/", views.ShiftPrintView.as_view(), name="shift_print"),
+    path("collections/", views.CollectionsView.as_view(), name="collections"),
+    path("collections/print/", views.CollectionsPrintView.as_view(), name="collections_print"),
+    path("dues/", views.DuesView.as_view(), name="dues"),
+    path("commission/", views.CommissionListView.as_view(), name="commissions"),
+    path("commission/doctor/<int:pk>/", views.CommissionView.as_view(), name="commission"),
+    path("commission/payment/<int:pk>/print/", views.PayoutPrintView.as_view(), name="payout_print"),
+    path("packages/", views.PackageListView.as_view(), name="packages"),
+    path("packages/new/", views.PackageEditView.as_view(), name="package_add"),
+    path("packages/<int:pk>/", views.PackageEditView.as_view(), name="package_edit"),
+]

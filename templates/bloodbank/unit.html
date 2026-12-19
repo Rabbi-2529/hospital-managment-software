@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ unit.component }} {{ unit.blood_group }}</span><span class="badge {{ unit.status_class }}">{{ unit.state }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Number" %}</dt><dd>{{ unit.number }}</dd>
+      <dt>{% trans "Volume" %}</dt><dd>{{ unit.volume }} ml</dd>
+      <dt>{% trans "Collected" %}</dt><dd>{{ unit.collected_on|date:"j M Y" }}</dd>
+      <dt>{% trans "Use before the end of" %}</dt><dd>{{ unit.expires_on|date:"j M Y" }}</dd>
+      {% if unit.component.storage %}<dt>{% trans "Kept at" %}</dt><dd>{{ unit.component.storage }}</dd>{% endif %}
+      <dt>{% trans "From" %}</dt><dd>{% if unit.donation %}{% if perms.bloodbank.view_donation %}<a href="{{ unit.donation.get_absolute_url }}">{{ unit.donation }}</a>{% else %}{{ unit.donation }}{% endif %}{% else %}{{ unit.came_from }} {{ unit.their_number }}{% endif %}</dd>
+      <dt>{% trans "Branch" %}</dt><dd>{{ unit.branch }}</dd>
+      {% if unit.discarded_at %}<dt>{% trans "Discarded" %}</dt><dd>{{ unit.discarded_at|date:"j M Y, H:i" }}{% if unit.discarded_by %}, {{ unit.discarded_by.full_name }}{% endif %}. {{ unit.discard_reason }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if unit.is_here and "discard" in may %}
+    {% trans "Discard it" as title %}{% trans "Discard" as button %}
+    {% include "core/_action.html" with name="discard" form=discard_form style="btn-danger-ghost" %}
+  {% endif %}
+</div>
+<div class="card"><div class="card-head"><span class="card-title">{% trans "Where it has been" %}</span></div><div class="card-body">
+  {% for row in issues %}<div class="panel-row"><div class="panel-row-text">{% if perms.bloodbank.view_bloodissue %}<a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.request.patient.full_name }}</a>{% else %}<span class="panel-row-title">{{ row.request.patient.full_name }}</span>{% endif %}<span class="panel-row-note">{{ row.issued_at|date:"j M Y, H:i" }}, {% blocktrans with who=row.taken_by %}taken by {{ who }}{% endblocktrans %}</span></div><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></div>{% endfor %}
+  {% for row in matches %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% blocktrans with who=row.request.patient.full_name %}Cross-matched for {{ who }}{% endblocktrans %}</span><span class="panel-row-note">{{ row.tested_at|date:"j M Y, H:i" }}{% if row.note %}. {{ row.note }}{% endif %}</span></div><span class="badge {% if row.compatible %}badge-success{% else %}badge-danger{% endif %}">{% if row.compatible %}{% trans "Compatible" %}{% else %}{% trans "Not compatible" %}{% endif %}</span></div>{% endfor %}
+  {% if not issues and not matches %}<p class="text-muted">{% trans "It has not left the fridge." %}</p>{% endif %}
+</div></div>
+{% endblock %}

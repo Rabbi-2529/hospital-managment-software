@@ -1,0 +1,161 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if surgery.admission and perms.ipd.view_admission %}<a class="btn btn-ghost" href="{% url 'ipd:detail' surgery.admission_id %}">{% trans "Ward file" %}</a>{% endif %}
+  {% if note and perms.theatre.view_operationnote %}<a class="btn btn-ghost" href="{% url 'theatre:note_print' surgery.pk %}" target="_blank">{% trans "Print the note" %}</a>{% endif %}
+  {% if can_book %}<a class="btn btn-primary" href="{% url 'theatre:book' surgery.pk %}">{% if surgery.starts_at %}{% trans "Move it" %}{% else %}{% trans "Book a theatre" %}{% endif %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ patient.full_name }}</h2>
+      <p class="patient-line"><code>{{ patient.mrn }}</code><span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}<span class="patient-sep">&middot;</span>{{ patient.age_display }}{% if patient.blood_group != "unknown" %}<span class="patient-sep">&middot;</span>{{ patient.get_blood_group_display }}{% endif %}</p>
+      <p class="patient-line text-muted small">{{ surgery.number }} &middot; {{ surgery.surgeon.display_name }}{% if surgery.starts_at %} &middot; {{ surgery.theatre }}, {{ surgery.starts_at|date:"j M Y, H:i" }}&ndash;{{ surgery.ends_at|date:"H:i" }}{% endif %}</p>
+    </div>
+    <div class="patient-alerts">
+      <span class="badge {{ surgery.status_class }}">{{ surgery.get_status_display }}</span>
+      {% if surgery.urgency != "elective" %}<span class="badge badge-danger">{{ surgery.get_urgency_display }}</span>{% endif %}
+      {% for allergy in allergies %}<span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>{% endfor %}
+    </div>
+  </div>
+</div>
+{% if surgery.status == "cancelled" %}<div class="alert alert-warning">{% trans "Cancelled" %}: {{ surgery.delay_reason }}</div>{% endif %}
+{% if steps %}<ol class="leave-steps" style="margin-top:1.25rem">{% for label, done in steps %}<li {% if done %}class="is-done"{% endif %}>{{ label }}</li>{% endfor %}</ol>{% endif %}
+
+{% if can_run and due %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ due_label }}</span></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'theatre:check' surgery.pk %}">{% csrf_token %}
+        <input type="hidden" name="stage" value="{{ due }}">
+        {% for item in due_items %}<label class="form-check"><input type="checkbox" class="form-check-input" name="item" value="{{ item.pk }}"> <span>{{ item.text }}</span></label>{% endfor %}
+        <div class="form-row panel-form"><label class="form-label" for="check-note">{% trans "Anything not ticked: what, and why" %}</label>
+          <input type="text" id="check-note" name="note" class="form-control" maxlength="250"></div>
+        <button class="btn btn-primary" type="submit">{% trans "Everybody agrees" %}</button>
+      </form>
+      {% if can_skip_ward %}
+        <p class="form-hint">{% trans "In an emergency the ward checks can be left. Sign in cannot." %}</p>
+        <details class="panel-form"><summary>{% trans "Go straight to sign in" %}</summary>
+          <form method="post" action="{% url 'theatre:check' surgery.pk %}">{% csrf_token %}
+            <input type="hidden" name="stage" value="sign_in">
+            {% for item in sign_in_items %}<label class="form-check"><input type="checkbox" class="form-check-input" name="item" value="{{ item.pk }}"> <span>{{ item.text }}</span></label>{% endfor %}
+            <div class="form-row"><label class="form-label" for="skip-note">{% trans "Anything not ticked: what, and why" %}</label><input type="text" id="skip-note" name="note" class="form-control" maxlength="250"></div>
+            <button class="btn btn-primary" type="submit">{% trans "Everybody agrees" %}</button>
+          </form></details>
+      {% endif %}
+    </div>
+  </div>
+{% elif can_run and ready %}
+  <div class="card"><div class="card-body">
+    <form method="post" action="{% url 'theatre:move' surgery.pk %}">{% csrf_token %}<button class="btn btn-primary" name="start" value="1" type="submit">{% trans "Start the operation" %}</button></form>
+  </div></div>
+{% elif can_run and can_finish %}
+  <div class="card"><div class="card-body">
+    <form method="post" action="{% url 'theatre:move' surgery.pk %}">{% csrf_token %}<button class="btn btn-primary" name="finish" value="1" type="submit">{% trans "Finish the operation" %}</button></form>
+  </div></div>
+{% endif %}
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "The operation" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Diagnosis" %}</dt><dd>{{ surgery.diagnosis }}</dd>
+        <dt>{% trans "Anaesthesia" %}</dt><dd>{{ surgery.get_anaesthesia_display }}{% if surgery.asa_grade %}, ASA {{ surgery.asa_grade }}{% endif %}</dd>
+        {% if surgery.needs %}<dt>{% trans "Needs" %}</dt><dd>{{ surgery.needs }}</dd>{% endif %}
+        {% for member in team %}<dt>{{ member.get_role_display }}</dt><dd>{{ member.person.full_name }}</dd>{% endfor %}
+        {% if surgery.started_at %}<dt>{% trans "Went in" %}</dt><dd>{{ surgery.started_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        {% if surgery.finished_at %}<dt>{% trans "Came out" %}</dt><dd>{{ surgery.finished_at|date:"j M Y, H:i" }} ({% blocktrans with n=surgery.minutes_taken %}{{ n }} minutes{% endblocktrans %})</dd>{% endif %}
+        {% if surgery.delay_reason and surgery.status != "cancelled" %}<dt>{% trans "Put off" %}</dt><dd>{{ surgery.delay_reason }} ({{ surgery.times_put_off }}&times;)</dd>{% endif %}
+      </dl>
+      {% if can_book %}
+        <details class="panel-form"><summary>{% trans "Put it off, or cancel it" %}</summary>
+          <form method="post" action="{% url 'theatre:put_off' surgery.pk %}" class="inline-form">{% csrf_token %}
+            <input type="text" name="reason" class="form-control" required maxlength="200" aria-label="{% trans 'Why' %}" placeholder="{% trans 'Why' %}">
+            {% if surgery.starts_at %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Put it off" %}</button>{% endif %}
+            <button class="btn btn-danger-ghost btn-sm" name="cancel" value="1" type="submit">{% trans "Cancel the operation" %}</button>
+          </form></details>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Consent" %}</span></div>
+    <div class="card-body">
+      {% if surgery.consent %}
+        <p>{{ surgery.consent.title }}: {% blocktrans with who=surgery.consent.signed_by_name when=surgery.consent.signed_at|date:"j M Y, H:i" %}signed by {{ who }}, {{ when }}{% endblocktrans %}</p>
+      {% elif surgery.consent_waiver %}<div class="alert alert-warning">{% trans "Without consent" %}: {{ surgery.consent_waiver }}</div>
+      {% else %}<p class="text-muted">{% trans "None yet." %}</p>{% endif %}
+      {% if can_consent %}
+        <details class="panel-form" {% if consent_form.errors or not surgery.consent and not surgery.consent_waiver %}open{% endif %}><summary>{% trans "Set the consent" %}</summary>
+          {% if consent_form.non_field_errors %}<div class="alert alert-error">{{ consent_form.non_field_errors.0 }}</div>{% endif %}
+          <form method="post" action="{% url 'theatre:consent' surgery.pk %}" novalidate>{% csrf_token %}
+            {% include "ipd/_fields.html" with fields=consent_form %}
+            <button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button></form>
+          <p class="form-hint">{% if surgery.admission %}<a href="{% url 'ipd:detail' surgery.admission_id %}?tab=care">{% trans "Prepare and record consents on the ward file." %}</a>{% else %}{% trans "Consents are prepared on the ward file, once they are admitted." %}{% endif %}</p>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if checks %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Checks done" %}</span></div>
+    <div class="card-body">
+      {% for check in checks %}
+        <details class="panel-row"><summary>{{ check.get_stage_display }}: {{ check.checked_by.full_name|default:"--" }}, {{ check.checked_at|date:"j M, H:i" }}{% if check.note %} <span class="badge badge-warning">{{ check.note }}</span>{% endif %}</summary>
+          <ul>{% for answer in check.answers %}<li>{% if answer.ok %}&#10003;{% else %}&#10007;{% endif %} {{ answer.text }}</li>{% endfor %}</ul></details>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if items or can_use %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Used in the operation" %}</span></div>
+    <div class="card-body">
+      <div class="table-wrap"><table class="table table-plain">
+        <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Serial" %}</th><th class="num">{% trans "Units" %}</th><th>{% trans "On the bill" %}</th><th>{% trans "By" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for item in items %}
+            <tr><td>{{ item.medicine.label }}{% if item.is_implant %} <span class="badge badge-info">{% trans "Implant" %}</span>{% endif %}{% if item.put_back_of_id %} <span class="badge badge-muted">{% trans "Put back" %}</span>{% endif %}</td>
+              <td>{{ item.batch.batch_no }}</td><td>{{ item.serial_no }}</td><td class="num">{{ item.quantity }}</td>
+              <td>{% if item.is_chargeable %}{{ item.unit_price }}{% else %}{% trans "in the package" %}{% endif %}</td><td>{{ item.used_by.full_name }}</td>
+              <td>{% if can_use and not item.put_back_of_id and item.left_to_put_back > 0 %}
+                <details class="bed-more"><summary>{% trans "Put back" %}</summary>
+                  <form method="post" action="{% url 'theatre:item_back' surgery.pk item.pk %}">{% csrf_token %}
+                    <input type="number" name="quantity" class="form-control" min="1" max="{{ item.left_to_put_back }}" value="{{ item.left_to_put_back }}" aria-label="{% trans 'Units' %}">
+                    <button class="btn btn-ghost btn-xs" type="submit">{% trans "Not used" %}</button></form></details>{% endif %}</td></tr>
+          {% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% if can_use %}
+        <form method="post" action="{% url 'theatre:item_add' surgery.pk %}" class="panel-form" novalidate>{% csrf_token %}
+          {% if item_form.non_field_errors %}<div class="alert alert-error">{{ item_form.non_field_errors.0 }}</div>{% endif %}
+          <div class="form-grid">{% include "ipd/_fields.html" with fields=item_form %}</div>
+          <button class="btn btn-secondary btn-sm" type="submit">{% trans "Take it from the store" %}</button></form>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% if note %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Operation note" %}</span>{% if note.is_signed %}<span class="badge badge-success">{% trans "Signed" %}</span>{% else %}<span class="badge badge-warning">{% trans "Not signed" %}</span>{% endif %}</div>
+    <div class="card-body">
+      {% if note_form %}
+        {% if note_form.non_field_errors %}<div class="alert alert-error">{{ note_form.non_field_errors.0 }}</div>{% endif %}
+        <form method="post" action="{% url 'theatre:note' surgery.pk %}" novalidate>{% csrf_token %}
+          {% include "ipd/_fields.html" with fields=note_form %}
+          <div class="button-row"><button class="btn btn-secondary" type="submit">{% trans "Save" %}</button>
+            {% if user.doctor %}<button class="btn btn-primary" name="sign" value="1" type="submit">{% trans "Save and sign" %}</button>{% endif %}</div>
+          <p class="form-hint">{% trans "Signing locks it and puts the orders on the ward file." %}</p></form>
+      {% else %}{% include "theatre/_note.html" %}
+        {% if note.is_signed %}<p class="text-muted small">{% blocktrans with who=note.signer_name when=note.signed_at|date:"j M Y, H:i" %}Signed by {{ who }}, {{ when }}{% endblocktrans %}</p>{% endif %}{% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

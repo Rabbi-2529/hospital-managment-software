@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'radiology:diary' %}">{% trans "Machine diary" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'radiology:add' %}">{% trans "Request imaging" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if overdue %}
+  <div class="alert alert-warning">
+    <strong>{% blocktrans count n=overdue|length %}{{ n }} report is past its promised time{% plural %}{{ n }} reports are past their promised time{% endblocktrans %}.</strong>
+    {% for study in overdue|slice:":6" %}
+      <a href="{% url 'radiology:detail' study.pk %}">{{ study.number }}</a>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <select name="modality" class="form-select" style="max-width:220px" onchange="this.form.submit()"
+              aria-label="{% trans 'Modality' %}">
+        <option value="">{% trans "Everything" %}</option>
+        {% for m in modalities %}
+          <option value="{{ m.pk }}" {% if modality == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <span class="text-muted small">
+        {% blocktrans count n=reported_today %}{{ n }} reported today{% plural %}{{ n }} reported today{% endblocktrans %}
+      </span>
+    </form>
+  </div>
+</div>
+
+<div class="queue-board">
+  {% include "radiology/_column.html" with title=_("To book") rows=to_book tone="muted" empty=_("Nothing waiting.") %}
+  {% include "radiology/_column.html" with title=_("Booked for today") rows=booked tone="info" empty=_("Nobody booked.") %}
+  {% include "radiology/_column.html" with title=_("On the machine") rows=on_machine tone="info" empty=_("Nobody in.") %}
+  {% include "radiology/_column.html" with title=_("To report") rows=to_report tone="warning" empty=_("Nothing to read.") %}
+</div>
+{% endblock %}

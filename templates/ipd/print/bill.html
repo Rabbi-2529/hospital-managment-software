@@ -1,0 +1,27 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if not admission.bill_finalised_at %}<p class="sheet-draft">{% trans "RUNNING BILL — not final" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Inpatient bill" %}{% if admission.bill_finalised_at %} {{ admission.bill_number }}{% endif %}</h1>
+{% include "ipd/print/_patient.html" %}
+{% for group in groups %}
+  <section class="sheet-block">
+    <h3>{{ group.label }}</h3>
+    <table class="sheet-table">
+      <thead><tr><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for c in group.lines %}
+          <tr><td>{{ c.charged_on|date:"j M Y" }}</td><td>{{ c.description }}</td><td class="num">{{ c.unit_price }}</td><td class="num">{{ c.quantity }}</td><td class="num">{{ c.amount }}</td></tr>
+        {% endfor %}
+        <tr><th colspan="4">{{ group.label }}</th><th class="num">{{ group.total }}</th></tr>
+      </tbody>
+    </table>
+  </section>
+{% endfor %}
+<table class="sheet-table"><tbody><tr><th>{% trans "Total" %}</th><th class="num sheet-value">{{ total }}</th></tr></tbody></table>
+<p class="sheet-legend">{% trans "Beds are charged for each midnight in the hospital, at the rate of the bed occupied then." %}</p>
+{% if admission.bill_cleared_at %}<p class="sheet-note">{% trans "Settled" %}: {{ admission.bill_note }}</p>{% endif %}
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ admission.bill_finalised_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Billing" %}</p></div></footer>
+{% endblock %}

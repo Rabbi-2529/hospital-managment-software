@@ -1,0 +1,15 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Gate pass" %}</h1>
+<p class="sheet-meta">{% trans "No." %} {{ admission.gate_pass_number }} &middot; {{ admission.discharged_at|date:"j F Y, H:i" }}</p>
+{% include "ipd/print/_patient.html" %}
+<section class="sheet-body">
+  {% if is_death %}<p>{% trans "The body of the person named above may be taken from the hospital." %}</p>
+  {% else %}<p>{% trans "The person named above has been discharged and may leave the hospital." %}</p>{% endif %}
+  <p>{% trans "Bill" %} {{ admission.bill_number }} &mdash; {% trans "settled" %}.</p>
+</section>
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ admission.discharged_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Issued by" %}</p></div></footer>
+{% endblock %}

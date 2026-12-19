@@ -1,0 +1,7 @@
+{% load i18n %}
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Patient" %}</span>{{ patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ patient.mrn }}</div>
+  {% if patient.phone %}<div><span class="sheet-label">{% trans "Phone" %}</span>{{ patient.phone }}</div>{% endif %}
+  <div><span class="sheet-label">{% trans "Date" %}</span>{{ when|date:"j F Y, H:i" }}</div>
+</section>

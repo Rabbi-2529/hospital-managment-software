@@ -1,0 +1,71 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'lab:worklist' %}">{% trans "Worklist" %}</a>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'lab:test_add' %}">{% trans "Add a test" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="section-filter" class="form-select" style="max-width:220px">
+        <option value="">{% trans "Every section" %}</option>
+        {% for s in sections %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="test-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "Test" %}</th><th>{% trans "Code" %}</th><th>{% trans "Section" %}</th>
+          <th>{% trans "Specimen" %}</th><th>{% trans "Parameters" %}</th><th>{% trans "TAT (h)" %}</th>
+          <th>{% trans "Active" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+
+{% if packages %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Packages" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for package in packages %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ package.name }} <code>{{ package.code }}</code></span>
+              <span class="panel-row-note">
+                {% for test in package.tests.all %}{{ test.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              </span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#test-table", {
+      url: "{% url 'lab:test_data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "name" }, { data: "code" }, { data: "section", defaultContent: "" },
+        { data: "specimen" }, { data: "parameters" }, { data: "turnaround_hours" },
+        { data: "is_active" },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) { d.section = document.getElementById("section-filter").value; }
+    });
+    document.getElementById("section-filter").addEventListener("change", function () { table.ajax.reload(); });
+  })();
+</script>
+{% endblock %}

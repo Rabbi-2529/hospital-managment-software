@@ -1,0 +1,12 @@
+{% extends "print/base.html" %}
+{% load i18n report_tags %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{{ report.title }}</h1>
+<p class="sheet-note">{% for line in lines %}{{ line }}{% if not forloop.last %} &middot; {% endif %}{% endfor %}</p>
+{% if sheet.headlines %}<table class="sheet-table"><tbody><tr>{% for label, value in sheet.headlines %}<th>{{ label }}</th><td class="num">{{ value|cash }}</td>{% endfor %}</tr></tbody></table>{% endif %}
+{% include "reports/_table.html" with table_class="sheet-table" %}
+{% if sheet.note %}<p class="sheet-note">{{ sheet.note }}</p>{% endif %}
+<p class="sheet-note">{% blocktrans with who=user.full_name when=now|date:"j M Y, H:i" %}Printed by {{ who }}, {{ when }}{% endblocktrans %}</p>
+{% endblock %}

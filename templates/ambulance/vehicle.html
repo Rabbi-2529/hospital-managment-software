@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.ambulance.change_ambulance %}<a class="btn btn-secondary" href="{% url 'masters:edit' 'ambulances' vehicle.pk %}">{% trans "Edit" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ vehicle }}</span>{% if open_upkeep %}<span class="badge badge-danger">{% trans "Off the road" %}</span>{% endif %}</div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Kind" %}</dt><dd>{{ vehicle.get_kind_display }}</dd>
+      <dt>{% trans "Branch" %}</dt><dd>{{ vehicle.branch }}</dd>
+      {% if vehicle.driver %}<dt>{% trans "Usual driver" %}</dt><dd>{{ vehicle.driver }}, {{ vehicle.driver.phone }}</dd>{% endif %}
+      <dt>{% trans "Odometer" %}</dt><dd>{{ vehicle.odometer }} km</dd>
+      <dt>{% trans "Charges" %}</dt><dd>{% blocktrans with base=vehicle.base_fee km=vehicle.included_km per=vehicle.per_km wait=vehicle.waiting_per_hour %}{{ base }} with {{ km }} km, then {{ per }} a km. Waiting {{ wait }} an hour.{% endblocktrans %}</dd>
+      {% for label, day, over in papers %}<dt>{{ label }}</dt><dd><span class="badge {% if over %}badge-danger{% else %}badge-warning{% endif %}">{{ day|date:"j M Y" }}</span></dd>{% endfor %}
+      {% if service %}<dt>{% trans "Next service" %}</dt><dd>{% if service.on %}{{ service.on|date:"j M Y" }}{% endif %}{% if service.km %} {% blocktrans with km=service.km %}at {{ km }} km{% endblocktrans %}{% endif %}{% if service.over %} <span class="badge badge-danger">{% trans "Due" %}</span>{% endif %}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if open_upkeep %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "In the garage" %}</span></div><div class="card-body"><p>{{ open_upkeep.get_kind_display }}: {{ open_upkeep.what }}. {% blocktrans with day=open_upkeep.started_on|date:"j M Y" %}Since {{ day }}.{% endblocktrans %} {{ open_upkeep.garage }}</p></div></div>
+    {% if "back" in may %}{% trans "Back on the road" as title %}{% trans "Save" as button %}{% include "core/_action.html" with name="back" form=back_form %}{% endif %}
+  {% elif "off" in may %}{% trans "Take it off the road" as title %}{% trans "Off the road" as button %}{% include "core/_action.html" with name="off" form=off_form style="btn-secondary" %}{% endif %}
+  {% if "fuel" in may %}{% trans "Fuel" as title %}{% trans "Save the fuel" as button %}{% include "core/_action.html" with name="fuel" form=fuel_form %}{% endif %}
+</div>
+<div class="card"><div class="card-head"><span class="card-title">{% trans "Last trips" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "No." %}</th><th>{% trans "When" %}</th><th>{% trans "From" %}</th><th>{% trans "To" %}</th><th>{% trans "km" %}</th><th>{% trans "State" %}</th></tr></thead>
+  <tbody>{% for trip in trips %}<tr><td>{% if perms.ambulance.view_trip %}<a href="{{ trip.get_absolute_url }}">{{ trip.number }}</a>{% else %}{{ trip.number }}{% endif %}</td><td>{{ trip.wanted_at|date:"j M Y, H:i" }}</td><td>{{ trip.from_place }}</td><td>{{ trip.to_place }}</td><td>{{ trip.distance|default_if_none:"" }}</td><td><span class="badge {{ trip.status_class }}">{{ trip.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "It has not been out yet." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Fuel" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Litres" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Odometer" %}</th></tr></thead>
+    <tbody>{% for row in fills %}<tr><td>{{ row.filled_on|date:"j M Y" }}</td><td>{{ row.litres }}</td><td>{{ row.amount }}</td><td>{{ row.odometer }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Upkeep" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "When" %}</th><th>{% trans "What" %}</th><th>{% trans "Cost" %}</th></tr></thead>
+    <tbody>{% for row in upkeep %}<tr><td>{{ row.started_on|date:"j M" }} - {{ row.finished_on|date:"j M Y" }}</td><td>{{ row.get_kind_display }}: {{ row.done }}</td><td>{{ row.cost }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+</div>
+{% endblock %}

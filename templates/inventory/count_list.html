@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+{% if open_count %}
+  <div class="alert alert-info">{% blocktrans with number=open_count.number %}{{ number }} is still being counted.{% endblocktrans %} <a href="{% url 'inventory:count' open_count.pk %}">{% trans "Go to it" %}</a></div>
+{% elif can_start %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% blocktrans %}Count {{ store }}{% endblocktrans %}</span></div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}<input type="hidden" name="store" value="{{ store.pk }}">
+        {% include "inventory/_errors.html" %}
+        <div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div>
+        <button class="btn btn-primary" type="submit">{% trans "Start counting" %}</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Counts so far" %}</span></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "Started" %}</th><th>{% trans "What" %}</th><th>{% trans "State" %}</th><th class="num">{% trans "Items" %}</th><th class="num">{% trans "Out" %}</th><th class="num">{% trans "Worth" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for c in counts %}
+          <tr><td>{{ c.number }}</td><td class="date-cell">{{ c.started_at|date:"j M Y, H:i" }}<br><small class="text-muted">{{ c.started_by.full_name }}</small></td><td>{% if c.category %}{{ c.category }}{% else %}{% trans "Everything" %}{% endif %}</td>
+            <td><span class="badge {{ c.status_class }}">{{ c.get_status_display }}</span></td><td class="num">{{ c.items }}</td><td class="num">{{ c.out }}</td><td class="num">{{ c.worth }}</td>
+            <td><a class="btn btn-ghost btn-xs" href="{% url 'inventory:count' c.pk %}">{% trans "Open" %}</a></td></tr>
+        {% empty %}<tr><td colspan="8" class="text-muted">{% trans "The store has never been counted." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

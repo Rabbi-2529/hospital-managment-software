@@ -1,0 +1,21 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Issue note" %} {{ issue.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "To" %}</span>{{ issue.requisition.department }}</div>
+  <div><span class="sheet-label">{% trans "From" %}</span>{{ issue.requisition.store }}</div>
+  <div><span class="sheet-label">{% trans "Requisition" %}</span>{{ issue.requisition.number }}</div>
+  <div><span class="sheet-label">{% trans "Date" %}</span>{{ issue.issued_at|date:"j F Y, H:i" }}</div>
+</section>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Code" %}</th><th class="num">{% trans "Quantity" %}</th><th>{% trans "Unit" %}</th></tr></thead>
+  <tbody>{% for line in issue.lines.all %}<tr><td>{{ line.item }}</td><td>{{ line.item.code }}</td><td class="num">{{ line.quantity }}</td><td>{{ line.item.unit|default_if_none:"" }}</td></tr>{% endfor %}</tbody>
+</table>
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ issue.issued_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Handed over by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ issue.received_by_name }}</p><p class="sheet-sign-sub">{% trans "Collected by" %}</p></div>
+</footer>
+{% endblock %}

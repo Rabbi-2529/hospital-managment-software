@@ -1,0 +1,170 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if study.is_reported %}
+    <a class="btn btn-primary" href="{% url 'radiology:report' study.pk %}" target="_blank">{% trans "Print the report" %}</a>
+  {% elif can_report and to_report %}
+    <a class="btn btn-primary" href="{% url 'radiology:report_edit' study.pk %}">
+      {% if report %}{% trans "Continue the report" %}{% else %}{% trans "Write the report" %}{% endif %}
+    </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ study.patient.full_name }}</h2>
+      <p class="patient-line">
+        <code>{{ study.patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ study.patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ study.patient.age_display }}
+      </p>
+      <p class="patient-line text-muted small">
+        {{ study.number }} &middot; {% trans "asked for" %} {{ study.ordered_at }}
+        {% if study.referrer %}&middot; {{ study.referrer }}{% endif %}
+      </p>
+    </div>
+    <div class="patient-alerts">
+      <span class="badge {{ study.status_class }}">{{ study.get_status_display }}</span>
+      {% if study.urgency != "routine" %}<span class="badge badge-danger">{{ study.get_urgency_display }}</span>{% endif %}
+      {% if study.is_overdue %}<span class="badge badge-warning">{% trans "report late" %}</span>{% endif %}
+      {% for allergy in allergies %}
+        <span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if report.is_critical %}
+  <div class="alert alert-danger" style="margin-top:1rem">
+    <strong>{% trans "The referring doctor has to be told about this now." %}</strong>
+    {% if report.critical_told_at %}
+      <p class="form-hint">{% trans "Told" %}: {{ report.critical_told_to }} &middot; {{ report.critical_told_at }}</p>
+    {% elif can_report %}
+      <form method="post" action="{% url 'radiology:critical_call' study.pk %}" class="table-toolbar">
+        {% csrf_token %}
+        <input type="text" name="told_to" class="form-control" style="max-width:320px" required
+               aria-label="{% trans 'Who was told, and how' %}" placeholder="{% trans 'who was told, and how' %}">
+        <button class="btn btn-danger btn-sm" type="submit">{% trans "Record" %}</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{{ study.procedure.name }}</span>
+      <span class="text-muted small">{{ study.procedure.modality.name }}</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        {% if study.clinical_note %}<dt>{% trans "The question" %}</dt><dd>{{ study.clinical_note|linebreaksbr }}</dd>{% endif %}
+        {% if study.procedure.preparation %}<dt>{% trans "Preparation" %}</dt><dd>{{ study.procedure.preparation }}</dd>{% endif %}
+        {% if study.scheduled_for %}
+          <dt>{% trans "Booked for" %}</dt>
+          <dd>{{ study.scheduled_for }}{% if study.machine %} &middot; {{ study.machine }}{% endif %}</dd>
+        {% endif %}
+        {% if study.pregnancy_check and study.pregnancy_check != "not_applicable" %}
+          <dt>{% trans "Pregnancy" %}</dt><dd>{{ study.get_pregnancy_check_display }}</dd>
+        {% endif %}
+        {% if study.safety_note %}<dt>{% trans "Why it went ahead" %}</dt><dd>{{ study.safety_note }}</dd>{% endif %}
+        {% if study.performed_at %}
+          <dt>{% trans "Taken" %}</dt><dd>{{ study.performed_at }}{% if study.performed_by %} &middot; {{ study.performed_by.full_name }}{% endif %}</dd>
+        {% endif %}
+        {% if study.contrast_given %}<dt>{% trans "Contrast" %}</dt><dd>{{ study.contrast_given }}</dd>{% endif %}
+        {% if study.technician_note %}<dt>{% trans "Technician" %}</dt><dd>{{ study.technician_note|linebreaksbr }}</dd>{% endif %}
+        {% if to_report %}<dt>{% trans "Report due" %}</dt><dd>{{ study.due_at }}</dd>{% endif %}
+        {% if study.cancelled_reason %}<dt>{% trans "Cancelled" %}</dt><dd>{{ study.cancelled_reason }}</dd>{% endif %}
+        <dt>{% trans "Price" %}</dt><dd>{{ study.price }}{% if perms.billing.view_bill %} <a href="{% url 'billing:account' study.patient_id %}">{% trans "Bill it" %}</a>{% endif %}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Next step" %}</span></div>
+    <div class="card-body">{% include "radiology/_next_step.html" %}</div>
+  </div>
+</div>
+
+{% if report %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head">
+      <span class="card-title">{% trans "Report" %}</span>
+      {% if not report.is_signed %}<span class="badge badge-warning">{% trans "draft, not signed" %}</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        {% if report.technique %}<dt>{% trans "Technique" %}</dt><dd>{{ report.technique|linebreaksbr }}</dd>{% endif %}
+        {% if report.comparison %}<dt>{% trans "Compared with" %}</dt><dd>{{ report.comparison }}</dd>{% endif %}
+        <dt>{% trans "Findings" %}</dt><dd>{{ report.findings|linebreaksbr|default:"--" }}</dd>
+        <dt>{% trans "Impression" %}</dt><dd><strong>{{ report.impression|linebreaksbr|default:"--" }}</strong></dd>
+      </dl>
+      {% for addendum in addenda %}
+        <div class="alert alert-info">
+          <strong>{% trans "Addendum" %}</strong> &middot; {{ addendum.writer_name }} &middot; {{ addendum.written_at }}
+          <p>{{ addendum.text|linebreaksbr }}</p>
+        </div>
+      {% endfor %}
+      {% if report.is_signed and can_report %}
+        <form method="post" action="{% url 'radiology:addendum' study.pk %}" class="panel-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <label class="form-label" for="addendum">{% trans "Add an addendum" %}</label>
+            <textarea name="text" id="addendum" rows="2" class="form-control" required></textarea>
+            <p class="form-hint">{% trans "The signed report is never changed. This prints underneath it." %}</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="submit">{% trans "Add" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Pictures and files" %}</span></div>
+  <div class="card-body">
+    {% include "radiology/_files.html" %}
+    {% if perms.radiology.add_imagingfile and study.status != "cancelled" %}
+      <form method="post" action="{% url 'radiology:attach' study.pk %}" enctype="multipart/form-data" class="panel-form">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label" for="files">{% trans "Add files" %}</label>
+            <input type="file" name="files" id="files" class="form-control" multiple required
+                   accept="image/*,.dcm,.dicom,.pdf,application/dicom">
+            <p class="form-hint">{% trans "Pictures, DICOM or PDF, up to 200 MB each." %}</p>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="file-note">{% trans "Note" %}</label>
+            <input type="text" name="note" id="file-note" class="form-control" maxlength="200">
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="submit">{% trans "Upload" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if earlier %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Earlier imaging" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for old in earlier %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <a class="panel-row-title" href="{% url 'radiology:detail' old.pk %}">{{ old.procedure.name }}</a>
+              <span class="panel-row-note">{{ old.number }} &middot; {{ old.reported_at|date:"j M Y" }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(document);</script>{% endblock %}

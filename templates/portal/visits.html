@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block actions %}{% if portal.allow_booking %}<a class="btn btn-primary" href="{% url 'portal:book' slug %}">{% trans "Book" %}</a>{% endif %}{% endblock %}
+{% block content %}
+<section class="card"><div class="card-head"><h2>{% trans "Coming up" %}</h2></div><div class="card-body">
+  {% for row in coming %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.start_at|date:"l, j M Y, g:i A" }} <span class="badge badge-info">{{ row.get_status_display }}</span></span><span class="panel-row-note">{{ row.doctor.display_name }}, {{ row.branch.name }}</span></div>{% if row.can_cancel %}<form method="post" onsubmit="return confirm('{% trans "Cancel this appointment?" %}')">{% csrf_token %}<button class="btn btn-danger-ghost btn-sm" name="appointment" value="{{ row.pk }}" type="submit">{% trans "Cancel" %}</button></form>{% endif %}</div>
+  {% empty %}<p class="text-muted">{% trans "No appointments booked." %}</p>{% endfor %}
+</div></section>
+{% if before %}<section class="card"><div class="card-head"><h2>{% trans "Before" %}</h2></div><div class="card-body">{% for row in before %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.start_at|date:"j M Y" }}</span><span class="panel-row-note">{{ row.doctor.display_name }}, {{ row.get_status_display }}</span></div></div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

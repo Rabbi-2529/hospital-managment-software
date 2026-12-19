@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_expense %}<a class="btn btn-primary" href="{% url 'accounting:money_add' %}"><i class="bi bi-dash-circle" aria-hidden="true"></i> {% trans "An expense" %}</a>
+  <a class="btn btn-secondary" href="{% url 'accounting:money_add' %}?kind=income"><i class="bi bi-plus-circle" aria-hidden="true"></i> {% trans "Money in" %}</a>{% endif %}
+  {% if can_move %}<a class="btn btn-ghost" href="{% url 'accounting:move_add' %}">{% trans "Move money" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Came in this month" %}</span><span class="stat-value">{{ income|floatformat:2 }}</span></div>
+  <div class="card stat-card tone-warning"><span class="stat-rule"></span><span class="stat-label">{% trans "Spent this month" %}</span><span class="stat-value">{{ spent|floatformat:2 }}</span></div>
+  <div class="card stat-card {% if made >= 0 %}tone-info{% else %}tone-danger{% endif %}"><span class="stat-rule"></span><span class="stat-label">{% if made >= 0 %}{% trans "Profit this month" %}{% else %}{% trans "Loss this month" %}{% endif %}</span><span class="stat-value">{{ made|floatformat:2 }}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Where the money is" %}</span></div><div class="card-body">
+    {% for account, value in money %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ account.get_absolute_url }}">{{ account.label }}</a><span class="panel-row-note">{{ account.mode.get_kind_display }}</span></div><span class="books-figure{% if value < 0 %} is-short{% endif %}">{{ value|floatformat:2 }}</span></div>
+    {% empty %}<p class="text-muted">{% trans "No money has been taken or paid yet." %}</p>{% endfor %}
+  </div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Owed to us" %}</span></div><div class="card-body">
+    {% for key, label, value in owed_to %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ label }}</span></div><span class="books-figure">{{ value|floatformat:2 }}</span></div>
+    {% empty %}<p class="text-muted">{% trans "Nobody owes anything." %}</p>{% endfor %}
+  </div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "What we owe" %}</span></div><div class="card-body">
+    {% for key, label, value in we_owe %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ label }}</span></div><span class="books-figure">{{ value|floatformat:2 }}</span></div>
+    {% empty %}<p class="text-muted">{% trans "Nothing is owed." %}</p>{% endfor %}
+  </div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "Lately in the journal" %}</span><a class="btn btn-ghost btn-xs" href="{% url 'accounting:journal' %}">{% trans "The journal" %}</a></div><div class="card-body">
+    {% for entry in recent %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ entry.get_absolute_url }}">{{ entry.memo|default:entry.number }}</a><span class="panel-row-note">{{ entry.number }} &middot; {{ entry.date|date:"j M Y" }}</span></div><span class="books-figure">{{ entry.total|floatformat:2 }}</span></div>
+    {% empty %}<p class="text-muted">{% trans "Nothing has been posted yet." %}</p>{% endfor %}
+  </div></div>
+</div>
+
+{% if can_rebuild %}
+<div class="card books-rebuild"><div class="card-body">
+  <form method="post" action="{% url 'accounting:rebuild' %}">{% csrf_token %}
+    <p class="form-hint">{% trans "Bills, payments, sales, deliveries and salaries post themselves. To make the books afresh from all of them, for instance after the books were first switched on, press this. Entries written by hand are kept." %}</p>
+    <button class="btn btn-ghost btn-sm" type="submit"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> {% trans "Make the books afresh" %}</button>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

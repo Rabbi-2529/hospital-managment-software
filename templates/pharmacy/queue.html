@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <p class="form-hint">{% blocktrans %}Signed in the last {{ days }} days and not finished.{% endblocktrans %}</p>
+    <div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Written" %}</th><th>{% trans "No." %}</th><th>{% trans "Patient" %}</th><th>{% trans "Doctor" %}</th><th>{% trans "Medicines" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for rx in waiting %}
+            <tr>
+              <td class="date-cell">{{ rx.written_at|date:"j M, H:i" }}</td>
+              <td class="date-cell">{{ rx.number }}</td>
+              <td>{{ rx.patient.full_name }}<br><small class="text-muted">{{ rx.patient.mrn }}</small></td>
+              <td>{{ rx.doctor.display_name }}</td>
+              <td>{% for item in rx.items.all %}{{ item.written_as }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+              <td>
+                {% if can_sell %}
+                  <a class="btn btn-primary btn-xs" href="{% url 'pharmacy:counter' %}?prescription={{ rx.pk }}">{% trans "Dispense" %}</a>
+                  <details class="bed-more">
+                    <summary>{% trans "Not needed" %}</summary>
+                    <form method="post" action="{% url 'pharmacy:queue_close' rx.pk %}">{% csrf_token %}
+                      <button class="btn btn-ghost btn-xs" type="submit">{% trans "Take it off the list" %}</button></form>
+                  </details>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing is waiting." %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block page_actions %}
+  {% include "billing/_counter.html" %}
+  <a class="btn btn-secondary" href="{% url 'billing:statement' patient.pk %}" target="_blank">{% trans "Statement" %}</a>
+  {% if perms.patients.view_patient %}<a class="btn btn-ghost" href="{% url 'patients:detail' patient.pk %}">{% trans "Patient file" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card {% if owed %}tone-danger{% endif %}"><span class="stat-rule"></span><span class="stat-label">{% trans "Owes" %}</span><span class="stat-value">{{ owed|default:"0.00" }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Not billed yet" %}</span><span class="stat-value">{{ unbilled_total|default:"0.00" }}</span></div>
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "MRN" %}</span><span class="stat-value">{{ patient.mrn }}</span></div>
+</div>
+{% if stay %}
+  <div class="alert alert-info">
+    {% blocktrans with number=stay.number %}In the hospital now, {{ number }}. Anything done on the ward goes on that stay's own bill.{% endblocktrans %}
+    {% if perms.ipd.view_ipdcharge %}<a href="{% url 'ipd:detail' stay.pk %}?tab=bill">{% trans "See it" %}</a>{% endif %}
+  </div>
+{% endif %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Not billed yet" %}</span></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="bill">
+      {% if unbilled %}
+        {% include "billing/_charges.html" with rows=unbilled %}
+      {% else %}<p class="text-muted">{% trans "Nothing is waiting to be billed." %}</p>{% endif %}
+      {% if "bill" in may %}
+        <div class="button-row" style="margin-top:1rem">
+          <button class="btn btn-primary" type="submit">{% if unbilled %}{% trans "Bill the ticked ones" %}{% else %}{% trans "Start an empty bill" %}{% endif %}</button>
+          {% if stay_bill and stay_bill.is_draft and unbilled %}<button class="btn btn-secondary" type="submit" name="on_stay" value="1">{% trans "Put them on the stay's bill" %}</button>{% endif %}
+        </div>
+      {% endif %}
+    </form>
+    {% if "waive" in may and unbilled %}
+      <details class="bed-more" style="margin-top:1rem">
+        <summary>{% trans "Not charging for one of these?" %}</summary>
+        <form method="post" class="table-toolbar" style="margin-top:.5rem">
+          {% csrf_token %}<input type="hidden" name="action" value="waive">
+          <select name="key" class="form-select" style="max-width:320px" aria-label="{% trans 'Which' %}">{% for row in unbilled %}<option value="{{ row.key }}">{{ row.description }}, {{ row.amount }}</option>{% endfor %}</select>
+          <input type="text" name="reason" required maxlength="200" class="form-control" style="max-width:260px" aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}">
+          <button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Do not charge for it" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Bills" %}</span></div>
+  <div class="card-body">
+    <div class="table-wrap"><table class="table table-plain">
+      <thead><tr><th>{% trans "No." %}</th><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Owed" %}</th><th>{% trans "State" %}</th></tr></thead>
+      <tbody>
+        {% for bill in bills %}
+          <tr><td><a href="{{ bill.get_absolute_url }}">{{ bill }}</a></td><td class="date-cell">{{ bill.created_at|date:"j M Y" }}</td><td>{{ bill.get_kind_display }}{% if bill.admission %}, {{ bill.admission.number }}{% endif %}</td><td class="num">{{ bill.net }}</td><td class="num">{{ bill.paid }}</td><td class="num">{{ bill.due }}</td><td><span class="badge {{ bill.state.css }}">{{ bill.state.label }}</span></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No bills yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Deposits held" %}</span></div>
+    <div class="card-body">
+      {% for row in deposits %}
+        <div class="panel-row">
+          <div class="panel-row-text"><a class="panel-row-title" href="{% url 'billing:receipt' row.pk %}">{{ row.number }}</a><span class="panel-row-note">{{ row.taken_at|date:"j M Y" }}, {% blocktrans with amount=row.amount %}{{ amount }} taken{% endblocktrans %}</span></div>
+          <strong>{{ row.left }}</strong>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "None." %}</p>{% endfor %}
+      {% if "refund" in may and deposits %}
+        <details class="bed-more" {% if opened == "refund" %}open{% endif %}>
+          <summary>{% trans "Give some back" %}</summary>
+          <form method="post" class="panel-form" novalidate>
+            {% csrf_token %}<input type="hidden" name="action" value="refund">
+            {% include "inventory/_errors.html" with form=refund_form %}
+            <div class="form-row"><label class="form-label" for="refund-deposit">{% trans "From" %}</label><select name="deposit" id="refund-deposit" class="form-select">{% for row in deposits %}<option value="{{ row.pk }}">{{ row.number }}, {{ row.left }}</option>{% endfor %}</select></div>
+            {% include "ipd/_fields.html" with fields=refund_form %}
+            <button class="btn btn-secondary btn-sm" type="submit">{% trans "Ask for the refund" %}</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Insurance" %}</span></div>
+    <div class="card-body">
+      {% for policy in policies %}
+        <div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ policy.provider }}</span><span class="panel-row-note">{{ policy.policy_no }}{% if policy.copay_percent %}, {% blocktrans with n=policy.copay_percent %}patient pays {{ n }}%{% endblocktrans %}{% endif %}{% if not policy.payer %}, {% trans "not matched to a company on the list" %}{% endif %}</span></div>
+          <span class="badge {% if policy.is_in_force %}badge-success{% else %}badge-muted{% endif %}">{% if policy.is_in_force %}{% trans "In force" %}{% else %}{% trans "Not in force" %}{% endif %}</span></div>
+      {% empty %}<p class="text-muted">{% trans "No policy recorded." %}</p>{% endfor %}
+      {% if perms.billing.view_claim %}{% for claim in claims %}
+        <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ claim.get_absolute_url }}">{{ claim.number }}</a><span class="panel-row-note">{{ claim.payer }}, {{ claim.claimed }}</span></div><span class="badge {{ claim.status_class }}">{{ claim.get_status_display }}</span></div>
+      {% endfor %}{% endif %}
+      {% if stay and perms.billing.add_claim %}<a class="btn btn-ghost btn-sm" href="{% url 'billing:stay_claim' stay.pk %}">{% trans "Insurance for this stay" %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% if "deposit" in may %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Take a deposit" %}</span></div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}<input type="hidden" name="action" value="deposit">
+        {% include "billing/_parts.html" with form=deposit_form %}
+        {% if shift %}<button class="btn btn-primary" type="submit">{% trans "Take the deposit" %}</button>{% endif %}
+      </form>
+    </div>
+  </div>
+  <template id="line-template">{% include "pharmacy/_line.html" with line=parts.empty_form %}</template>
+{% endif %}
+{% if refunds and perms.billing.view_refund %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Refunds" %}</span></div>
+    <div class="card-body">{% include "billing/_refunds.html" with rows=refunds %}</div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/lines.js' %}"></script>{% endblock %}

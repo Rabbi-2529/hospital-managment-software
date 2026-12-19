@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if unwritten %}
+  <div class="alert alert-warning">{% trans "Marked medico-legal, and the case is not written" %}:
+    {% for v in unwritten %}<a href="{% url 'emergency:case' v.pk %}">{{ v.patient.full_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+{% endif %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar"><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a></div>
+  <table class="table" id="case-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Arrived" %}</th><th>{% trans "Name" %}</th><th>{% trans "Kind" %}</th><th>{% trans "Police station" %}</th><th>{% trans "GD or case no." %}</th><th></th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#case-table", {
+    url: "{% url 'emergency:cases_data' %}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "arrived", searchable: false }, { data: "patient" }, { data: "kind" }, { data: "police_station" }, { data: "diary_no" },
+      { data: "state", orderable: false, searchable: false, render: function (s) { return '<span class="badge ' + s.css + '">' + s.label + "</span>"; } },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

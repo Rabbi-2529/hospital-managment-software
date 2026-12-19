@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card narrow"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+      <a class="btn btn-ghost" href="{% url 'pharmacy:customers' %}">{% trans "Cancel" %}</a></div>
+  </form>
+</div></div>
+{% endblock %}

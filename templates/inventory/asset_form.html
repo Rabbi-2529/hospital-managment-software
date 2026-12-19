@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  <div class="card"><div class="card-body">
+    <div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div>
+    {% if asset %}<p class="form-hint">{% trans "To change where it is, move it from its own page. That keeps a record of where it has been." %}</p>{% endif %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% if asset %}{% trans "Save" %}{% else %}{% trans "Put it on the register" %}{% endif %}</button></div>
+  </div></div>
+</form>
+{{ kinds|json_script:"asset-kinds" }}
+{% endblock %}
+
+{% block extra_js %}
+{% if not asset %}
+<script>
+  jQuery("#id_category").on("change", function () {
+    var kind = JSON.parse(document.getElementById("asset-kinds").textContent)[this.value];
+    if (!kind) return;
+    ["method", "life_years", "rate"].forEach(function (name) {
+      jQuery("#id_" + name).val(kind[name]).trigger("change.select2");
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

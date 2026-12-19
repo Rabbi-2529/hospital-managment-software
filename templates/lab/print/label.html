@@ -1,0 +1,17 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% comment %}
+The sticker for the tube. Small, high contrast, and carrying only what somebody at
+the bench needs to match a tube to a patient: barcode, name, MRN, specimen, time.
+{% endcomment %}
+<div class="tube-label">
+  <p class="tube-barcode">{{ sample.barcode }}</p>
+  <div class="tube-bars">{{ bars }}</div>
+  <p class="tube-name">{{ patient.full_name }}</p>
+  <p class="tube-line">{{ patient.mrn }} &middot; {{ patient.age_display }} &middot; {{ patient.get_gender_display }}</p>
+  <p class="tube-line">{{ sample.get_specimen_display }}{% if sample.container %} / {{ sample.container }}{% endif %}</p>
+  <p class="tube-line">{{ sample.collected_at|date:"j M Y H:i" }} &middot; {{ order.number }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if add_url %}<a class="btn btn-primary" href="{{ add_url }}">{{ add_label }}</a>{% endif %}{% endblock %}
+
+{% block content %}
+{% if intro %}<p class="text-muted">{{ intro }}</p>{% endif %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    {% for key, label in filters %}<a class="btn btn-sm {% if show == key %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show={{ key }}">{{ label }}</a>{% endfor %}
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="{{ table_id }}" style="width:100%">
+    <thead><tr>{% for column in columns %}<th>{% if column.name != "actions" %}{{ column.title }}{% endif %}</th>{% endfor %}</tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#{{ table_id }}", {
+    url: "{{ data_url|escapejs }}", exportButton: "#export-csv",
+    columns: [{% for column in columns %}
+      { data: "{{ column.name }}", defaultContent: ""{% if not column.orderable %}, orderable: false{% endif %}{% if not column.searchable %}, searchable: false{% endif %}{% if column.name == "actions" %}, className: "text-end", render: HMS.openLink{% elif column.is_badge %}, render: HMS.badge{% elif column.css_class %}, className: "{{ column.css_class }}"{% endif %} }{% if not forloop.last %},{% endif %}{% endfor %}
+    ]
+  });
+</script>
+{% endblock %}

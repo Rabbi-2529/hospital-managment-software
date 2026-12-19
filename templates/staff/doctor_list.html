@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.staff.view_rosterentry %}<a class="btn btn-ghost" href="{% url 'staff:roster' %}">{% trans "Duty roster" %}</a>{% endif %}
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'staff:doctor_add' %}">{% trans "Add a doctor" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <select id="department-filter" class="form-select" style="max-width:220px">
+        <option value="">{% trans "Every department" %}</option>
+        {% for d in departments %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}
+      </select>
+      <label class="form-check">
+        <input type="checkbox" id="bookable-only" class="form-check-input">
+        <span>{% trans "Only those taking appointments" %}</span>
+      </label>
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="doctor-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "Name" %}</th><th>{% trans "Code" %}</th><th>{% trans "Department" %}</th>
+          <th>{% trans "Specialities" %}</th><th>{% trans "BMDC" %}</th><th>{% trans "Fee" %}</th>
+          <th>{% trans "Clinics" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var table = HMS.dataTable("#doctor-table", {
+      url: "{% url 'staff:doctor_data' %}",
+      exportButton: "#export-csv",
+      columns: [
+        { data: "name" }, { data: "code", defaultContent: "" }, { data: "department", defaultContent: "" },
+        { data: "specialities", defaultContent: "" }, { data: "registration_no", defaultContent: "" },
+        { data: "consultation_fee" },
+        { data: "sessions", orderable: false, searchable: false,
+          render: function (n) { return n ? n + " / {% trans "week" %}" : '<span class="text-muted">{% trans "none set" %}</span>'; } },
+        { data: "actions", orderable: false, searchable: false, className: "text-end",
+          render: HMS.openLink }
+      ],
+      extraParams: function (d) {
+        d.department = document.getElementById("department-filter").value;
+        d.bookable = document.getElementById("bookable-only").checked ? "1" : "";
+      }
+    });
+    ["department-filter", "bookable-only"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () { table.ajax.reload(); });
+    });
+  })();
+</script>
+{% endblock %}

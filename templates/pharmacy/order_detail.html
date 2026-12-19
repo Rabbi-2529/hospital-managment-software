@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'pharmacy:order_print' order.pk %}" target="_blank">{% trans "Print" %}</a>
+  {% if can_receive %}<a class="btn btn-primary" href="{% url 'pharmacy:receive' %}?order={{ order.pk }}">{% trans "Receive a delivery" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ order.supplier }}</span><span class="badge {{ order.status_class }}">{{ order.get_status_display }}</span></div>
+  <div class="card-body">
+    <p class="form-hint">{% blocktrans with store=order.store day=order.ordered_on|date:"j M Y" %}For {{ store }}, {{ day }}.{% endblocktrans %} {{ order.note }}</p>
+    <div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Medicine" %}</th><th class="num">{% trans "Packs" %}</th><th class="num">{% trans "In a pack" %}</th><th class="num">{% trans "Pack cost" %}</th><th class="num">{% trans "Amount" %}</th><th class="num">{% trans "Received" %}</th></tr></thead>
+        <tbody>{% for line in order.lines.all %}<tr><td>{{ line.medicine.label }}</td><td class="num">{{ line.packs }}</td><td class="num">{{ line.pack_size }}</td><td class="num">{{ line.pack_cost }}</td><td class="num">{{ line.amount }}</td><td class="num">{{ line.packs_received }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="4">{% trans "Total" %}</th><th class="num">{{ order.total }}</th><th></th></tr></tfoot>
+      </table>
+    </div>
+    {% if can_change and order.status == "draft" %}
+      <form method="post" class="button-row">{% csrf_token %}
+        <button class="btn btn-primary" name="send" value="1" type="submit">{% trans "Mark it sent to the supplier" %}</button>
+        <a class="btn btn-secondary" href="{% url 'pharmacy:order_edit' order.pk %}">{% trans "Change it" %}</a>
+        <button class="btn btn-danger-ghost" name="close" value="1" type="submit">{% trans "Cancel it" %}</button>
+      </form>
+      <p class="form-hint">{% trans "This does not send anything. Print it, or read it to them." %}</p>
+    {% elif can_change and order.is_open %}
+      <form method="post" class="button-row">{% csrf_token %}
+        <button class="btn btn-danger-ghost" name="close" value="1" type="submit">{% if order.receipts.all %}{% trans "The rest is not coming" %}{% else %}{% trans "Cancel it" %}{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% if order.receipts.all %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Deliveries" %}</span></div>
+    <div class="card-body">{% for r in order.receipts.all %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'pharmacy:receipt' r.pk %}">{{ r.number }}</a><span class="panel-row-note">{{ r.received_at|date:"j M Y, H:i" }}</span></div><span>{{ r.total }}</span></div>{% endfor %}</div>
+  </div>
+{% endif %}
+{% endblock %}

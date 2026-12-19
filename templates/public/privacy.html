@@ -1,0 +1,17 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Privacy" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow prose">
+  <h1>{% trans "Privacy" %}</h1>
+  <p class="muted">
+    {% trans "This is a placeholder. Health data carries specific legal duties -- have this written for your jurisdiction before going live." %}
+  </p>
+  <h2>{% trans "Who can see your records" %}</h2>
+  <p>
+    {% trans "Only your own staff, and support staff when they need to look into a problem you have raised. That access is read-only and is recorded where you can see it." %}
+  </p>
+</section>
+{% endblock %}

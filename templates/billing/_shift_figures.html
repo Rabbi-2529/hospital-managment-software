@@ -1,0 +1,15 @@
+{% load i18n %}
+<table class="{{ table_class }}">
+  <thead><tr><th>{% trans "Paid by" %}</th><th class="num">{% trans "Taken" %}</th><th class="num">{% trans "Given back" %}</th><th class="num">{% trans "Left" %}</th></tr></thead>
+  <tbody>
+    {% for row in figures.rows %}<tr><td>{{ row.mode }}</td><td class="num">{{ row.taken }}</td><td class="num">{{ row.paid_out }}</td><td class="num">{{ row.net }}</td></tr>{% empty %}<tr><td colspan="4">{% trans "Nothing taken." %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<dl class="detail-list" style="margin-top:1rem">
+  <dt>{% trans "In the drawer at the start" %}</dt><dd>{{ counter.opening_cash }}</dd>
+  <dt>{% trans "Cash taken, less cash given back" %}</dt><dd>{{ figures.cash }}</dd>
+  {% if figures.moved %}<dt>{% trans "Put in or taken out" %}</dt><dd>{{ figures.moved }}</dd>{% endif %}
+  <dt><strong>{% trans "The drawer should hold" %}</strong></dt><dd><strong>{% if counter.is_open %}{{ figures.expected }}{% else %}{{ counter.expected_cash }}{% endif %}</strong></dd>
+  {% if not counter.is_open %}<dt><strong>{% trans "It held" %}</strong></dt><dd><strong>{{ counter.counted_cash }}</strong></dd>{% if counter.difference %}<dt>{% trans "Difference" %}</dt><dd>{{ counter.difference }}: {{ counter.note }}</dd>{% endif %}{% endif %}
+</dl>
+{% if figures.pharmacy %}<p>{% blocktrans with n=figures.pharmacy %}{{ n }} of this was taken at the pharmacy till.{% endblocktrans %}</p>{% endif %}

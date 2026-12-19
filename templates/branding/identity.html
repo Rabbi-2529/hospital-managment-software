@@ -1,0 +1,69 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'branding:appearance' %}">{% trans "Appearance" %}</a>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="grid cols-2">
+    <div>
+      {% for label, fields in form.grouped_fields %}
+        <div class="card">
+          <div class="card-head"><h2>{{ label }}</h2></div>
+          <div class="card-body">
+            <div class="form-grid">
+              {% for field in fields %}
+                <div class="form-row">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}<span class="form-text">{{ field.help_text }}</span>{% endif %}
+                  {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      <div class="card preview-pane">
+        <div class="card-head"><h3>{% trans "How it looks now" %}</h3></div>
+        <div class="card-body">
+          <div style="background:var(--sidebar-bg);padding:1rem;border-radius:var(--radius);display:flex;align-items:center;gap:.6rem">
+            {% site_logo variant="dark" css_class="brand-logo" %}
+            <span style="color:var(--sidebar-active-text);font-weight:600">{{ brand.short_name }}</span>
+          </div>
+          <p class="small text-muted" style="margin:.75rem 0 0">{% trans "Sidebar (dark logo)" %}</p>
+
+          <div style="background:var(--surface-bg);border:1px solid var(--border-color);padding:1rem;border-radius:var(--radius);margin-top:.85rem;text-align:center">
+            {% site_logo variant="light" css_class="brand-logo" %}
+            <div style="font-weight:600;margin-top:.5rem">{{ brand.site_name }}</div>
+            {% if brand.tagline %}<div class="small text-muted">{{ brand.tagline }}</div>{% endif %}
+          </div>
+          <p class="small text-muted" style="margin:.75rem 0 0">{% trans "Sign-in page (light logo)" %}</p>
+
+          <div style="border:1px dashed var(--border-color);padding:.85rem;border-radius:var(--radius);margin-top:.85rem">
+            <strong class="small">{{ brand.legal_name|default:brand.site_name }}</strong>
+            <div class="small text-muted">
+              {{ brand.address }}{% if brand.city %}, {{ brand.city }}{% endif %}<br>
+              {% if brand.phone %}{% trans "Phone" %}: {{ brand.phone }}{% endif %}
+              {% if brand.bin_vat_no %} &middot; {% trans "VAT" %}: {{ brand.bin_vat_no }}{% endif %}
+            </div>
+          </div>
+          <p class="small text-muted" style="margin:.75rem 0 0">
+            {% trans "Printed on prescriptions, lab reports and invoices." %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top: var(--gap)">
+    <button class="btn btn-primary" type="submit">{% trans "Save branding" %}</button>
+  </div>
+</form>
+{% endblock %}

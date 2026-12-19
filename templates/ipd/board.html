@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'ipd:list' %}">{% trans "Inpatients" %}</a>
+  {% if can_admit %}<a class="btn btn-primary" href="{% url 'ipd:admit' %}">{% trans "Admit a patient" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <select name="ward" class="form-select" style="max-width:240px" onchange="this.form.submit()"
+              aria-label="{% trans 'Ward' %}">
+        <option value="">{% trans "Every ward" %}</option>
+        {% for w in ward_choices %}
+          <option value="{{ w.pk }}" {% if chosen_ward.pk == w.pk %}selected{% endif %}>{{ w.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="spacer"></div>
+      <span class="text-muted small" id="board-state">{% trans "Updates by itself" %}</span>
+    </form>
+  </div>
+</div>
+<div id="board-beds" data-url="{% url 'ipd:board_beds' %}{% if chosen_ward %}?ward={{ chosen_ward.pk }}{% endif %}"
+     data-stale="{% trans 'Not updating. Check the connection.' %}" data-fresh="{% trans 'Updates by itself' %}">
+  {% include "ipd/_board_beds.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var box = document.getElementById("board-beds");
+    var state = document.getElementById("board-state");
+
+    // Leave the board alone while somebody is using it: swapping the beds under an
+    // open menu would close it, or worse, move another bed under the click.
+    function busy() {
+      return document.hidden || box.querySelector("details[open]") || box.contains(document.activeElement);
+    }
+
+    setInterval(function () {
+      if (busy()) return;
+      fetch(box.dataset.url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (response) {
+          // A session that ended answers with the sign-in page, and 200.
+          if (!response.ok || response.redirected) throw new Error("stale");
+          return response.text();
+        })
+        .then(function (html) {
+          if (!busy()) box.innerHTML = html;
+          state.textContent = box.dataset.fresh;
+          state.classList.remove("field-error");
+        })
+        .catch(function () {
+          // A board that has quietly stopped is worse than none. Say so.
+          state.textContent = box.dataset.stale;
+          state.classList.add("field-error");
+        });
+    }, 15000);
+  })();
+</script>
+{% endblock %}

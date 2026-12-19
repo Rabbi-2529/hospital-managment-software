@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-secondary" href="?month={{ month|date:'Y-m' }}{% if department %}&amp;department={{ department.pk }}{% endif %}&amp;export=csv">{% trans "Export CSV" %}</a>{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="inline-form">
+    <input type="month" class="form-control" name="month" value="{{ month|date:'Y-m' }}" aria-label="{% trans 'Month' %}">
+    {% include "hrm/_department.html" %}
+    <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+  </form>
+</div></div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ month|date:"F Y" }}</span></div>
+  <div class="card-body"><div class="table-wrap"><table class="table table-plain register-table">
+    <thead><tr><th>{% trans "Who" %}</th>{% for day in days %}<th>{{ day.day }}</th>{% endfor %}<th>{% trans "Worked" %}</th><th>{% trans "Late" %}</th><th>{% trans "Absent" %}</th><th>{% trans "Leave" %}</th><th>{% trans "Without pay" %}</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><th>{% if perms.hrm.view_employee %}<a href="{{ row.person.get_absolute_url }}">{{ row.person.full_name }}</a>{% else %}{{ row.person.full_name }}{% endif %}</th>{% for day in row.days %}<td><span class="day-mark {{ day.css }}" title="{{ day.label }}">{{ day.code }}</span></td>{% endfor %}<td>{{ row.worked }}</td><td>{{ row.late }}</td><td>{{ row.absent }}</td><td>{{ row.leave }}</td><td>{{ row.unpaid }}</td></tr>{% empty %}<tr><td colspan="37" class="text-muted">{% trans "Nobody worked here that month." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="text-muted small">{% trans "P present, L late, ½ half day, A absent, H holiday, - day off. Leave shows by its own code." %}</p></div>
+</div>
+{% endblock %}

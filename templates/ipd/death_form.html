@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ admission.patient.full_name }}</span>
+      <span class="text-muted small">{{ admission.patient.mrn }} &middot; {{ admission.number }}</span></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      {% include "ipd/_fields.html" with fields=form %}
+      <p class="form-hint">{% trans "This marks the patient as deceased, stops every medicine and orders the discharge. It cannot be undone from here." %}</p>
+    </div>
+  </div>
+  <div class="form-actions" style="margin-top:1.25rem">
+    <button class="btn btn-danger" type="submit">{% trans "Record the death" %}</button>
+    <a class="btn btn-ghost" href="{{ admission.get_absolute_url }}?tab=leaving">{% trans "Back" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+

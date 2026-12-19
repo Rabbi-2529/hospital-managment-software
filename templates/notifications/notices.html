@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<form method="post">{% csrf_token %}<button class="btn btn-ghost" type="submit">{% trans "Mark all as read" %}</button></form>{% endblock %}
+
+{% block content %}
+<div class="card narrow"><div class="card-body">
+  {% for notice in rows %}
+  <div class="panel-row"><div class="panel-row-text">
+    <a class="panel-row-title" href="{% url 'notifications:notice' notice.pk %}">{{ notice.text }}{% if notice.is_urgent %} <span class="badge badge-danger">{% trans "Urgent" %}</span>{% endif %}{% if not notice.read_at %} <span class="badge badge-info">{% trans "New" %}</span>{% endif %}</a>
+    <span class="panel-row-note">{{ notice.created_at|date:"j M Y, H:i" }}</span>
+  </div></div>
+  {% empty %}<div class="empty-state"><h3>{% trans "Nothing yet" %}</h3><p>{% trans "Results, approvals and low stock will show up here." %}</p></div>{% endfor %}
+  {% if rows.has_other_pages %}<div class="button-row">{% if rows.has_previous %}<a class="btn btn-ghost btn-sm" href="?page={{ rows.previous_page_number }}">{% trans "Newer" %}</a>{% endif %}{% if rows.has_next %}<a class="btn btn-ghost btn-sm" href="?page={{ rows.next_page_number }}">{% trans "Older" %}</a>{% endif %}</div>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "portal/form.html" %}
+{% load i18n %}
+
+{% block auth_subtitle %}{% trans "For patients" %}{% endblock %}
+{% block before %}{% if portal.welcome %}<p class="text-muted thread-text">{{ portal.welcome }}</p>{% endif %}{% endblock %}
+{% block links %}<a href="{% url 'portal:join' slug %}">{% trans "Make an account" %}</a> &middot; <a href="{% url 'portal:forgot' slug %}">{% trans "Forgot your password?" %}</a>{% endblock %}

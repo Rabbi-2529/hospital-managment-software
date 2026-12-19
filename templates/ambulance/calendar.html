@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.ambulance.add_trip %}<a class="btn btn-primary" href="{% url 'ambulance:trip_add' %}">{% trans "Book an ambulance" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <span class="card-title">{% trans "Who is where" %}</span><span class="spacer"></span>
+    <select id="fleet-vehicle" class="form-select" style="max-width:220px" aria-label="{% trans 'Vehicle' %}">
+      <option value="">{% trans "Every vehicle" %}</option>
+      {% for vehicle in vehicles %}<option value="{{ vehicle.pk }}">{{ vehicle.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="card-body"><div id="fleet-calendar"></div></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var el = document.getElementById("fleet-calendar"), vehicle = document.getElementById("fleet-vehicle");
+    if (!el || !window.FullCalendar) return;
+    var calendar = new FullCalendar.Calendar(el, {
+      locale: document.documentElement.lang,
+      initialView: window.innerWidth < 700 ? "listWeek" : "timeGridWeek", height: 680, nowIndicator: true,
+      headerToolbar: { left: "prev,next today", center: "title", right: "timeGridDay,timeGridWeek,dayGridMonth,listWeek" },
+      events: function (info, success, failure) {
+        fetch("{% url 'ambulance:calendar_feed' %}?start=" + encodeURIComponent(info.startStr) + "&end=" + encodeURIComponent(info.endStr) + "&vehicle=" + encodeURIComponent(vehicle.value), { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(function (r) { return r.json(); }).then(success).catch(failure);
+      }
+    });
+    calendar.render();
+    vehicle.addEventListener("change", function () { calendar.refetchEvents(); });
+  })();
+</script>
+{% endblock %}

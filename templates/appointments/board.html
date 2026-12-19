@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load i18n branding_tags %}
+
+{% comment %}
+Extends the bare shell, not the dashboard one. This hangs on a wall in the waiting
+hall: a sidebar of staff menus on it is both useless to the people reading it and a
+map of the hospital's admin screens shown to a roomful of strangers.
+{% endcomment %}
+
+{% block title %}{% trans "Now serving" %} &middot; {{ brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="board">
+  <header class="board-head">
+    <div class="board-brand">
+      {% site_logo variant="dark" css_class="board-logo" %}
+      <div>
+        <strong class="board-site">{{ brand.site_name }}</strong>
+        {% if branch and branch.name != brand.site_name %}<span class="board-branch">{{ branch.name }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="board-time">
+      <span class="board-clock" id="board-clock"></span>
+      <span class="board-date" id="board-date"></span>
+    </div>
+  </header>
+
+  <main class="board-main">
+    <section class="board-now" aria-live="polite">
+      <h1 class="board-label"><span class="board-live" aria-hidden="true"></span>{% trans "Now serving" %}</h1>
+      <div class="board-hero" id="board-hero">
+        <div class="board-waiting">
+          <i class="bi bi-people" aria-hidden="true"></i>
+          <p>{% trans "Waiting for the first patient." %}</p>
+        </div>
+      </div>
+      <div class="board-recent" id="board-recent"></div>
+    </section>
+
+    <aside class="board-queue">
+      <div class="board-queue-head">
+        <h2 class="board-label">{% trans "Next" %}</h2>
+        <span class="board-count" id="board-count"></span>
+      </div>
+      <ol class="board-next" id="board-next"></ol>
+    </aside>
+  </main>
+
+  <footer class="board-foot">
+    <span>{% trans "Please wait until your token is called." %}</span>
+    {% if brand.hotline %}<span><i class="bi bi-telephone" aria-hidden="true"></i> {{ brand.hotline }}</span>{% endif %}
+    <span class="board-status" id="board-status"></span>
+    <button type="button" class="board-sound" id="board-sound" aria-pressed="false">
+      <i class="bi bi-volume-mute" aria-hidden="true"></i> <span>{% trans "Sound off" %}</span>
+    </button>
+  </footer>
+</div>
+{{ words|json_script:"board-words" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    "use strict";
+    var words = JSON.parse(document.getElementById("board-words").textContent);
+    var lang = document.documentElement.lang || "en";
+    var $ = function (id) { return document.getElementById(id); };
+    var digits = new Intl.NumberFormat(lang, { useGrouping: false });
+    var esc = HMS.escapeHtml;
+    var lastCalled = null;
+    var sound = window.localStorage.getItem("board-sound") === "on";
+
+    // The clock ticks here, every second, whatever the network is doing.
+    function tick() {
+      var now = new Date();
+      $("board-clock").textContent = now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+      $("board-date").textContent = now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+    }
+
+    function token(n) { return digits.format(n); }
+
+    function chime() {
+      if (!sound || !window.AudioContext) return;
+      var ctx = new window.AudioContext();
+      [660, 880].forEach(function (pitch, i) {
+        var tone = ctx.createOscillator();
+        var gain = ctx.createGain();
+        tone.frequency.value = pitch;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.35 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.35 + 0.6);
+        tone.connect(gain).connect(ctx.destination);
+        tone.start(ctx.currentTime + i * 0.35);
+        tone.stop(ctx.currentTime + i * 0.35 + 0.65);
+      });
+    }
+
+    function showSound() {
+      var button = $("board-sound");
+      button.setAttribute("aria-pressed", sound ? "true" : "false");
+      button.querySelector("i").className = sound ? "bi bi-volume-up" : "bi bi-volume-mute";
+      button.querySelector("span").textContent = sound ? words.soundOn : words.soundOff;
+    }
+
+    function render(data) {
+      var rows = data.now_serving;
+      var hero = $("board-hero");
+      if (!rows.length) {
+        hero.innerHTML = '<div class="board-waiting"><i class="bi bi-people" aria-hidden="true"></i><p>' +
+          esc(words.empty) + "</p></div>";
+        lastCalled = null;
+      } else {
+        var first = rows[0];
+        var key = first.token + "|" + first.doctor;
+        hero.innerHTML =
+          '<span class="board-hero-label">' + esc(words.token) + "</span>" +
+          '<span class="board-token">' + token(first.token) + "</span>" +
+          '<span class="board-name">' + esc(first.name) + "</span>" +
+          '<span class="board-doctor"><i class="bi bi-door-open" aria-hidden="true"></i> ' + esc(first.doctor) +
+          (first.room ? " &middot; " + esc(first.room) : "") + "</span>";
+        if (lastCalled !== null && key !== lastCalled) {
+          hero.classList.remove("is-new");
+          void hero.offsetWidth; // restart the animation
+          hero.classList.add("is-new");
+          chime();
+        }
+        lastCalled = key;
+      }
+
+      $("board-recent").innerHTML = rows.slice(1).map(function (row) {
+        return '<div class="board-card"><span class="board-card-token">' + token(row.token) + "</span>" +
+          '<span class="board-card-name">' + esc(row.name) + "</span>" +
+          '<span class="board-card-doctor">' + esc(row.doctor) + "</span></div>";
+      }).join("");
+
+      $("board-count").textContent = data.waiting_count
+        ? words.waiting.replace("%s", token(data.waiting_count)) : "";
+      $("board-next").innerHTML = data.waiting.length
+        ? data.waiting.map(function (row, i) {
+            return '<li class="board-next-row' + (i === 0 ? " is-first" : "") + '">' +
+              '<span class="board-chip">' + token(row.token) + "</span>" +
+              '<span class="board-next-name">' + esc(row.name) +
+              '<small>' + esc(row.doctor) + "</small></span></li>";
+          }).join("")
+        : '<li class="board-next-empty">' + esc(words.nobody) + "</li>";
+
+      $("board-status").classList.remove("is-down");
+      $("board-status").textContent = words.updated.replace("%s", data.updated);
+    }
+
+    function poll() {
+      fetch("{{ feed_url }}", { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(render)
+        .catch(function () {
+          // The hall keeps showing the last good state, and says so.
+          $("board-status").classList.add("is-down");
+          $("board-status").textContent = words.offline;
+        });
+    }
+
+    $("board-sound").addEventListener("click", function () {
+      sound = !sound;
+      window.localStorage.setItem("board-sound", sound ? "on" : "off");
+      showSound();
+      chime();
+    });
+
+    showSound();
+    tick();
+    window.setInterval(tick, 1000);
+    poll();
+    // A screen on a wall with nobody at the keyboard: short interval, and it has to
+    // survive the network dropping without going blank.
+    window.setInterval(poll, 10000);
+  })();
+</script>
+{% endblock %}

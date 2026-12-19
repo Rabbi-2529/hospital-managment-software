@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <span class="badge">Phase 0</span>
+  <h1>Hospital Management System</h1>
+  <p class="muted">Multi-tenant SaaS foundation &mdash; the tenancy core is in place.</p>
+  <ul class="checks">
+    <li>Split settings, <code>DATABASE_URL</code>-driven database</li>
+    <li>Current-tenant <code>ContextVar</code> with fail-closed scoping</li>
+    <li><code>TenantOwnedModel</code> + <code>TenantManager</code></li>
+    <li>Custom user model (email login, platform staff vs hospital staff)</li>
+    <li>Cross-tenant isolation test harness</li>
+  </ul>
+  <p class="muted" style="margin-top:1.5rem">
+    Next: Phase 1 &mdash; tenants, plans and the subscription gate.
+    Health check at <a href="/healthz">/healthz</a>.
+  </p>
+</div>
+{% endblock %}

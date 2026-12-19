@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+The shell for anything that leaves the building on paper: a prescription, a
+certificate, a lab report. Bare on purpose -- no sidebar, no topbar, nothing a
+printer would waste ink on -- and it prints light whatever the screen theme is,
+because dark-mode output on a laser printer is a solid black page.
+{% endcomment %}
+
+{% block title %}{{ page_title|default:brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="sheet-wrap">
+  <div class="sheet-bar no-print">
+    <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">{% trans "Print" %}</button>
+    <button class="btn btn-ghost btn-sm" type="button" onclick="window.close()">{% trans "Close" %}</button>
+  </div>
+  <article class="sheet">
+    {% block sheet %}{% endblock %}
+  </article>
+</div>
+{% endblock %}

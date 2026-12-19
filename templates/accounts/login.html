@@ -1,0 +1,33 @@
+{% extends "accounts/_auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign in" %} &middot; {{ brand.site_name }}{% endblock %}
+{% block auth_subtitle %}{% trans "Sign in to continue" %}{% endblock %}
+
+{% block auth_content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+
+  <div class="form-row">
+    <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+    {{ form.username }}
+    {% if form.username.errors %}<ul class="errorlist"><li>{{ form.username.errors.0 }}</li></ul>{% endif %}
+  </div>
+
+  <div class="form-row">
+    <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+    {{ form.password }}
+    {% if form.password.errors %}<ul class="errorlist"><li>{{ form.password.errors.0 }}</li></ul>{% endif %}
+  </div>
+
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary" style="width:100%" type="submit">{% trans "Sign in" %}</button>
+
+  <p class="small text-muted" style="text-align:center;margin:1rem 0 0">
+    <a href="{% url 'accounts:password_reset' %}">{% trans "Forgotten your password?" %}</a>
+  </p>
+</form>
+{% endblock %}

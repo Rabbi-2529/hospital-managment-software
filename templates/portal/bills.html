@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}
+{% load i18n report_tags %}
+{% block content %}
+<section class="card"><div class="card-head"><h2>{% trans "Bills" %}</h2></div><div class="card-body">{% for bill in bills %}{% include "portal/_owed.html" %}{% empty %}<p class="text-muted">{% trans "No bills." %}</p>{% endfor %}</div></section>
+{% if receipts %}<section class="card"><div class="card-head"><h2>{% trans "Receipts" %}</h2></div><div class="card-body">{% for row in receipts %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'portal:receipt' slug row.pk %}" target="_blank" rel="noopener">{{ row.number }}</a><span class="panel-row-note">{{ row.taken_at|date:"j M Y" }}{% if row.kind == "deposit" %}, {% trans "deposit" %}{% endif %}</span></div><strong>{{ row.amount|cash }}</strong></div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

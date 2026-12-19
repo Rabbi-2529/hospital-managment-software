@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if note %}
+    <input type="hidden" name="consultation" value="{{ note.pk }}">
+    <div class="alert alert-info">
+      {% blocktrans with number=note.number doctor=note.doctor.display_name %}From consultation {{ number }} with {{ doctor }}.{% endblocktrans %}
+    </div>
+  {% endif %}
+  {% if visit %}
+    <input type="hidden" name="emergency" value="{{ visit.pk }}">
+    <div class="alert alert-info">{% blocktrans with number=visit.number %}From emergency, {{ number }}. They leave that board when you admit them.{% endblocktrans %}</div>
+  {% endif %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <div class="grid-2">
+    {% for title, fields in form.groups %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{{ title }}</span></div>
+        <div class="card-body">{% include "ipd/_fields.html" %}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="form-actions" style="margin-top:1.25rem">
+    <button class="btn btn-primary" type="submit">{% trans "Admit" %}</button>
+    <a class="btn btn-ghost" href="{% url 'ipd:board' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+

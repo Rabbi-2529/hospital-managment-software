@@ -1,0 +1,16 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Count sheet" %} {{ count.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Store" %}</span>{{ count.store }}{% if count.rack %}, {% trans "rack" %} {{ count.rack }}{% endif %}</div>
+  <div><span class="sheet-label">{% trans "Started" %}</span>{{ count.started_at|date:"j F Y" }}</div>
+</section>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Expires" %}</th><th class="num">{% trans "Counted" %}</th></tr></thead>
+  <tbody>{% for line in lines %}<tr><td>{{ line.batch.medicine.label }}</td><td>{{ line.batch.batch_no }}</td><td>{{ line.batch.expires_on|date:"m/Y" }}</td><td class="count-blank"></td></tr>{% endfor %}</tbody>
+</table>
+<p class="quote-note">{% trans "Counted by" %} ____________________ &nbsp; {% trans "Checked by" %} ____________________</p>
+{% endblock %}

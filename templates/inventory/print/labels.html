@@ -1,0 +1,15 @@
+{% extends "print/base.html" %}
+
+{% block sheet %}
+<div class="label-sheet">
+  {% for label in labels %}
+    <div class="tube-label">
+      <p class="tube-name">{{ label.title }}</p>
+      {% if label.bars %}<div class="tube-bars">{{ label.bars }}</div>{% endif %}
+      <p class="tube-barcode">{{ label.code }}</p>
+      {% if label.note %}<p class="tube-line">{{ label.note }}</p>{% endif %}
+      <p class="tube-line">{{ brand.site_name }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

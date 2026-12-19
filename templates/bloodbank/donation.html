@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if donation.status != "reactive" and donation.status != "discarded" %}<a class="btn btn-secondary" href="{% url 'bloodbank:labels' donation.pk %}" target="_blank">{% trans "Print labels" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ donation.number }}</span><span class="badge {{ donation.status_class }}">{{ donation.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Donor" %}</dt><dd>{% if perms.bloodbank.view_donor %}<a href="{{ donation.donor.get_absolute_url }}">{{ donation.donor }}</a>{% else %}{{ donation.donor.number }}{% endif %}</dd>
+      <dt>{% trans "Taken" %}</dt><dd>{{ donation.taken_at|date:"j M Y, H:i" }}{% if donation.taken_by %}, {{ donation.taken_by.full_name }}{% endif %}</dd>
+      <dt>{% trans "Volume" %}</dt><dd>{{ donation.volume }} ml</dd>
+      <dt>{% trans "Checked before" %}</dt><dd>{{ donation.weight }} kg, Hb {{ donation.haemoglobin }}{% if donation.blood_pressure %}, {{ donation.blood_pressure }}{% endif %}</dd>
+      <dt>{% trans "Kind" %}</dt><dd>{{ donation.get_kind_display }}{% if donation.for_patient %}: {{ donation.for_patient.full_name }}{% endif %}</dd>
+      {% if donation.camp %}<dt>{% trans "Camp" %}</dt><dd>{{ donation.camp }}</dd>{% endif %}
+      {% if donation.note %}<dt>{% trans "Note" %}</dt><dd>{{ donation.note }}</dd>{% endif %}
+      {% if donation.discard_reason %}<dt>{% trans "Discarded" %}</dt><dd>{{ donation.discard_reason }}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if screening %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Tests" %}</span><span class="badge badge-info">{{ screening.blood_group }}</span></div>
+    <div class="card-body">
+      {% for label, result, bad in screening.rows %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ label }}</span></div><span class="badge {% if bad %}badge-danger{% else %}badge-success{% endif %}">{{ result }}</span></div>{% endfor %}
+      <p class="text-muted small">{{ screening.tested_at|date:"j M Y, H:i" }}{% if screening.tested_by %}, {{ screening.tested_by.full_name }}{% endif %}{% if screening.note %}. {{ screening.note }}{% endif %}</p>
+    </div>
+  </div>
+  {% elif can_screen and "screen" in may %}
+    {% trans "Test results" as title %}{% trans "Save the results" as button %}{% trans "One reactive result discards the whole bag and defers the donor." as hint %}
+    {% include "core/_action.html" with name="screen" form=screen_form %}
+  {% endif %}
+  {% if unused and "separate" in may %}
+    {% trans "Separate it" as title %}{% trans "Make the units" as button %}{% trans "Fill in only what was made. To keep it whole, fill in whole blood and nothing else." as hint %}
+    {% include "core/_action.html" with name="separate" form=separate_form %}
+  {% endif %}
+  {% if unused and "discard" in may %}
+    {% trans "Discard the bag" as title %}{% trans "Discard" as button %}{% trans "For a clot, a leak or a short bag." as hint %}
+    {% include "core/_action.html" with name="discard" form=discard_form style="btn-danger-ghost" %}
+  {% endif %}
+</div>
+{% if units %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Made from it" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Unit" %}</th><th>{% trans "What" %}</th><th>{% trans "ml" %}</th><th>{% trans "Use before the end of" %}</th><th>{% trans "State" %}</th></tr></thead>
+  <tbody>{% for unit in units %}<tr><td><a href="{{ unit.get_absolute_url }}">{{ unit.number }}</a></td><td>{{ unit.component }}</td><td>{{ unit.volume }}</td><td>{{ unit.expires_on|date:"j M Y" }}</td><td><span class="badge {{ unit.status_class }}">{{ unit.state }}</span></td></tr>{% endfor %}</tbody>
+</table></div></div></div>{% endif %}
+{% endblock %}

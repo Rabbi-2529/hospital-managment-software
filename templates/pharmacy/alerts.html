@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "At or below reorder level" %}</span><span class="spacer"></span>
+    {% if can_order and low %}<a class="btn btn-primary btn-xs" href="{% url 'pharmacy:order_add' %}?from=low">{% trans "Draft an order for these" %}</a>{% endif %}</div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Rack" %}</th><th class="num">{% trans "Left" %}</th><th class="num">{% trans "Reorder at" %}</th>
+        <th class="num">{% trans "Sells a day" %}</th><th class="num">{% trans "Lasts" %}</th><th class="num">{% trans "Order" %}</th></tr></thead>
+      <tbody>
+        {% for rule in low %}
+          <tr><td><a href="{% url 'pharmacy:card' rule.medicine_id %}">{{ rule.medicine.label }}</a></td><td>{{ rule.rack }}</td><td class="num">{{ rule.units }}</td><td class="num">{{ rule.reorder_level }}</td>
+            <td class="num">{{ rule.per_day }}</td>
+            <td class="num">{% if rule.days_left is None %}--{% else %}{% blocktrans count days=rule.days_left %}{{ days }} day{% plural %}{{ days }} days{% endblocktrans %}{% endif %}</td>
+            <td class="num"><strong>{{ rule.suggested }}</strong></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nothing. Reorder levels are set on each stock card." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "Expired and expiring" %}</span><span class="spacer"></span>
+    <a class="btn btn-secondary btn-xs" href="{% url 'pharmacy:expiry' %}">{% trans "Write off or send back" %}</a>
+    <form method="get" class="toolbar-group">
+      <select name="days" class="form-select" onchange="this.form.submit()" aria-label="{% trans 'Within' %}">
+        <option value="30" {% if days == 30 %}selected{% endif %}>{% trans "30 days" %}</option>
+        <option value="90" {% if days == 90 %}selected{% endif %}>{% trans "90 days" %}</option>
+        <option value="180" {% if days == 180 %}selected{% endif %}>{% trans "6 months" %}</option>
+        <option value="365" {% if days == 365 %}selected{% endif %}>{% trans "A year" %}</option>
+      </select>
+    </form></div>
+  <div class="card-body"><div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Expires" %}</th><th>{% trans "Medicine" %}</th><th>{% trans "Batch" %}</th><th>{% trans "Supplier" %}</th><th class="num">{% trans "Units" %}</th></tr></thead>
+      <tbody>
+        {% for level in levels %}
+          <tr><td class="date-cell">{{ level.batch.expires_on|date:"j M Y" }} {% if level.batch.is_expired %}<span class="badge badge-danger">{% trans "Expired" %}</span>{% endif %}</td>
+            <td><a href="{% url 'pharmacy:card' level.batch.medicine_id %}">{{ level.batch.medicine.label }}</a></td><td>{{ level.batch.batch_no }}</td><td>{{ level.batch.supplier|default_if_none:"--" }}</td><td class="num">{{ level.quantity }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">{% trans "Nothing in that time." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

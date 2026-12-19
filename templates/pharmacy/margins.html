@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  {% include "pharmacy/_range.html" %}
+  <div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Medicine" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Cost" %}</th><th class="num">{% trans "Margin" %}</th><th class="num">%</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><td>{{ row.medicine.label }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.income }}</td><td class="num">{{ row.cost }}</td><td class="num">{{ row.margin }}</td><td class="num">{{ row.percent|default_if_none:"--" }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing was sold in that time." %}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th>{% trans "Total" %}</th><th></th><th class="num">{{ totals.income }}</th><th class="num">{{ totals.cost }}</th><th class="num">{{ totals.margin }}</th><th></th></tr></tfoot>
+    </table>
+  </div>
+  <p class="form-hint">{% trans "After discounts and refunds, at what each batch cost. A returned medicine that did not go back on the shelf still counts as a cost. Written-off stock is not in here." %}</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{{ patient.get_absolute_url }}">{% trans "Patient record" %}</a>
+  {% if perms.lab.add_laborder %}<a class="btn btn-primary" href="{% url 'lab:order_add' %}?patient={{ patient.pk }}">{% trans "New order" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if trendable %}
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{% trans "Compare over time" %}</span>
+      <select id="trend-pick" class="form-select" style="max-width:280px">
+        {% for parameter in trendable %}
+          <option value="{{ parameter.pk }}">{{ parameter.name }}{% if parameter.unit %} ({{ parameter.unit }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "One creatinine is a number; six over a year is the clinical picture." %}
+      </p>
+      <div class="chart-box"><canvas id="trend-chart"></canvas></div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Everything run for this patient" %}</span></div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for order in orders %}
+        <li class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% if order.is_released %}{% url 'lab:report' order.pk %}{% else %}{% url 'lab:order_detail' order.pk %}{% endif %}">
+              {{ order.number }}
+            </a>
+            <span class="panel-row-note">
+              {{ order.ordered_at|date:"j M Y" }}
+              {% for item in order.items.all %}&middot; {{ item.test.name }}{% endfor %}
+              {% if order.doctor %}&middot; {{ order.doctor.display_name }}{% endif %}
+            </span>
+          </div>
+          <span class="badge {{ order.status_class }}">{{ order.get_status_display }}</span>
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{% trans "Nothing yet." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if trendable %}
+<script>
+  (function () {
+    var canvas = document.getElementById("trend-chart");
+    var pick = document.getElementById("trend-pick");
+    if (!canvas || !window.Chart) return;
+    var chart = null;
+
+    function draw() {
+      fetch("/lab/patient/{{ patient.pk }}/trend/" + pick.value + "/",
+            { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (chart) { chart.destroy(); }
+          var palette = HMS.chartPalette();
+          var sets = [{
+            label: data.parameter,
+            data: data.values, borderColor: palette[0], spanGaps: true, tension: .25,
+            pointBackgroundColor: data.flags.map(function (f) {
+              return f ? palette[3] : palette[0];
+            })
+          }];
+          // The reference band drawn as two flat lines: a value means little
+          // without the range it is being judged against sitting beside it.
+          if (data.low !== null) {
+            sets.push({ label: "{% trans 'Low' %}", data: data.values.map(function () { return data.low; }),
+                        borderColor: palette[1], borderDash: [4, 4], pointRadius: 0 });
+          }
+          if (data.high !== null) {
+            sets.push({ label: "{% trans 'High' %}", data: data.values.map(function () { return data.high; }),
+                        borderColor: palette[2], borderDash: [4, 4], pointRadius: 0 });
+          }
+          chart = new Chart(canvas, {
+            type: "line",
+            data: { labels: data.labels, datasets: sets },
+            options: HMS.applyChartTheme({ responsive: true, maintainAspectRatio: false })
+          });
+        });
+    }
+    pick.addEventListener("change", draw);
+    draw();
+  })();
+</script>
+{% endif %}
+{% endblock %}

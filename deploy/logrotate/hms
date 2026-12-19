@@ -1,0 +1,13 @@
+# /etc/logrotate.d/hms -- gunicorn and celery log to the journal; this covers nginx's own files.
+/var/log/nginx/hms.*.log {
+    daily
+    rotate 30
+    missingok
+    notifempty
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        [ -s /run/nginx.pid ] && kill -USR1 "$(cat /run/nginx.pid)"
+    endscript
+}

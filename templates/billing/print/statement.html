@@ -1,0 +1,13 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Statement of account" %}</h1>
+{% include "billing/print/_patient.html" with when=today %}
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Date" %}</th><th>{% trans "What" %}</th><th>{% trans "No." %}</th><th class="num">{% trans "Charged" %}</th><th class="num">{% trans "Paid or credited" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td>{{ row.when|date:"j M Y" }}</td><td>{{ row.what }}</td><td>{{ row.reference }}</td><td class="num">{% if row.charge %}{{ row.charge }}{% endif %}</td><td class="num">{% if row.paid %}{{ row.paid }}{% endif %}</td><td class="num">{{ row.balance }}</td></tr>{% empty %}<tr><td colspan="6">{% trans "Nothing has been billed or paid." %}</td></tr>{% endfor %}
+    <tr><th colspan="5">{% if balance < 0 %}{% trans "Held for the patient" %}{% else %}{% trans "Owed by the patient" %}{% endif %}</th><th class="num sheet-value">{{ balance }}</th></tr></tbody>
+</table>
+{% endblock %}

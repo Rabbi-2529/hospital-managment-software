@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if perms.billing.add_settlement %}
+  <div class="card" style="margin-bottom:1.25rem"><div class="card-head"><span class="card-title">{% trans "Who has paid?" %}</span></div><div class="card-body"><div class="button-row">{% for payer in payers %}<a class="btn btn-secondary btn-sm" href="{% url 'billing:settlement_add' payer.pk %}">{{ payer }}</a>{% empty %}<p class="text-muted">{% trans "No insurers or employers on the list yet." %}</p>{% endfor %}</div></div></div>
+{% endif %}
+<div class="card"><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "No." %}</th><th>{% trans "Received" %}</th><th>{% trans "From" %}</th><th>{% trans "How" %}</th><th>{% trans "For" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td>{{ row.number }}</td><td class="date-cell">{{ row.received_on|date:"j M Y" }}</td><td>{{ row.payer }}</td><td>{{ row.mode }}{% if row.reference %}, {{ row.reference }}{% endif %}</td><td>{% for line in row.lines.all %}<a href="{{ line.claim.get_absolute_url }}">{{ line.claim.number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ row.amount }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing received yet." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endblock %}

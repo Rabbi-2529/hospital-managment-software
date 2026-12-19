@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <div class="spacer"></div>
+      <a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="death-table" style="width:100%">
+      <thead><tr>
+        <th>{% trans "No." %}</th><th>{% trans "Died" %}</th><th>{% trans "Name" %}</th><th>{% trans "MRN" %}</th>
+        <th>{% trans "Cause" %}</th><th>{% trans "Certified by" %}</th><th>{% trans "Body handed to" %}</th><th></th>
+      </tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#death-table", {
+    url: "{% url 'ipd:death_data' %}",
+    exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "died_at" }, { data: "patient" }, { data: "mrn" },
+      { data: "immediate_cause" }, { data: "signer_name" }, { data: "handed_to", defaultContent: "" },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

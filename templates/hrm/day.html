@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'hrm:register' %}?month={{ day|date:'Y-m' }}">{% trans "The month" %}</a>
+  {% if can_mark %}<a class="btn btn-secondary" href="{% url 'hrm:import' %}">{% trans "Read the machine" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="inline-form">
+    <input type="date" class="form-control" name="day" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="{% trans 'Day' %}">
+    {% include "hrm/_department.html" %}
+    <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+  </form>
+</div></div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ day|date:"l, j F Y" }}</span></div>
+    <div class="card-body"><div class="table-wrap"><table class="table table-plain attendance-table">
+      <thead><tr><th>{% trans "Who" %}</th><th>{% trans "Due" %}</th><th>{% trans "Day" %}</th><th>{% trans "Came" %}</th><th>{% trans "Left" %}</th><th>{% trans "Note" %}</th><th>{% trans "Now shows" %}</th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <td>{{ row.person.full_name }}<br><span class="text-muted small">{{ row.person.designation|default_if_none:"" }}</span></td>
+        <td>{% if row.shift %}{{ row.shift }} <span class="text-muted small">{{ row.shift.starts_at|date:"H:i" }}-{{ row.shift.ends_at|date:"H:i" }}</span>{% endif %}</td>
+        {% if can_mark %}
+          <td><select class="form-select" name="state_{{ row.person.pk }}" aria-label="{% trans 'Day' %}, {{ row.person.full_name }}"><option value="">{% trans "By the clock" %}</option>{% for value, label in states %}<option value="{{ value }}"{% if row.state == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+          <td><input class="form-control" type="time" name="came_{{ row.person.pk }}" value="{{ row.came }}" aria-label="{% trans 'Came' %}, {{ row.person.full_name }}"></td>
+          <td><input class="form-control" type="time" name="left_{{ row.person.pk }}" value="{{ row.left }}" aria-label="{% trans 'Left' %}, {{ row.person.full_name }}"></td>
+          <td><input class="form-control" name="note_{{ row.person.pk }}" maxlength="200" value="{{ row.note }}" aria-label="{% trans 'Note' %}, {{ row.person.full_name }}"></td>
+        {% else %}<td></td><td>{{ row.came }}</td><td>{{ row.left }}</td><td>{{ row.note }}</td>{% endif %}
+        <td><span class="day-mark {{ row.day.css }}">{{ row.day.label }}</span>{% if row.row.extra_minutes %}<br><span class="text-muted small">{% blocktrans with n=row.row.extra_minutes %}{{ n }} minutes extra{% endblocktrans %}</span>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nobody works here on that day." %}</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </div>
+  {% if can_mark and rows %}<div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save the day" %}</button></div>{% endif %}
+</form>
+{% endblock %}

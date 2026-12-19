@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if intro %}<p class="text-muted">{{ intro }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  <div class="card"><div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div></div></div>
+  <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{{ save_label }}</button></div>
+</form>
+{% endblock %}

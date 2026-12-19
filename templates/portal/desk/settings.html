@@ -1,0 +1,7 @@
+{% extends "core/form_page.html" %}
+{% load i18n %}
+{% block content %}
+{% if not sold %}<div class="alert alert-warning">{% trans "Your plan does not include the patient portal, so it stays closed whatever is chosen here." %}</div>{% endif %}
+<p class="text-muted">{% trans "Patients reach it at" %} {% if is_open %}<a href="{{ address }}" target="_blank" rel="noopener">{{ address }}</a>{% else %}<strong>{{ address }}</strong>{% endif %}. {% trans "Only doctors marked to show on the public site can be booked." %}</p>
+{{ block.super }}
+{% endblock %}

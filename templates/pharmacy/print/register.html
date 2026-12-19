@@ -1,0 +1,28 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% if counter.is_open %}{% trans "X report" %}{% else %}{% trans "Z report" %}{% endif %} {{ counter.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Register" %}</span>{{ counter.user.full_name }}{% if counter.counter %}, {{ counter.counter }}{% endif %}</div>
+  <div><span class="sheet-label">{% trans "Opened" %}</span>{{ counter.opened_at|date:"j M Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Closed" %}</span>{% if counter.closed_at %}{{ counter.closed_at|date:"j M Y, H:i" }}{% else %}{% trans "still open" %}{% endif %}</div>
+</section>
+<table class="sheet-table">
+  <tbody>
+    <tr><td>{% trans "Sales at the till" %}</td><td class="num">{{ till.sales }}</td></tr>
+    <tr><td>{% trans "Lines sold" %}</td><td class="num">{{ till.lines }}</td></tr>
+    <tr><td>{% trans "Discounts given" %}</td><td class="num">{{ till.discount }}</td></tr>
+    <tr><td>{% trans "VAT" %}</td><td class="num">{{ till.vat }}</td></tr>
+    <tr><td>{% trans "Rounding" %}</td><td class="num">{{ till.rounding }}</td></tr>
+    {% if till.on_account %}<tr><td>{% trans "Left on customers' accounts" %}</td><td class="num">{{ till.on_account }}</td></tr>{% endif %}
+    {% if till.points_paid %}<tr><td>{% trans "Paid with points" %}</td><td class="num">{{ till.points_paid }}</td></tr>{% endif %}
+    {% if till.dues %}<tr><td>{% trans "Dues brought in" %}</td><td class="num">{{ till.dues }}</td></tr>{% endif %}
+    <tr><th>{% trans "Sold at the till" %}</th><th class="num">{{ till.total }}</th></tr>
+  </tbody>
+</table>
+{% include "billing/_shift_figures.html" with table_class="sheet-table" %}
+{% if moves %}<p class="sheet-note">{% for move in moves %}{{ move.reason }}: {{ move.amount }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+<footer class="sheet-foot sheet-foot-split"><div class="sheet-sign"><p class="sheet-sign-line">{{ counter.user.full_name }}</p><p class="sheet-sign-sub">{% trans "Counted by" %}</p></div><div class="sheet-sign"><p class="sheet-sign-line">{% firstof counter.checked_by.full_name counter.handed_to "" %}</p><p class="sheet-sign-sub">{% trans "Received by" %}</p></div></footer>
+{% endblock %}

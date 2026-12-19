@@ -1,0 +1,74 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{{ board_url }}" target="_blank">{% trans "Hall board" %}</a>
+  {% if perms.appointments.add_appointment %}<a class="btn btn-primary" href="{% url 'appointments:book' %}">{% trans "Book" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <input type="date" name="day" value="{{ day|date:'Y-m-d' }}" class="form-control" style="max-width:180px">
+      <select name="doctor" class="form-select" style="max-width:280px">
+        <option value="">{% trans "Every doctor" %}</option>
+        {% for d in doctors %}
+          <option value="{{ d.pk }}" {% if doctor and doctor.pk == d.pk %}selected{% endif %}>
+            {{ d.display_name }}{% if d.waiting %} ({{ d.waiting }} {% trans "waiting" %}){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button>
+      {% if doctor and can_change %}
+        <div class="spacer"></div>
+      {% endif %}
+    </form>
+    {% if doctor and can_change %}
+      <form method="post" action="{% url 'appointments:call_next' %}" class="queue-call">
+        {% csrf_token %}
+        <input type="hidden" name="doctor" value="{{ doctor.pk }}">
+        <button class="btn btn-primary" type="submit">
+          {% blocktrans with name=doctor.display_name %}Call the next patient for {{ name }}{% endblocktrans %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="queue-board">
+  {% include "appointments/_queue_column.html" with title=_("Expected") rows=expected tone="info" empty=_("Nobody booked.") %}
+  {% include "appointments/_queue_column.html" with title=_("Waiting") rows=waiting tone="warning" empty=_("Nobody waiting.") %}
+  {% include "appointments/_queue_column.html" with title=_("With the doctor") rows=called tone="success" empty=_("Nobody in the room.") %}
+  {% include "appointments/_queue_column.html" with title=_("Seen") rows=done tone="muted" empty=_("Nobody yet.") %}
+</div>
+
+{% if missed %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Did not attend" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for a in missed %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ a.patient.full_name }} <code>{{ a.patient.mrn }}</code></span>
+              <span class="panel-row-note">{{ a.start_at|time:"H:i" }} &middot; {{ a.doctor.display_name }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // The queue changes under you: another receptionist checks someone in, a doctor
+  // finishes. Reload quietly rather than show a stale board, but only while the tab
+  // is actually being looked at.
+  window.setInterval(function () {
+    if (!document.hidden) { window.location.reload(); }
+  }, 60000);
+</script>
+{% endblock %}

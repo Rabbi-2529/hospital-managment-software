@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="palette-backdrop" id="command-palette" data-search-url="{% url 'core:omnisearch' %}">
+  <div class="palette-box">
+    <input type="search" placeholder="{% trans 'Search this hospital...' %}" aria-label="{% trans 'Search' %}">
+    <div class="palette-results"></div>
+  </div>
+</div>

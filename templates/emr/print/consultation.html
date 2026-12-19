@@ -1,0 +1,70 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" with doctor=consultation.doctor %}
+
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ consultation.patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ consultation.patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>
+    {{ consultation.patient.age_display }} / {{ consultation.patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Seen" %}</span>{{ consultation.seen_at|date:"j F Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "No." %}</span>{{ consultation.number }}</div>
+</section>
+
+{% for v in vitals %}
+  <section class="sheet-strip">
+    <span>
+      {% if v.blood_pressure %}{% trans "BP" %} {{ v.blood_pressure }}{% endif %}
+      {% if v.pulse %} &middot; {% trans "Pulse" %} {{ v.pulse }}{% endif %}
+      {% if v.temperature %} &middot; {{ v.temperature }}&deg;F{% endif %}
+      {% if v.spo2 %} &middot; SpO&#8322; {{ v.spo2 }}%{% endif %}
+      {% if v.weight_kg %} &middot; {{ v.weight_kg }} kg{% endif %}
+      {% if v.bmi %} &middot; {% trans "BMI" %} {{ v.bmi }}{% endif %}
+    </span>
+  </section>
+{% endfor %}
+
+{% if consultation.chief_complaint %}
+  <section class="sheet-block"><h3>{% trans "Chief complaint" %}</h3>
+    <p>{{ consultation.chief_complaint|linebreaksbr }}</p></section>
+{% endif %}
+{% if consultation.history_present %}
+  <section class="sheet-block"><h3>{% trans "History" %}</h3>
+    <p>{{ consultation.history_present|linebreaksbr }}</p></section>
+{% endif %}
+{% if consultation.examination %}
+  <section class="sheet-block"><h3>{% trans "Examination" %}</h3>
+    <p>{{ consultation.examination|linebreaksbr }}</p></section>
+{% endif %}
+{% if diagnoses %}
+  <section class="sheet-block"><h3>{% trans "Diagnosis" %}</h3>
+    <ul>{% for d in diagnoses %}<li>{{ d.label }} &mdash; {{ d.get_certainty_display }}</li>{% endfor %}</ul>
+  </section>
+{% endif %}
+{% if prescription %}
+  <section class="sheet-block"><h3>{% trans "Prescription" %}</h3>
+    <ol class="rx-print">
+      {% for item in prescription.items.all %}
+        <li><p class="rx-print-name">{{ item.written_as }}</p>
+          <p class="rx-print-directions">{{ item.directions }}</p></li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}
+{% if investigations %}
+  <section class="sheet-block"><h3>{% trans "Investigations" %}</h3>
+    <ul>{% for inv in investigations %}<li>{{ inv.text }}</li>{% endfor %}</ul></section>
+{% endif %}
+{% if consultation.advice %}
+  <section class="sheet-block"><h3>{% trans "Advice" %}</h3>
+    <p>{{ consultation.advice|linebreaksbr }}</p></section>
+{% endif %}
+
+<footer class="sheet-foot">
+  <div class="sheet-sign">
+    <p class="sheet-sign-line">{{ consultation.doctor.display_name }}</p>
+  </div>
+</footer>
+{% endblock %}

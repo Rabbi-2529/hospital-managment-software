@@ -1,0 +1,122 @@
+{% load i18n %}
+{% if unposted_nights %}
+  <div class="alert alert-warning">
+    {% blocktrans count n=unposted_nights %}{{ n }} night has not been charged yet.{% plural %}{{ n }} nights have not been charged yet.{% endblocktrans %}
+    {% trans "This is normally done overnight." %}
+  </div>
+{% endif %}
+<div class="card">
+  <div class="card-head">
+    <span class="card-title">
+      {% if admission.is_bill_closed %}{% trans "Final bill" %} {{ admission.bill_number }}{% else %}{% trans "Running bill" %}{% endif %}
+    </span>
+    <div class="toolbar-group">
+      <a class="btn btn-ghost btn-xs" href="{% url 'ipd:bill_print' admission.pk %}" target="_blank">{% trans "Print" %}</a>
+      {% if can_charge and admission.is_in_house %}
+        <form method="post" action="{% url 'ipd:charge_post' admission.pk %}">
+          {% csrf_token %}<button class="btn btn-secondary btn-xs" type="submit">{% trans "Bring up to date" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-wrap">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th>{% trans "Kind" %}</th>
+          <th class="num">{% trans "Price" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Amount" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for c in charges %}
+            <tr {% if c.voided_at %}class="is-struck"{% endif %}>
+              <td class="date-cell">{{ c.charged_on|date:"j M" }}</td>
+              <td>{{ c.description }}{% if c.voided_at %}<br><small>{% trans "struck out" %}: {{ c.void_reason }}</small>{% elif not c.amount %}<br><small class="field-error">{% trans "no price set" %}</small>{% endif %}</td>
+              <td>{{ c.get_kind_display }}</td>
+              <td class="num">{{ c.unit_price }}</td><td class="num">{{ c.quantity }}</td><td class="num">{{ c.amount }}</td>
+              <td>
+                {% if can_void and not c.voided_at %}
+                  <details class="bed-more">
+                    <summary>{% trans "Strike out" %}</summary>
+                    <form method="post" action="{% url 'ipd:charge_void' admission.pk c.pk %}">
+                      {% csrf_token %}
+                      <input type="text" name="reason" class="form-control" required maxlength="200"
+                             aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}">
+                      <button class="btn btn-danger-ghost btn-xs" type="submit">{% trans "Strike out" %}</button>
+                    </form>
+                  </details>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-muted">{% trans "Nothing charged yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="5">{% trans "Total" %}</th><th class="num">{{ total }}</th><th></th></tr></tfoot>
+      </table>
+    </div>
+    <p class="form-hint">{% trans "One bed charge for each midnight in the hospital, at the rate of the bed they were in then." %}</p>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.25rem">
+  {% if can_charge and admission.is_in_house %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Add a charge" %}</span></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'ipd:charge_add' admission.pk %}" novalidate>
+          {% csrf_token %}
+          {% if charge_form.non_field_errors %}<div class="alert alert-error">{{ charge_form.non_field_errors.0 }}</div>{% endif %}
+          {% include "ipd/_fields.html" with fields=charge_form %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Add" %}</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Settling it" %}</span></div>
+    <div class="card-body">
+      {% if perms.billing.view_bill %}
+        {% if money_bill %}
+          <div class="panel-row">
+            <div class="panel-row-text"><a class="panel-row-title" href="{{ money_bill.get_absolute_url }}">{{ money_bill }}</a>
+              <span class="panel-row-note">{% blocktrans with total=money_bill.net paid=money_bill.paid due=money_bill.due %}Total {{ total }}, paid {{ paid }}, owed {{ due }}{% endblocktrans %}</span></div>
+            <span class="badge {{ money_bill.state.css }}">{{ money_bill.state.label }}</span>
+          </div>
+        {% endif %}
+        {% if deposits_held %}<p>{% blocktrans %}{{ deposits_held }} held as a deposit.{% endblocktrans %}</p>{% endif %}
+        <p><a href="{% url 'billing:account' admission.patient_id %}">{% trans "Payments, deposits and insurance" %}</a></p>
+      {% endif %}
+      {% if admission.status == "admitted" %}
+        <p class="text-muted">{% trans "The bill can be closed once a doctor orders the discharge." %}</p>
+      {% elif admission.bill_cleared_at %}
+        <p>{% blocktrans with who=admission.bill_cleared_by.full_name when=admission.bill_cleared_at|date:"j M Y, H:i" note=admission.bill_note %}Cleared by {{ who }}, {{ when }}: {{ note }}{% endblocktrans %}</p>
+      {% elif admission.is_bill_closed %}
+        <p>{% blocktrans with total=admission.bill_total %}Closed at {{ total }}. Waiting for accounts to clear it.{% endblocktrans %}</p>
+        <p class="form-hint">{% trans "Paying it in full clears it by itself." %}</p>
+        {% if can_clear %}
+          <form method="post" action="{% url 'ipd:bill_clear' admission.pk %}" class="table-toolbar">
+            {% csrf_token %}
+            <input type="text" name="note" class="form-control" style="max-width:280px" required maxlength="200"
+                   aria-label="{% trans 'How it was settled' %}" placeholder="{% trans 'who is paying, or who agreed' %}">
+            <button class="btn btn-secondary btn-sm" type="submit">{% trans "Let them go owing" %}</button>
+          </form>
+          <p class="form-hint">{% trans "For somebody leaving before it is paid. The bill is issued and what is left stays owed." %}</p>
+        {% endif %}
+      {% elif admission.status == "leaving" and can_finalise %}
+        {% if unpriced %}
+          <p class="field-error">{% blocktrans count n=unpriced %}{{ n }} line has no price, and will be given away.{% plural %}{{ n }} lines have no price, and will be given away.{% endblocktrans %}
+            {% trans "Strike them out and add them again once the price list is right." %}</p>
+        {% endif %}
+        <form method="post" action="{% url 'ipd:bill_finalise' admission.pk %}">
+          {% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">{% trans "Close the bill" %}</button>
+        </form>
+        <p class="form-hint">{% trans "Anything missing is posted first. After that nothing can be added." %}</p>
+      {% else %}
+        <p class="text-muted">{% trans "Waiting for billing." %}</p>
+      {% endif %}
+      {% if can_finalise and admission.is_bill_closed and admission.status == "leaving" %}
+        <form method="post" action="{% url 'ipd:bill_reopen' admission.pk %}" class="panel-form">
+          {% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% trans "Reopen the bill" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,267 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.ipd.add_admission and not patient.is_deceased %}
+    <a class="btn btn-ghost" href="{% url 'ipd:admit' %}?consultation={{ consultation.pk }}">{% trans "Admit" %}</a>
+  {% endif %}
+  <a class="btn btn-ghost" href="{% url 'emr:print' consultation.pk %}" target="_blank">{% trans "Print" %}</a>
+  {% if prescription %}
+    {% if perms.emr.view_prescription %}<a class="btn btn-ghost" href="{% url 'emr:prescription_print' prescription.pk %}" target="_blank">{% trans "Prescription" %}</a>{% endif %}
+  {% endif %}
+  {% if can_change and consultation.is_editable %}
+    <a class="btn btn-primary" href="{% url 'emr:edit' consultation.pk %}">{% trans "Continue writing" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ patient.full_name }}</h2>
+      <p class="patient-line">
+        <code>{{ patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ patient.age_display }}
+      </p>
+      <p class="patient-line text-muted small">
+        {{ consultation.number }} &middot; {{ consultation.doctor.display_name }}
+        &middot; {{ consultation.seen_at }}
+        <span class="badge {{ consultation.status_class }}">{{ consultation.get_status_display }}</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+{% if consultation.amendment_reason %}
+  <div class="alert alert-info" style="margin-top:1rem">
+    <strong>{% trans "Amended" %}</strong>
+    <pre class="amend-log">{{ consultation.amendment_reason }}</pre>
+  </div>
+{% endif %}
+
+<div class="consult-layout" style="margin-top:1.25rem">
+  <div class="consult-main">
+    <div class="card">
+      <div class="card-body note-read">
+        {% if consultation.chief_complaint %}
+          <h3 class="note-heading">{% trans "Chief complaint" %}</h3>
+          <p>{{ consultation.chief_complaint|linebreaksbr }}</p>
+        {% endif %}
+        {% if consultation.history_present %}
+          <h3 class="note-heading">{% trans "History of the present illness" %}</h3>
+          <p>{{ consultation.history_present|linebreaksbr }}</p>
+        {% endif %}
+        {% if consultation.past_history or consultation.family_history or consultation.personal_history %}
+          <h3 class="note-heading">{% trans "History" %}</h3>
+          {% if consultation.past_history %}<p><strong>{% trans "Past" %}:</strong> {{ consultation.past_history|linebreaksbr }}</p>{% endif %}
+          {% if consultation.family_history %}<p><strong>{% trans "Family" %}:</strong> {{ consultation.family_history|linebreaksbr }}</p>{% endif %}
+          {% if consultation.personal_history %}<p><strong>{% trans "Personal" %}:</strong> {{ consultation.personal_history|linebreaksbr }}</p>{% endif %}
+        {% endif %}
+        {% if consultation.examination %}
+          <h3 class="note-heading">{% trans "Examination" %}</h3>
+          <p>{{ consultation.examination|linebreaksbr }}</p>
+        {% endif %}
+        {% if diagnoses %}
+          <h3 class="note-heading">{% trans "Diagnosis" %}</h3>
+          <ul class="note-list">
+            {% for d in diagnoses %}
+              <li>
+                {% if d.is_primary %}<strong>{{ d.label }}</strong>{% else %}{{ d.label }}{% endif %}
+                <span class="badge badge-muted">{{ d.get_certainty_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if consultation.clinical_note %}<p>{{ consultation.clinical_note|linebreaksbr }}</p>{% endif %}
+        {% if consultation.advice %}
+          <h3 class="note-heading">{% trans "Advice" %}</h3>
+          <p>{{ consultation.advice|linebreaksbr }}</p>
+        {% endif %}
+        {% if consultation.referral_to %}
+          <h3 class="note-heading">{% trans "Referred to" %}</h3>
+          <p>{{ consultation.referral_to }}. {{ consultation.referral_note }}</p>
+        {% endif %}
+        {% if consultation.follow_up_on %}
+          <p class="text-muted">
+            {% trans "Next visit" %}: {{ consultation.follow_up_on }} {{ consultation.follow_up_note }}
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if prescription %}
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Prescription" %} {{ prescription.number }}</span>
+          {% if perms.emr.view_prescription %}<a class="btn btn-ghost btn-xs" href="{% url 'emr:prescription_print' prescription.pk %}" target="_blank">
+            {% trans "Print" %}
+          </a>{% endif %}
+        </div>
+        <div class="card-body">
+          <ol class="rx-list">
+            {% for item in prescription.items.all %}
+              <li class="rx-item">
+                <span class="rx-name">{{ item.written_as }}</span>
+                {% if item.generic_name %}<span class="rx-generic">{{ item.generic_name }}</span>{% endif %}
+                <span class="rx-directions">{{ item.directions }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+          {% if prescription.note %}<p class="text-muted small">{{ prescription.note }}</p>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if investigations %}
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Investigations" %}</span>
+          {% if can_order_lab %}
+            <form method="post" action="{% url 'emr:order_lab' consultation.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary btn-xs" type="submit">{% trans "Send to the laboratory" %}</button>
+            </form>
+          {% endif %}
+          {% if can_order_imaging %}
+            <form method="post" action="{% url 'emr:order_imaging' consultation.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary btn-xs" type="submit">{% trans "Send to imaging" %}</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for inv in investigations %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <span class="panel-row-title">{{ inv.text }}</span>
+                  <span class="panel-row-note">
+                    {{ inv.get_urgency_display }}
+                    {% if inv.lab_order %}
+                      &middot; <a href="{% url 'lab:order_detail' inv.lab_order.pk %}">{{ inv.lab_order.number }}</a>
+                    {% endif %}
+                    {% if inv.imaging_study %}
+                      &middot; <a href="{% url 'radiology:detail' inv.imaging_study.pk %}">{{ inv.imaging_study.number }}</a>
+                    {% endif %}
+                  </span>
+                </div>
+                <span class="badge badge-muted">{{ inv.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if lab_orders %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Laboratory" %}</span></div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for order in lab_orders %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <a class="panel-row-title" href="{% url 'lab:order_detail' order.pk %}">{{ order.number }}</a>
+                  <span class="panel-row-note">{{ order.ordered_at }}</span>
+                </div>
+                <span class="badge {{ order.status_class }}">{{ order.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if imaging_studies %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Imaging" %}</span></div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for study in imaging_studies %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <a class="panel-row-title" href="{% url 'radiology:detail' study.pk %}">{{ study.procedure.name }}</a>
+                  <span class="panel-row-note">{{ study.number }} &middot; {{ study.ordered_at }}</span>
+                </div>
+                <span class="badge {{ study.status_class }}">{{ study.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="consult-side">
+    {% if vitals %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Vitals" %}</span></div>
+        <div class="card-body">
+          {% for v in vitals %}
+            <div class="vital-chips">
+              {% if v.blood_pressure %}<span class="vital-chip {% if v.is_concerning %}is-concerning{% endif %}"><span class="vital-label">{% trans "BP" %}</span>{{ v.blood_pressure }}</span>{% endif %}
+              {% if v.pulse %}<span class="vital-chip"><span class="vital-label">{% trans "Pulse" %}</span>{{ v.pulse }}</span>{% endif %}
+              {% if v.temperature %}<span class="vital-chip"><span class="vital-label">{% trans "Temp" %}</span>{{ v.temperature }}</span>{% endif %}
+              {% if v.spo2 %}<span class="vital-chip"><span class="vital-label">SpO&#8322;</span>{{ v.spo2 }}%</span>{% endif %}
+              {% if v.bmi %}<span class="vital-chip"><span class="vital-label">{% trans "BMI" %}</span>{{ v.bmi }}</span>{% endif %}
+            </div>
+            <p class="text-muted small">{{ v.taken_at }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Certificates" %}</span></div>
+      <div class="card-body">
+        <ul class="panel-list">
+          {% for certificate in certificates %}
+            <li class="panel-row">
+              <div class="panel-row-text">
+                <a class="panel-row-title" href="{% url 'emr:certificate_print' certificate.pk %}" target="_blank">
+                  {{ certificate.get_kind_display }}
+                </a>
+                <span class="panel-row-note">{{ certificate.number }} &middot; {{ certificate.issued_on }}</span>
+              </div>
+            </li>
+          {% empty %}
+            <li class="panel-empty text-muted small">{% trans "None issued." %}</li>
+          {% endfor %}
+        </ul>
+        {% if can_change %}
+          <form method="post" action="{% url 'emr:certificate_add' consultation.pk %}" class="panel-form">
+            {% csrf_token %}
+            {% for field in certificate_form %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              </div>
+            {% endfor %}
+            <button class="btn btn-secondary btn-sm" type="submit">{% trans "Issue" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if can_change and consultation.is_signed %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Amend" %}</span></div>
+        <div class="card-body">
+          <p class="text-muted small">
+            {% trans "A signed note is amended, not rewritten. The reason is kept with it." %}
+          </p>
+          <form method="post" action="{% url 'emr:amend' consultation.pk %}">
+            {% csrf_token %}
+            <div class="form-row">
+              <label class="form-label" for="amend-reason">{% trans "Why" %}</label>
+              <input type="text" id="amend-reason" name="reason" class="form-control" required>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="submit">{% trans "Reopen" %}</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

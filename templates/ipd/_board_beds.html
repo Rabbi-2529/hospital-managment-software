@@ -1,0 +1,95 @@
+{% load i18n %}
+<div class="stat-row" style="margin-top:1.25rem">
+  <div class="card stat-card">
+    <span class="stat-label">{% trans "Occupancy" %}</span>
+    <span class="stat-value">{{ occupancy }}%</span>
+    <span class="stat-note">{% blocktrans count n=bed_count %}{{ n }} bed{% plural %}{{ n }} beds{% endblocktrans %}</span>
+  </div>
+  {% for value, label, count in totals %}
+    {% if count or value != "blocked" %}
+      <div class="card stat-card">
+        <span class="stat-label">{{ label }}</span>
+        <span class="stat-value">{{ count }}</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% for entry in wards %}
+  <div class="card board-ward">
+    <div class="card-head">
+      <span class="card-title">{{ entry.ward.name }}</span>
+      <span class="text-muted small">
+        {{ entry.ward.floor }} &middot; {{ entry.ward.get_gender_display }} &middot;
+        {% blocktrans count n=entry.vacant %}{{ n }} vacant{% plural %}{{ n }} vacant{% endblocktrans %}
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="bed-board">
+        {% for bed in entry.beds %}
+          <div class="bed bed-{{ bed.status }}">
+            <span class="bed-number">{{ bed.room.number }} / {{ bed.number }}</span>
+            <span class="bed-room">{{ bed.bed_type.name }}</span>
+            {% if bed.stay %}
+              <a class="bed-patient" href="{% url 'ipd:detail' bed.stay.admission.pk %}">{{ bed.stay.admission.patient.full_name }}</a>
+              <span class="bed-room">
+                {{ bed.stay.admission.patient.age_display }} &middot; {{ bed.stay.admission.consultant.display_name }}
+              </span>
+              {% if bed.stay.admission.status == "leaving" %}<span class="badge badge-warning">{% trans "leaving" %}</span>{% endif %}
+            {% elif bed.held %}
+              <span class="bed-patient">{{ bed.held.held_for }}</span>
+              <span class="bed-room">
+                {% if bed.held.until < now %}<span class="badge badge-warning">{% trans "time is up" %}</span>
+                {% else %}{% trans "until" %} {{ bed.held.until|date:"j M, H:i" }}{% endif %}
+              </span>
+            {% else %}
+              <span class="bed-room">{{ bed.get_status_display }}</span>
+            {% endif %}
+
+            <div class="bed-actions">
+              {% if can_admit and bed.status == "vacant" %}
+                <a class="btn btn-primary btn-xs" href="{% url 'ipd:admit' %}?bed={{ bed.pk }}">{% trans "Admit here" %}</a>
+              {% elif can_admit and bed.held %}
+                <a class="btn btn-primary btn-xs"
+                   href="{% url 'ipd:admit' %}?bed={{ bed.pk }}{% if bed.held.patient_id %}&amp;patient={{ bed.held.patient_id }}{% endif %}">{% trans "Admit" %}</a>
+              {% endif %}
+              {% if can_manage and bed.status != "occupied" %}
+                <form method="post" action="{% url 'ipd:bed_action' bed.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="ward" value="{{ chosen_ward.pk|default:'' }}">
+                  {% if bed.status == "cleaning" %}
+                    <button class="btn btn-secondary btn-xs" name="action" value="clean">{% trans "Clean and ready" %}</button>
+                  {% elif bed.status == "reserved" %}
+                    <button class="btn btn-ghost btn-xs" name="action" value="release">{% trans "Release" %}</button>
+                  {% elif bed.status == "blocked" %}
+                    <button class="btn btn-ghost btn-xs" name="action" value="unblock">{% trans "Back in service" %}</button>
+                  {% endif %}
+                </form>
+                {% if bed.status == "vacant" %}
+                  <details class="bed-more">
+                    <summary>{% trans "More" %}</summary>
+                    <form method="post" action="{% url 'ipd:bed_action' bed.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="ward" value="{{ chosen_ward.pk|default:'' }}">
+                      <input type="text" name="held_for" class="form-control" placeholder="{% trans 'Hold for' %}"
+                             aria-label="{% trans 'Hold for' %}" maxlength="160" required>
+                      <input type="number" name="hours" class="form-control" value="6" min="1" max="72"
+                             aria-label="{% trans 'Hours' %}">
+                      <button class="btn btn-secondary btn-xs" name="action" value="reserve">{% trans "Hold" %}</button>
+                      <button class="btn btn-danger-ghost btn-xs" name="action" value="block" formnovalidate>{% trans "Out of service" %}</button>
+                    </form>
+                  </details>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="card"><div class="card-body">
+    <p class="text-muted">{% trans "No beds here yet." %}
+      {% if perms.masters.add_bed %}<a href="{% url 'masters:list' slug='beds' %}">{% trans "Add the beds" %}</a>{% endif %}</p>
+  </div></div>
+{% endfor %}

@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <button class="btn btn-primary no-print" type="button" onclick="window.print()">{% trans "Print" %}</button>
+{% endblock %}
+
+{% block content %}
+<p class="text-muted small no-print">
+  {% trans "Print this on a card. The QR holds the registration number only -- not the patient's name or phone -- so a card left on a desk gives nothing away." %}
+</p>
+
+<div class="printable">
+  <div class="patient-card">
+    <div class="patient-card-head">
+      {% if branding.logo_light %}
+        <img class="patient-card-logo" src="{{ branding.logo_light.url }}" alt="">
+      {% endif %}
+      <div>
+        <p class="patient-card-hospital">{{ branding.site_name|default:request.tenant.name }}</p>
+        {% comment %}
+        A single-site hospital names its main branch after itself, so printing both
+        just says the same thing twice on a card with very little room on it.
+        {% endcomment %}
+        {% if patient.branch.name != branding.site_name and patient.branch.name != request.tenant.name %}
+          <p class="patient-card-branch">{{ patient.branch.name }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="patient-card-body">
+      <div class="patient-card-photo">
+        {% if patient.photo %}
+          <img src="{{ patient.photo.url }}" alt="">
+        {% else %}
+          <span class="patient-initial">{{ patient.full_name|first|upper }}</span>
+        {% endif %}
+      </div>
+      <dl class="patient-card-facts">
+        <dt>{% trans "Name" %}</dt><dd>{{ patient.full_name }}</dd>
+        <dt>{% trans "MRN" %}</dt><dd><strong>{{ patient.mrn }}</strong></dd>
+        <dt>{% trans "Gender / age" %}</dt><dd>{{ patient.get_gender_display }} / {{ patient.age_display }}</dd>
+        {% if patient.blood_group != 'unknown' %}
+          <dt>{% trans "Blood group" %}</dt><dd>{{ patient.get_blood_group_display }}</dd>
+        {% endif %}
+        <dt>{% trans "Registered" %}</dt><dd>{{ patient.registered_on }}</dd>
+      </dl>
+      <div class="patient-card-qr">
+        <img src="{% url 'patients:qr' patient.pk %}" alt="{% trans 'QR code for this patient' %}">
+        <p class="patient-card-mrn">{{ patient.mrn }}</p>
+      </div>
+    </div>
+
+    {% if patient.critical_allergies %}
+      <p class="patient-card-warning">
+        {% trans "Allergic to" %}:
+        {% for allergy in patient.critical_allergies %}{{ allergy.substance }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

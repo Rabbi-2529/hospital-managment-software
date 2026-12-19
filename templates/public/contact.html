@@ -1,0 +1,24 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Book a demo" %}{% endblock %}
+
+{% block content %}
+<section class="section narrow">
+  <h1>{% trans "See it on your own data" %}</h1>
+  <p class="lead">{% trans "Tell us a little about your hospital and we will walk you through it." %}</p>
+
+  <form method="post" novalidate class="stacked-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary btn-lg" type="submit">{% trans "Request a demo" %}</button>
+  </form>
+</section>
+{% endblock %}

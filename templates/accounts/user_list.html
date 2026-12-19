@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.accounts.add_user %}
+    <a class="btn btn-primary" href="{% url 'accounts:user_add' %}">{% trans "Add staff member" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="table-toolbar">
+      <div class="spacer"></div>
+      <a class="btn btn-secondary btn-sm" href="#" id="export-staff">{% trans "Export CSV" %}</a>
+    </div>
+    <table class="table" id="staff-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>{% trans "Name" %}</th><th>{% trans "Email" %}</th><th>{% trans "Phone" %}</th>
+          <th>{% trans "Roles" %}</th><th>{% trans "Status" %}</th><th></th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#staff-table", {
+    url: "{% url 'accounts:user_table' %}",
+    exportButton: "#export-staff",
+    columns: [
+      { data: "full_name" },
+      { data: "email" },
+      { data: "phone", defaultContent: "" },
+      { data: "roles", orderable: false, searchable: false },
+      { data: "is_active", searchable: false },
+      { data: "actions", orderable: false, searchable: false, className: "text-end" }
+    ]
+  });
+</script>
+{% endblock %}

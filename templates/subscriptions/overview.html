@@ -1,0 +1,120 @@
+{% extends "dashboard/base.html" %}
+{% load i18n humanize %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{% trans "Your plan" %}</h2>
+      <span class="badge {{ tenant.access_badge_class }}">{{ tenant.access_label }}</span>
+    </div>
+    <div class="card-body">
+      {% if plan %}
+        <p class="lead-figure">{{ plan.name }}</p>
+        <p class="muted">{{ plan.tagline }}</p>
+        <dl class="detail-list">
+          <dt>{% trans "Price" %}</dt><dd>{{ plan.price }} {{ plan.currency }} / {{ plan.get_period_display|lower }}</dd>
+          {% if tenant.access_ends_on %}
+            <dt>{% trans "Runs until" %}</dt><dd>{{ tenant.access_ends_on|date:"d M Y" }}</dd>
+          {% endif %}
+          {% if tenant.days_remaining is not None %}
+            <dt>{% trans "Days left" %}</dt><dd>{{ tenant.days_remaining }}</dd>
+          {% endif %}
+        </dl>
+      {% else %}
+        <p class="muted">{% trans "No plan yet. Talk to us and we will set one up." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "What you are using" %}</h2></div>
+    <div class="card-body">
+      <table class="table table-plain">
+        <tbody>
+        {% for row in usage %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td class="text-end">
+              {% if row.pending %}<span class="muted">&mdash;</span>
+              {% else %}{{ row.used }}{% if not row.unlimited %} / {{ row.limit }}{% endif %}{% endif %}
+            </td>
+            <td style="width:40%">
+              {% if row.percent is not None %}
+                <div class="meter{% if row.over %} meter-over{% endif %}">
+                  <span style="width: {{ row.percent }}%"></span>
+                </div>
+              {% elif row.unlimited %}
+                <span class="muted">{% trans "Unlimited" %}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if outstanding %}
+<div class="alert alert-warning">
+  {% blocktrans count counter=outstanding|length %}You have {{ counter }} unpaid invoice.{% plural %}You have {{ counter }} unpaid invoices.{% endblocktrans %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Invoices" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Invoice" %}</th><th>{% trans "Period" %}</th><th>{% trans "Due" %}</th>
+          <th class="text-end">{% trans "Total" %}</th><th class="text-end">{% trans "Balance" %}</th>
+          <th>{% trans "Status" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for invoice in invoices %}
+        <tr>
+          <td><a href="{% url 'subscription:invoice_detail' invoice.pk %}">{{ invoice.number }}</a></td>
+          <td>{{ invoice.period_start|date:"d M" }} &ndash; {{ invoice.period_end|date:"d M Y" }}</td>
+          <td>{{ invoice.due_on|date:"d M Y" }}</td>
+          <td class="text-end">{{ invoice.total }}</td>
+          <td class="text-end">{{ invoice.balance }}</td>
+          <td><span class="badge">{{ invoice.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">{% trans "Nothing invoiced yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Modules you have" %}</h2></div>
+    <div class="card-body">
+      {% for key in modules %}<span class="chip">{{ key }}</span>{% empty %}
+        <p class="muted">{% trans "No modules enabled yet." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "History" %}</h2></div>
+    <div class="card-body">
+      <ul class="timeline">
+      {% for event in events %}
+        <li>
+          <span class="timeline-when">{{ event.created_at|date:"d M Y" }}</span>
+          <span class="timeline-what">{{ event.summary }}</span>
+        </li>
+      {% empty %}
+        <li class="muted">{% trans "Nothing yet." %}</li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

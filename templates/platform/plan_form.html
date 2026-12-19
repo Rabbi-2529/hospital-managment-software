@@ -1,0 +1,41 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  {% for label, names in form.GROUPS %}
+    <div class="card">
+      <div class="card-head"><h2 class="card-title">{{ label }}</h2></div>
+      <div class="card-body form-grid">
+        {% for field in form %}
+          {% if field.name in names %}
+            <div class="form-row">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{{ form.modules.label }}</h2></div>
+    <div class="card-body">
+      <p class="muted">{{ form.modules.help_text }}</p>
+      <div class="checkbox-grid">{{ form.modules }}</div>
+      {% for error in form.modules.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% trans "Save plan" %}</button>
+    <a class="btn btn-ghost" href="{% url 'platform:plan_list' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'emergency:register' %}">{% trans "Casualty register" %}</a>
+  {% if can_add %}<a class="btn btn-danger" href="{% url 'emergency:add' %}">{% trans "Somebody has arrived" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div id="er-board" data-url="{% url 'emergency:board_now' %}">{% include "emergency/_board.html" %}</div>
+<p class="form-hint" id="er-state" data-stale="{% trans 'Not updating. Check the connection.' %}" data-fresh="{% trans 'Updates by itself' %}">{% trans "Updates by itself" %}</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var box = document.getElementById("er-board");
+    var state = document.getElementById("er-state");
+    function busy() { return document.hidden || box.contains(document.activeElement); }
+    setInterval(function () {
+      if (busy()) return;
+      fetch(box.dataset.url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (response) {
+          // A session that ended answers with the sign-in page, and 200.
+          if (!response.ok || response.redirected) throw new Error("stale");
+          return response.text();
+        })
+        .then(function (html) {
+          if (!busy()) box.innerHTML = html;
+          state.textContent = state.dataset.fresh;
+          state.classList.remove("field-error");
+        })
+        .catch(function () {
+          state.textContent = state.dataset.stale;
+          state.classList.add("field-error");
+        });
+    }, 20000);
+  })();
+</script>
+{% endblock %}

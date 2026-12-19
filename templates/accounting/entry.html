@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <dl class="books-facts">
+    <dt>{% trans "Date" %}</dt><dd>{{ entry.date|date:"j M Y" }}</dd>
+    <dt>{% trans "What it is" %}</dt><dd>{{ entry.memo|default:"--" }}</dd>
+    <dt>{% trans "Posted by" %}</dt><dd>{{ entry.source_name }}{% if entry.source_label %} {{ entry.source_label }}{% endif %}</dd>
+    {% if entry.made_by %}<dt>{% trans "Who" %}</dt><dd>{{ entry.made_by.get_full_name|default:entry.made_by }}</dd>{% endif %}
+  </dl>
+  <div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Account" %}</th><th class="num">{% trans "Debit" %}</th><th class="num">{% trans "Credit" %}</th></tr></thead>
+    <tbody>{% for line in entry.lines.all %}<tr><td class="{% if line.credit %}books-credit{% endif %}"><a href="{{ line.account.get_absolute_url }}">{{ line.account }}</a></td><td class="num">{% if line.debit %}{{ line.debit|floatformat:2 }}{% endif %}</td><td class="num">{% if line.credit %}{{ line.credit|floatformat:2 }}{% endif %}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr class="books-carried"><td>{% trans "Total" %}</td><td class="num">{{ entry.total|floatformat:2 }}</td><td class="num">{{ entry.total|floatformat:2 }}</td></tr></tfoot>
+  </table></div>
+  {% if not entry.is_manual %}<p class="form-hint">{% trans "Posted by itself from the document. It changes when the document does, and cannot be changed here." %}</p>{% endif %}
+</div></div>
+{% endblock %}

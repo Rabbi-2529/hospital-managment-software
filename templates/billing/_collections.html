@@ -1,0 +1,8 @@
+{% load i18n %}
+<table class="{{ table_class }}">
+  <thead><tr><th>{% trans "Paid by" %}</th><th class="num">{% trans "Bills" %}</th><th class="num">{% trans "Deposits" %}</th><th class="num">{% trans "Pharmacy till" %}</th><th class="num">{% trans "Given back" %}</th><th class="num">{% trans "Kept" %}</th></tr></thead>
+  <tbody>
+    {% for row in book.rows %}<tr><td>{{ row.mode }}</td><td class="num">{{ row.bills }}</td><td class="num">{{ row.deposits }}</td><td class="num">{{ row.pharmacy }}</td><td class="num">{{ row.refunds }}</td><td class="num">{{ row.net }}</td></tr>{% empty %}<tr><td colspan="6">{% trans "Nothing taken." %}</td></tr>{% endfor %}
+  </tbody>
+  {% if book.rows %}<tfoot><tr><th>{% trans "Total" %}</th><th class="num">{{ book.total.bills }}</th><th class="num">{{ book.total.deposits }}</th><th class="num">{{ book.total.pharmacy }}</th><th class="num">{{ book.total.refunds }}</th><th class="num">{{ book.total.net }}</th></tr></tfoot>{% endif %}
+</table>

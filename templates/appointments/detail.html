@@ -1,0 +1,124 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{{ appointment.patient.get_absolute_url }}">{% trans "Patient record" %}</a>
+  <a class="btn btn-ghost" href="{% url 'appointments:doctor_day' appointment.doctor.pk %}?day={{ appointment.day|date:'Y-m-d' }}">
+    {% trans "That day's clinic" %}
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">{% trans "Appointment" %}</span>
+      <span class="badge {{ appointment.status_class }}">{{ appointment.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt>
+        <dd><a href="{{ appointment.patient.get_absolute_url }}">{{ appointment.patient.full_name }}</a>
+            <code>{{ appointment.patient.mrn }}</code></dd>
+        <dt>{% trans "Doctor" %}</dt><dd>{{ appointment.doctor.display_name }}</dd>
+        <dt>{% trans "When" %}</dt><dd>{{ appointment.start_at }}</dd>
+        <dt>{% trans "Branch" %}</dt><dd>{{ appointment.branch.name }}</dd>
+        <dt>{% trans "Kind" %}</dt><dd>{{ appointment.get_visit_kind_display }}</dd>
+        <dt>{% trans "Fee" %}</dt><dd>{{ appointment.fee }}{% if perms.billing.view_bill %} <a href="{% url 'billing:account' appointment.patient_id %}">{% trans "Bill it" %}</a>{% endif %}</dd>
+        <dt>{% trans "Booked" %}</dt>
+        <dd>{{ appointment.get_source_display }}{% if appointment.booked_by %} &middot; {{ appointment.booked_by.full_name }}{% endif %}</dd>
+        {% if appointment.token_no %}<dt>{% trans "Token" %}</dt><dd><strong>{{ appointment.token_no }}</strong></dd>{% endif %}
+        {% if appointment.reason %}<dt>{% trans "Reason" %}</dt><dd>{{ appointment.reason }}</dd>{% endif %}
+        {% if appointment.waited_minutes is not None %}
+          <dt>{% trans "Waited" %}</dt><dd>{{ appointment.waited_minutes }} {% trans "minutes" %}</dd>
+        {% endif %}
+        {% if appointment.cancel_reason %}
+          <dt>{% trans "Cancelled" %}</dt><dd>{{ appointment.cancel_reason }}</dd>
+        {% endif %}
+      </dl>
+      {% if appointment.note %}<p class="text-muted small">{{ appointment.note|linebreaksbr }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "What happens next" %}</span></div>
+    <div class="card-body">
+      {% if can_change and not appointment.is_closed %}
+        <div class="button-row">
+          {% if appointment.status == "booked" or appointment.status == "confirmed" %}
+            {% include "appointments/_queue_button.html" with a=appointment action="check-in" label=_("Check in") style="btn-primary" %}
+            {% include "appointments/_queue_button.html" with a=appointment action="no-show" label=_("Did not attend") style="btn-ghost" %}
+          {% elif appointment.status == "checked_in" %}
+            {% include "appointments/_queue_button.html" with a=appointment action="call" label=_("Call in") style="btn-primary" %}
+          {% elif appointment.status == "called" %}
+            {% include "appointments/_queue_button.html" with a=appointment action="start" label=_("Start the consultation") style="btn-primary" %}
+          {% elif appointment.status == "in_consultation" %}
+            {% include "appointments/_queue_button.html" with a=appointment action="complete" label=_("Mark as seen") style="btn-primary" %}
+          {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'appointments:cancel' appointment.pk %}" class="panel-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <label class="form-label" for="{{ cancel_form.reason.id_for_label }}">{{ cancel_form.reason.label }}</label>
+            {{ cancel_form.reason }}
+          </div>
+          <button class="btn btn-danger btn-sm" type="submit">{% trans "Cancel the appointment" %}</button>
+        </form>
+      {% else %}
+        <p class="text-muted">{% trans "Nothing further to do." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Reminders" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for reminder in reminders %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">
+                {{ reminder.get_channel_display }} &rarr; {{ reminder.to }}
+                <span class="badge {% if reminder.state == 'sent' %}badge-success{% elif reminder.state == 'failed' %}badge-danger{% else %}badge-muted{% endif %}">
+                  {{ reminder.get_state_display }}
+                </span>
+              </span>
+              <span class="panel-row-note">{{ reminder.send_at }}{% if reminder.error %} &middot; {{ reminder.error }}{% endif %}</span>
+            </div>
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">
+            {% trans "None queued — the patient has no phone or email on file, or the appointment is too soon." %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Follow-ups" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for f in followups %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title"><a href="{{ f.get_absolute_url }}">{{ f.start_at }}</a></span>
+              <span class="panel-row-note">{{ f.get_status_display }}</span>
+            </div>
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">{% trans "No return visit booked." %}</li>
+        {% endfor %}
+      </ul>
+      {% if appointment.follows %}
+        <p class="form-hint">
+          {% trans "Follows on from" %} <a href="{{ appointment.follows.get_absolute_url }}">{{ appointment.follows.start_at|date }}</a>
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

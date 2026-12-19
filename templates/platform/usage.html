@@ -1,0 +1,41 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if over_limit %}
+  <div class="alert alert-warning">
+    {% blocktrans count counter=over_limit|length %}{{ counter }} hospital is over a limit on its plan.{% plural %}{{ counter }} hospitals are over a limit on their plan.{% endblocktrans %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Usage against plan" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr>
+        <th>{% trans "Hospital" %}</th><th>{% trans "Plan" %}</th>
+        {% for cell in rows.0.usage %}<th>{{ cell.label }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><a href="{% url 'platform:tenant_detail' row.tenant.pk %}">{{ row.tenant.name }}</a></td>
+          <td>{{ row.tenant.plan.name|default:"--" }}</td>
+          {% for cell in row.usage %}
+            <td class="{% if cell.over %}over-limit{% endif %}">
+              {% if cell.pending %}<span class="muted">&mdash;</span>
+              {% else %}{{ cell.used }}{% if not cell.unlimited %} / {{ cell.limit }}{% endif %}{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td class="muted">{% trans "No hospitals yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">
+      {% trans "A dash means the module that counts it has not been built yet -- better than a confident zero." %}
+    </p>
+  </div>
+</div>
+{% endblock %}

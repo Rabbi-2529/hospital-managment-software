@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" class="table-toolbar">
+      <input type="search" name="q" value="{{ q }}" class="form-control"
+             placeholder="{% trans 'Name, speciality or department' %}" style="max-width:320px">
+      <button class="btn btn-secondary btn-sm" type="submit">{% trans "Search" %}</button>
+    </form>
+  </div>
+</div>
+
+<div class="doctor-cards">
+  {% for doctor in doctors %}
+    <div class="card doctor-card">
+      <div class="card-body">
+        <div class="doctor-card-head">
+          <div class="patient-avatar">
+            {% if doctor.photo %}<img src="{{ doctor.photo.url }}" alt="">
+            {% else %}<span class="patient-initial">{{ doctor.user.full_name|first|upper }}</span>{% endif %}
+          </div>
+          <div>
+            <p class="doctor-card-name">{{ doctor.display_name }}</p>
+            <p class="doctor-card-sub">{{ doctor.qualifications }}</p>
+            <p class="doctor-card-sub">{{ doctor.speciality_names }}</p>
+          </div>
+        </div>
+        {% if doctor.bio %}<p class="doctor-card-bio">{{ doctor.bio|truncatewords:40 }}</p>{% endif %}
+        <ul class="doctor-card-hours">
+          {% for session in doctor.availability.all %}
+            {% if session.is_active %}
+              <li>{{ session.get_weekday_display }} {{ session.starts_at|time:"H:i" }}&ndash;{{ session.ends_at|time:"H:i" }}
+                <span class="text-muted">{{ session.branch.name }}</span></li>
+            {% endif %}
+          {% empty %}
+            <li class="text-muted">{% trans "No clinic hours published." %}</li>
+          {% endfor %}
+        </ul>
+        {% if perms.appointments.add_appointment %}
+          <a class="btn btn-primary btn-sm" href="{% url 'appointments:book' %}?doctor={{ doctor.pk }}">{% trans "Book" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="card"><div class="card-body">
+      <p class="text-muted">
+        {% trans "No doctor is published yet. Tick “show on the public site” on a doctor's profile." %}
+      </p>
+    </div></div>
+  {% endfor %}
+</div>
+{% endblock %}

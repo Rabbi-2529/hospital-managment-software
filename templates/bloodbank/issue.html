@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if not issue.returned_at %}<a class="btn btn-primary" href="{% url 'bloodbank:issue_print' issue.pk %}" target="_blank">{% trans "Print the slip" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ issue.unit }}</span><span class="badge {{ issue.status_class }}">{{ issue.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Patient" %}</dt><dd>{{ row.patient.full_name }} ({{ row.patient.mrn }}), {{ row.get_blood_group_display }}</dd>
+      <dt>{% trans "Request" %}</dt><dd>{% if perms.bloodbank.view_bloodrequest %}<a href="{{ row.get_absolute_url }}">{{ row.number }}</a>{% else %}{{ row.number }}{% endif %}</dd>
+      <dt>{% trans "Issued" %}</dt><dd>{{ issue.issued_at|date:"j M Y, H:i" }}{% if issue.issued_by %}, {{ issue.issued_by.full_name }}{% endif %}</dd>
+      <dt>{% trans "Taken by" %}</dt><dd>{{ issue.taken_by }}</dd>
+      <dt>{% trans "Cross-match" %}</dt><dd>{% if issue.match %}{% trans "Compatible" %}, {{ issue.match.tested_at|date:"j M Y, H:i" }}{% elif issue.unmatched_reason %}{% blocktrans with why=issue.unmatched_reason %}Not done: {{ why }}{% endblocktrans %}{% else %}{% trans "Not needed for this component" %}{% endif %}</dd>
+      <dt>{% trans "Charge" %}</dt><dd>{{ issue.charge }}</dd>
+      {% if issue.returned_at %}<dt>{% trans "Brought back" %}</dt><dd>{{ issue.returned_at|date:"j M Y, H:i" }}. {{ issue.return_reason }}</dd>{% endif %}
+      {% if issue.reaction_at %}<dt>{% trans "Reaction" %}</dt><dd>{{ issue.reaction|linebreaksbr }} <span class="text-muted small">{{ issue.reaction_at|date:"j M Y, H:i" }}{% if issue.reaction_by %}, {{ issue.reaction_by.full_name }}{% endif %}</span></dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if not issue.returned_at and not issue.reaction_at %}
+    {% if "reaction" in may %}{% trans "The patient reacted to it" as title %}{% trans "Report it" as button %}{% trans "Stop the transfusion first. Keep the bag and send it back with a fresh sample." as hint %}
+      {% include "core/_action.html" with name="reaction" form=reaction_form style="btn-danger" %}{% endif %}
+    {% if "back" in may %}{% trans "It was not used" as title %}{% trans "Take it back" as button %}
+      {% include "core/_action.html" with name="back" form=back_form hint=back_hint style="btn-secondary" %}{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

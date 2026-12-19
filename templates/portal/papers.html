@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}<section class="card"><div class="card-body">{% include "portal/_papers.html" %}</div></section>
+<p class="form-hint">{% trans "Open one and press Print to keep it as a PDF." %}</p>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if order.status == "draft" %}<p class="sheet-draft">{% trans "DRAFT" %}</p>{% elif order.status == "cancelled" %}<p class="sheet-draft">{% trans "CANCELLED" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Purchase order" %} {{ order.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "To" %}</span>{{ order.supplier }}</div>
+  <div><span class="sheet-label">{% trans "Date" %}</span>{{ order.ordered_on|date:"j F Y" }}</div>
+  <div><span class="sheet-label">{% trans "Deliver to" %}</span>{{ order.store }}, {{ order.store.branch }}</div>
+  {% if order.expected_on %}<div><span class="sheet-label">{% trans "By" %}</span>{{ order.expected_on|date:"j F Y" }}</div>{% endif %}
+</section>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Medicine" %}</th><th>{% trans "Maker" %}</th><th class="num">{% trans "Packs" %}</th><th class="num">{% trans "In a pack" %}</th><th class="num">{% trans "Pack cost" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>
+    {% for line in order.lines.all %}<tr><td>{{ line.medicine.full_label }}</td><td>{{ line.medicine.manufacturer }}</td><td class="num">{{ line.packs }}</td><td class="num">{{ line.pack_size }}</td><td class="num">{{ line.pack_cost }}</td><td class="num">{{ line.amount }}</td></tr>{% endfor %}
+    <tr><th colspan="5">{% trans "Total" %}</th><th class="num sheet-value">{{ order.total }}</th></tr>
+  </tbody>
+</table>
+{% if order.note %}<p class="sheet-note">{{ order.note }}</p>{% endif %}
+<footer class="sheet-foot"><div class="sheet-sign"><p class="sheet-sign-line">{{ order.raised_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Pharmacy" %}</p></div></footer>
+{% endblock %}

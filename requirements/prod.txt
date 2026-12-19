@@ -1,0 +1,7 @@
+-r base.txt
+
+gunicorn>=22.0
+
+# Pick ONE database driver to match DATABASE_URL:
+psycopg[binary]>=3.1
+# mysqlclient>=2.2

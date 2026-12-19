@@ -1,0 +1,13 @@
+{% load i18n %}
+<tr data-line>
+  {% for field in line.visible_fields %}
+    {% if field.name != "DELETE" %}
+      <td>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}</td>
+    {% endif %}
+  {% endfor %}
+  <td>
+    {% for field in line.hidden_fields %}{{ field }}{% endfor %}
+    <span hidden>{{ line.DELETE }}</span>
+    <button class="btn btn-ghost btn-xs" data-line-remove type="button" aria-label="{% trans 'Take this line off' %}">&times;</button>
+  </td>
+</tr>

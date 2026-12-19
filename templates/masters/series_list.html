@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_change %}<a class="btn btn-primary" href="{% url 'masters:series_add' %}">{% trans "New series" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <p class="text-muted small">
+      {% trans "Numbers are handed out one at a time with the row locked, so two people registering a patient at the same moment cannot be given the same number. A branch series wins over the group's." %}
+    </p>
+    <table class="table table-plain">
+      <thead>
+        <tr><th>{% trans "Document" %}</th><th>{% trans "Branch" %}</th><th>{% trans "Next" %}</th>
+            <th>{% trans "Restarts" %}</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for row in series %}
+          <tr>
+            <td>{{ row.get_key_display }}</td>
+            <td>{{ row.branch.name|default:"All branches" }}</td>
+            <td><code>{{ row.peek }}</code></td>
+            <td>{{ row.get_reset_cycle_display }}</td>
+            <td class="text-end">
+              {% if can_change %}<a class="btn btn-ghost btn-xs" href="{% url 'masters:series_edit' pk=row.pk %}">{% trans "Edit" %}</a>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">{% trans "Nothing set up yet. One is created automatically the first time a number is needed." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

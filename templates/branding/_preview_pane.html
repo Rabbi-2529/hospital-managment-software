@@ -1,0 +1,70 @@
+{% load i18n %}
+{% comment %}
+  A miniature of the real UI. It is scoped by [data-theme-preview], so the editor can
+  repaint it live by setting the same custom properties the real page uses.
+  Django only supports {# #} on a single line -- spanning lines renders it to the page.
+{% endcomment %}
+<div class="card preview-pane" data-theme-preview
+     style="--primary:{{ tokens.primary }};--primary-hover:{{ tokens.primary_hover }};--primary-subtle:{{ tokens.primary_subtle }};--primary-rgb:{{ tokens.primary|hex_to_rgb }};--surface-bg:{{ tokens.surface_bg }};--surface-alt-bg:{{ tokens.surface_alt_bg }};--border-color:{{ tokens.border_color }};--text-primary:{{ tokens.text_primary }};--text-muted:{{ tokens.text_muted }};--text-inverse:{{ tokens.text_inverse }};--sidebar-bg:{{ tokens.sidebar_bg }};--sidebar-text:{{ tokens.sidebar_text }};--sidebar-active-bg:{{ tokens.sidebar_active_bg }};--sidebar-active-text:{{ tokens.sidebar_active_text }};--topbar-bg:{{ tokens.topbar_bg }};--topbar-text:{{ tokens.topbar_text }};--radius:{{ tokens.border_radius }}rem;--fs-base:{{ tokens.font_size_base }}rem;background:var(--surface-bg);color:var(--text-primary)">
+  <div class="card-head"><h3>{% trans "Live preview" %}</h3></div>
+  <div class="card-body" style="display:flex;flex-direction:column;gap:.85rem">
+
+    <div style="display:flex;border:1px solid var(--border-color);border-radius:var(--radius);overflow:hidden;min-height:132px">
+      <div style="width:92px;background:var(--sidebar-bg);padding:.6rem .45rem;display:flex;flex-direction:column;gap:.3rem">
+        <div style="height:22px;border-radius:4px;background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-size:.6rem;display:flex;align-items:center;padding:0 .4rem">{% trans "Patients" %}</div>
+        <div style="height:18px;border-radius:4px;color:var(--sidebar-text);font-size:.6rem;display:flex;align-items:center;padding:0 .4rem">{% trans "Wards" %}</div>
+        <div style="height:18px;border-radius:4px;color:var(--sidebar-text);font-size:.6rem;display:flex;align-items:center;padding:0 .4rem">{% trans "Billing" %}</div>
+      </div>
+      <div style="flex:1;background:var(--surface-bg)">
+        <div style="background:var(--topbar-bg);color:var(--topbar-text);padding:.4rem .6rem;font-size:.68rem;border-bottom:1px solid var(--border-color)">
+          {{ brand.short_name|default:"Hospital" }}
+        </div>
+        <div style="padding:.6rem;display:flex;gap:.4rem;flex-wrap:wrap">
+          <span style="background:var(--primary);color:var(--text-inverse);border-radius:var(--radius);padding:.2rem .6rem;font-size:.7rem">{% trans "Primary" %}</span>
+          <span style="border:1px solid var(--primary);color:var(--primary);border-radius:var(--radius);padding:.2rem .6rem;font-size:.7rem">{% trans "Outline" %}</span>
+          <span style="background:var(--primary-subtle);color:var(--primary-hover);border-radius:999px;padding:.2rem .6rem;font-size:.7rem">{% trans "Chip" %}</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <table style="width:100%;border-collapse:collapse;font-size:.74rem">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:.35rem .5rem;background:var(--surface-alt-bg);color:var(--text-muted);border-bottom:1px solid var(--border-color);font-size:.66rem;text-transform:uppercase">{% trans "MRN" %}</th>
+            <th style="text-align:left;padding:.35rem .5rem;background:var(--surface-alt-bg);color:var(--text-muted);border-bottom:1px solid var(--border-color);font-size:.66rem;text-transform:uppercase">{% trans "Patient" %}</th>
+            <th style="text-align:left;padding:.35rem .5rem;background:var(--surface-alt-bg);color:var(--text-muted);border-bottom:1px solid var(--border-color);font-size:.66rem;text-transform:uppercase">{% trans "Status" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color)">MRN-0001</td>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color)">Rahim Uddin</td>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color);color:{{ tokens.success }}">{% trans "Admitted" %}</td>
+          </tr>
+          <tr>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color)">MRN-0002</td>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color)">Ayesha Khan</td>
+            <td style="padding:.35rem .5rem;border-bottom:1px solid var(--border-color);color:{{ tokens.warning }}">{% trans "Waiting" %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:.3rem;align-items:flex-end;height:54px">
+      {% for h in "34567" %}
+        <div style="flex:1;background:var(--primary);border-radius:3px 3px 0 0;height:{{ forloop.counter0|add:3 }}0%"></div>
+      {% endfor %}
+      <div style="flex:1;background:{{ tokens.info }};border-radius:3px 3px 0 0;height:45%"></div>
+      <div style="flex:1;background:{{ tokens.accent }};border-radius:3px 3px 0 0;height:70%"></div>
+    </div>
+
+    <div class="swatch-row">
+      <span class="swatch" style="background:{{ tokens.success }}" title="{% trans 'Success' %}"></span>
+      <span class="swatch" style="background:{{ tokens.info }}" title="{% trans 'Info' %}"></span>
+      <span class="swatch" style="background:{{ tokens.warning }}" title="{% trans 'Warning' %}"></span>
+      <span class="swatch" style="background:{{ tokens.danger }}" title="{% trans 'Danger' %}"></span>
+      <span class="swatch" style="background:{{ tokens.accent }}" title="{% trans 'Accent' %}"></span>
+    </div>
+  </div>
+</div>

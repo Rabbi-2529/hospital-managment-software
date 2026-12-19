@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if perms.inventory.add_requisition %}<a class="btn btn-primary" href="{% url 'inventory:requisition_add' %}">{% trans "Ask for something" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'mine' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=mine">{% trans "Mine" %}</a>
+    <a class="btn btn-sm {% if show == 'approve' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=approve">{% trans "To approve" %}</a>
+    <a class="btn btn-sm {% if show == 'issue' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=issue">{% trans "To hand over" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="requisition-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Asked" %}</th><th>{% trans "For" %}</th><th>{% trans "By" %}</th><th>{% trans "Needed by" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#requisition-table", {
+    url: "{% url 'inventory:requisitions_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "asked_at" }, { data: "department" }, { data: "asked_by", defaultContent: "" },
+      { data: "needed_by", searchable: false, defaultContent: "" }, { data: "status", searchable: false, render: HMS.badge },
+      { data: "actions", orderable: false, searchable: false, className: "text-end",
+        render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% load i18n %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Diet" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for d in diets %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ d.get_kind_display }}{% if not d.ended_at %} <span class="badge badge-success">{% trans "now" %}</span>{% endif %}</span>
+              <span class="panel-row-note">{{ d.started_at|date:"j M, H:i" }}{% if d.ended_at %} &ndash; {{ d.ended_at|date:"j M, H:i" }}{% endif %}
+                {% if d.instructions %}&middot; {{ d.instructions }}{% endif %}</span>
+            </div>
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">{% trans "No diet ordered." %}</li>
+        {% endfor %}
+      </ul>
+      {% if admission.is_in_house and perms.ipd.add_dietorder %}
+        <form method="post" action="{% url 'ipd:diet_add' admission.pk %}" class="panel-form" novalidate>
+          {% csrf_token %}
+          {% if diet_form.non_field_errors %}<div class="alert alert-error">{{ diet_form.non_field_errors.0 }}</div>{% endif %}
+          {% include "ipd/_fields.html" with fields=diet_form %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Change the diet" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Consent" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for c in consents %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ c.title }}
+                {% if c.is_refused %}<span class="badge badge-danger">{% trans "refused" %}</span>
+                {% elif c.signed_at %}<span class="badge badge-success">{% trans "signed" %}</span>
+                {% else %}<span class="badge badge-warning">{% trans "not signed yet" %}</span>{% endif %}
+              </span>
+              <span class="panel-row-note">
+                <a href="{% url 'ipd:consent_print' admission.pk c.pk %}" target="_blank">{% trans "Print" %}</a>
+                {% if c.signed_at %}&middot; {{ c.signed_by_name }}{% if c.signed_by_relation %} ({{ c.signed_by_relation }}){% endif %},
+                  {% trans "witness" %} {{ c.witness_name }}, {{ c.signed_at|date:"j M, H:i" }}{% endif %}
+                {% if c.scan %}&middot; <a href="{% url 'ipd:consent_scan' admission.pk c.pk %}" target="_blank">{% trans "signed copy" %}</a>{% endif %}
+              </span>
+            </div>
+            {% if not c.signed_at and perms.ipd.change_consentform %}
+              <details class="bed-more">
+                <summary>{% trans "It came back" %}</summary>
+                <form method="post" action="{% url 'ipd:consent_answer' admission.pk c.pk %}" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <input type="text" name="signed_by_name" class="form-control" required maxlength="150"
+                         aria-label="{% trans 'Signed by' %}" placeholder="{% trans 'signed by' %}">
+                  <input type="text" name="signed_by_relation" class="form-control" maxlength="60"
+                         aria-label="{% trans 'Relationship' %}" placeholder="{% trans 'self, father, wife' %}">
+                  <input type="text" name="witness_name" class="form-control" required maxlength="150"
+                         aria-label="{% trans 'Witness' %}" placeholder="{% trans 'witness' %}">
+                  <input type="file" name="scan" class="form-control" accept="image/*,.pdf" aria-label="{% trans 'Signed copy' %}">
+                  <button class="btn btn-secondary btn-xs" type="submit">{% trans "They agreed" %}</button>
+                  <button class="btn btn-danger-ghost btn-xs" type="submit" name="refused" value="1">{% trans "They refused" %}</button>
+                </form>
+              </details>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">{% trans "No consent forms." %}</li>
+        {% endfor %}
+      </ul>
+      {% if admission.is_in_house and perms.ipd.add_consentform %}
+        <form method="post" action="{% url 'ipd:consent_add' admission.pk %}" class="panel-form" novalidate>
+          {% csrf_token %}
+          {% if consent_form.non_field_errors %}<div class="alert alert-error">{{ consent_form.non_field_errors.0 }}</div>{% endif %}
+          {% include "ipd/_fields.html" with fields=consent_form %}
+          <p class="form-hint">{% trans "Leave the title and wording blank to take them from the template." %}</p>
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Prepare the form" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>

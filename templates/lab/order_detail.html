@@ -1,0 +1,228 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if order.is_released %}
+    <a class="btn btn-primary" href="{% url 'lab:report' order.pk %}" target="_blank">{% trans "Report" %}</a>
+  {% endif %}
+  <a class="btn btn-ghost" href="{% url 'lab:patient' order.patient.pk %}">{% trans "This patient's lab history" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ order.patient.full_name }}</h2>
+      <p class="patient-line">
+        <code>{{ order.patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ order.patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ order.patient.age_display }}
+      </p>
+      <p class="patient-line text-muted small">
+        {{ order.number }} &middot; {{ order.ordered_at }}
+        {% if order.doctor %}&middot; {{ order.doctor.display_name }}{% elif order.referred_by %}&middot; {{ order.referred_by }}{% endif %}
+      </p>
+    </div>
+    <div class="patient-alerts">
+      <span class="badge {{ order.status_class }}">{{ order.get_status_display }}</span>
+      {% if order.urgency != "routine" %}<span class="badge badge-danger">{{ order.get_urgency_display }}</span>{% endif %}
+      {% if order.is_overdue %}<span class="badge badge-warning">{% trans "past its promised time" %}</span>{% endif %}
+      {% if order.due_at %}<p class="text-muted small">{% trans "Due" %} {{ order.due_at }}</p>{% endif %}
+      {% if order.turnaround_hours %}
+        <p class="text-muted small">{% blocktrans with h=order.turnaround_hours %}Took {{ h }} hours{% endblocktrans %}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if may_see_results and order.has_critical %}
+  <div class="alert alert-danger" style="margin-top:1rem">
+    <strong>{% trans "Critical value on this order." %}</strong>
+    {% trans "Telephone the ordering doctor now, before it is verified or released, and record who was told." %}
+    {% for result in results %}{% if result.is_critical %}
+      {% if result.critical_told_at %}
+        <p class="form-hint">{{ result.parameter.name }} {{ result.display_value }} &middot;
+          {% trans "told" %} {{ result.critical_told_to }} &middot; {{ result.critical_told_at }}</p>
+      {% elif can_enter %}
+        <form method="post" action="{% url 'lab:critical_call' order.pk result.pk %}" class="repeat-row amend-row">
+          {% csrf_token %}
+          <strong>{{ result.parameter.name }} {{ result.display_value }} {{ result.unit }}</strong>
+          <input type="text" name="told_to" class="form-control" required
+                 aria-label="{% trans 'Who was told, and how' %}" placeholder="{% trans 'who was told, and how' %}">
+          <button class="btn btn-danger btn-xs" type="submit">{% trans "Record" %}</button>
+        </form>
+      {% endif %}
+    {% endif %}{% endfor %}
+  </div>
+{% endif %}
+
+<div class="grid-2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Tests" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for item in items %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ item.test.name }}</span>
+              <span class="panel-row-note">
+                {{ item.test.code }}
+                {% if item.test.section %}&middot; {{ item.test.section.name }}{% endif %}
+                &middot; {{ item.test.get_specimen_display }}
+                {% if item.test.is_outsourced %}<span class="badge badge-info">{% trans "sent out" %}</span>{% endif %}
+              </span>
+            </div>
+            <span class="text-muted">{{ item.price }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if perms.billing.view_bill %}<p><a href="{% url 'billing:account' order.patient_id %}">{% trans "Bill it" %}</a></p>{% endif %}
+      {% if order.clinical_note %}
+        <p class="form-hint"><strong>{% trans "Clinical note" %}:</strong> {{ order.clinical_note }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Samples" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for sample in samples %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">
+                <code>{{ sample.barcode }}</code>
+                {% if sample.is_rejected %}<span class="badge badge-danger">{% trans "rejected" %}</span>{% endif %}
+              </span>
+              <span class="panel-row-note">
+                {{ sample.get_specimen_display }} &middot; {{ sample.collected_at }}
+                {% if sample.rejection_reason %}&middot; {{ sample.rejection_reason }}{% endif %}
+              </span>
+            </div>
+            <div class="queue-actions">
+              <a class="btn btn-ghost btn-xs" href="{% url 'lab:sample_label' sample.pk %}" target="_blank">{% trans "Label" %}</a>
+              {% if can_enter and not sample.received_at and not sample.is_rejected %}
+                <form method="post" action="{% url 'lab:receive' order.pk sample.pk %}">
+                  {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">{% trans "Receive" %}</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="panel-empty text-muted small">{% trans "No sample taken yet." %}</li>
+        {% endfor %}
+      </ul>
+      {% if can_enter and order.is_open %}
+        <form method="post" action="{% url 'lab:collect' order.pk %}" class="panel-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <label class="form-label" for="container">{% trans "Container" %}</label>
+            <input type="text" id="container" name="container" class="form-control" placeholder="EDTA">
+          </div>
+          <button class="btn btn-secondary btn-sm" type="submit" name="print" value="1">
+            {% trans "Collect and print the label" %}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if not may_see_results %}
+  <p class="text-muted" style="margin-top:1.25rem">{% trans "Results appear here once the laboratory releases them." %}</p>
+{% endif %}
+
+{% if rows %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head">
+      <span class="card-title">{% trans "Results" %}</span>
+      <div class="toolbar-group">
+        {% if can_verify and order.status == "entered" %}
+          <form method="post" action="{% url 'lab:verify_order' order.pk %}">
+            {% csrf_token %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Verify" %}</button>
+          </form>
+        {% endif %}
+        {% if can_release and order.status == "verified" %}
+          <form method="post" action="{% url 'lab:release' order.pk %}">
+            {% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">{% trans "Release" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      {% if order.status == "verified" %}
+        <p class="text-muted small">
+          {% trans "Verified but not released: the ordering doctor cannot see this yet." %}
+        </p>
+      {% endif %}
+      {% if order.status == "ordered" %}
+        <p class="text-muted small">{% trans "Collect a sample to enter results." %}</p>
+      {% endif %}
+      <form method="post" action="{% url 'lab:enter_results' order.pk %}">
+        {% csrf_token %}
+        <table class="table table-plain result-table">
+          <thead>
+            <tr><th>{% trans "Parameter" %}</th><th>{% trans "Value" %}</th><th>{% trans "Unit" %}</th>
+              <th>{% trans "Reference" %}</th><th>{% trans "Flag" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr class="{% if row.parameter.is_heading %}result-heading{% endif %}">
+                <td>{{ row.parameter.name }}</td>
+                <td>
+                  {% if row.parameter.is_heading %}
+                    &mdash;
+                  {% elif can_type %}
+                    <input type="text" name="p_{{ row.parameter.pk }}" class="form-control form-control-sm"
+                           value="{{ row.result.entry_value|default:'' }}" autocomplete="off">
+                  {% else %}
+                    <strong class="{{ row.result.flag_class }}">{{ row.result.display_value|default:"--" }}</strong>
+                  {% endif %}
+                </td>
+                <td class="text-muted">{{ row.parameter.unit }}</td>
+                <td class="text-muted">{{ row.result.range_printed|default:row.printed }}</td>
+                <td>
+                  {% if row.result.flag %}
+                    <span class="badge {% if row.result.is_critical %}badge-danger{% else %}badge-warning{% endif %}">
+                      {{ row.result.flag }}
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if can_type %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Save the values" %}</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+{% if order.is_released and can_release %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Correct a released result" %}</span></div>
+    <div class="card-body">
+      <p class="text-muted small">
+        {% trans "Somebody may already have acted on the first number, so the previous value is kept with the reason." %}
+      </p>
+      {% for result in results %}
+        <form method="post" action="{% url 'lab:amend_result' order.pk result.pk %}" class="repeat-row amend-row">
+          {% csrf_token %}
+          <span>{{ result.parameter.name }}
+            <strong class="{{ result.flag_class }}">{{ result.display_value }}</strong></span>
+          <input type="text" name="value" class="form-control" placeholder="{% trans 'new value' %}">
+          <input type="text" name="reason" class="form-control" placeholder="{% trans 'why' %}" required>
+          <button class="btn btn-ghost btn-xs" type="submit">{% trans "Correct" %}</button>
+        </form>
+        {% for entry in result.history.all %}
+          <p class="form-hint">
+            {% trans "was" %} {{ entry.value }} &middot; {{ entry.changed_at }} &middot; {{ entry.reason }}
+          </p>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

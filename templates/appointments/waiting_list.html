@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "People waiting for a slot" %}</span></div>
+  <div class="card-body">
+    <p class="text-muted small">
+      {% trans "Cancellations happen constantly. This is the list to work down when one does, instead of the patient having to ring back every morning." %}
+    </p>
+    <table class="table table-plain">
+      <thead>
+        <tr><th>{% trans "Patient" %}</th><th>{% trans "Doctor" %}</th><th>{% trans "Wants" %}</th>
+          <th>{% trans "Next free" %}</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for row in entries %}
+          <tr>
+            <td>
+              <a href="{{ row.entry.patient.get_absolute_url }}">{{ row.entry.patient.full_name }}</a>
+              <span class="text-muted small">{{ row.entry.patient.phone }}</span>
+            </td>
+            <td>{{ row.entry.doctor.display_name }}</td>
+            <td>
+              {{ row.entry.wanted_from }}{% if row.entry.wanted_to %} &ndash; {{ row.entry.wanted_to }}{% endif %}
+              {% if row.entry.note %}<span class="panel-row-note">{{ row.entry.note }}</span>{% endif %}
+            </td>
+            <td>
+              {% for slot in row.slots %}
+                <form method="post" action="{% url 'appointments:waiting_list_book' row.entry.pk %}" class="slot-offer">
+                  {% csrf_token %}
+                  <input type="hidden" name="start_at" value="{{ slot.start|date:'c' }}">
+                  <button class="btn btn-ghost btn-xs" type="submit">{{ slot.start|date:"D j M H:i" }}</button>
+                </form>
+              {% empty %}
+                <span class="text-muted small">{% trans "nothing in the next fortnight" %}</span>
+              {% endfor %}
+            </td>
+            <td class="text-end">
+              <form method="post" action="{% url 'appointments:waiting_list_close' row.entry.pk %}">
+                {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">{% trans "Remove" %}</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">{% trans "Nobody is waiting." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_change %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Add somebody" %}</span></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'appointments:waiting_list_add' %}">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-sm" type="submit">{% trans "Add to the list" %}</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(document);</script>{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Subscription" %} &middot; {{ brand.site_name }}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">{% site_logo %}</div>
+
+    {% if is_pending %}
+      <h1>{% trans "Almost there" %}</h1>
+      <p class="muted">
+        {% blocktrans with name=tenant.name %}{{ name }} has been created but not activated yet. We will email you the moment it is ready.{% endblocktrans %}
+      </p>
+    {% else %}
+      <h1>{% trans "This account is suspended" %}</h1>
+      <p class="muted">
+        {% if tenant.suspended_reason %}{{ tenant.suspended_reason }}{% else %}
+          {% trans "Your hospital's access has been paused." %}
+        {% endif %}
+      </p>
+      <p class="muted">
+        {% trans "Your records are safe and nothing has been deleted. Get in touch and we will sort it out." %}
+      </p>
+    {% endif %}
+
+    <div class="hero-actions">
+      {% if brand.email %}<a class="btn btn-primary" href="mailto:{{ brand.email }}">{% trans "Contact support" %}</a>{% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost">{% trans "Sign out" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% include "partials/_messages.html" %}
+{% endblock %}

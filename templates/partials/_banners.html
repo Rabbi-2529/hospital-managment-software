@@ -1,0 +1,33 @@
+{% load i18n %}
+{% comment %}
+  Three strips that can sit above every hospital screen, in order of how loudly they
+  need to be heard: who is looking, whether the system is about to go down, and whether
+  the subscription is in trouble.
+{% endcomment %}
+
+{% if impersonating %}
+  <div class="banner banner-impersonation" role="status">
+    <span class="banner-dot"></span>
+    <span>
+      {% blocktrans with name=impersonating.name %}You are viewing <strong>{{ name }}</strong> as its staff see it. This session is read-only and is recorded.{% endblocktrans %}
+    </span>
+    <form method="post" action="{% url 'platform:impersonate_stop' %}" class="banner-action">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-light">{% trans "Stop viewing" %}</button>
+    </form>
+  </div>
+{% endif %}
+
+{% if maintenance_notice %}
+  <div class="banner banner-maintenance" role="status">
+    <strong>{{ maintenance_notice.title }}</strong>
+    <span>{{ maintenance_notice.body }}</span>
+  </div>
+{% endif %}
+
+{% if subscription_banner %}
+  <div class="banner banner-{{ subscription_banner.level }}" role="status">
+    <span>{{ subscription_banner.text }}</span>
+    <a class="banner-action" href="{% url 'subscription:overview' %}">{% trans "View subscription" %}</a>
+  </div>
+{% endif %}

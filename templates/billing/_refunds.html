@@ -1,0 +1,6 @@
+{% for refund in rows %}
+  <div class="panel-row">
+    <div class="panel-row-text"><a class="panel-row-title" href="{% url 'billing:refund' refund.pk %}">{{ refund.number }}</a><span class="panel-row-note">{{ refund.amount }}, {{ refund.reason }}</span></div>
+    <span class="badge {{ refund.status_class }}">{{ refund.get_status_display }}</span>
+  </div>
+{% endfor %}

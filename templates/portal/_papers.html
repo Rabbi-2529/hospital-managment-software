@@ -1,0 +1,10 @@
+{% load i18n %}
+{% for paper in papers %}
+<div class="panel-row"><div class="panel-row-text">
+  {% if paper.held %}<span class="panel-row-title">{{ paper.label }} {{ paper.row }} <span class="badge badge-warning">{% trans "Please ring us" %}</span></span>
+  {% elif paper.kind == "prescription" %}<a class="panel-row-title" href="{% url 'portal:prescription' slug paper.row.pk %}" target="_blank" rel="noopener">{{ paper.label }} {{ paper.row }}</a>
+  {% elif paper.kind == "lab" %}<a class="panel-row-title" href="{% url 'portal:lab' slug paper.row.pk %}" target="_blank" rel="noopener">{{ paper.label }} {{ paper.row.number }}</a>
+  {% else %}<a class="panel-row-title" href="{% url 'portal:imaging' slug paper.row.pk %}" target="_blank" rel="noopener">{{ paper.label }}, {{ paper.row.number }}</a>{% endif %}
+  <span class="panel-row-note">{{ paper.when|date:"j M Y" }}{% if paper.row.doctor %}, {{ paper.row.doctor.display_name }}{% endif %}</span>
+</div></div>
+{% empty %}<p class="text-muted">{% trans "Nothing yet. Reports show up here as soon as they are finished." %}</p>{% endfor %}

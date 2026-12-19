@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<form class="card narrow" method="post" novalidate autocomplete="off">{% csrf_token %}
+  <div class="card-body">
+    {% include "inventory/_errors.html" %}
+    {% for field in form %}
+      {% if field.name == "scopes" or field.name == "events" %}
+        <fieldset class="form-row">
+          <legend class="form-label">{{ field.label }}</legend>
+          <div class="tick-list">{% for tick in field %}<label class="form-check">{{ tick.tag }} <span>{{ tick.choice_label }}</span></label>{% endfor %}</div>
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </fieldset>
+      {% elif field.field.widget.input_type == "checkbox" %}
+        <div class="form-row"><label class="form-check">{{ field }} <span>{{ field.label }}</span></label></div>
+      {% else %}
+        <div class="form-row">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">{{ save_label }}</button>
+  </div>
+</form>
+{% endblock %}

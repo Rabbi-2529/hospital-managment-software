@@ -1,0 +1,88 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Put somebody on the rota" %}</span></div>
+    <div class="card-body">
+      {% if can_change %}
+        <form method="post" action="{% url 'staff:roster_add' %}">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Add one day" %}</button>
+        </form>
+      {% else %}
+        <p class="text-muted">{% trans "You can see the rota but not change it." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "A run of days at once" %}</span></div>
+    <div class="card-body">
+      {% if can_change %}
+        <p class="text-muted small">
+          {% trans "A rota is written a fortnight at a time, so write it a fortnight at a time." %}
+        </p>
+        <form method="post" action="{% url 'staff:roster_bulk_add' %}">
+          {% csrf_token %}
+          {% for field in bulk_form %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary btn-sm" type="submit">{% trans "Add the range" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head">
+    <span class="card-title">{% trans "Who is on duty" %}</span>
+    <select id="roster-branch" class="form-select" style="max-width:220px">
+      <option value="">{% trans "Every branch" %}</option>
+      {% for b in branches %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="card-body"><div id="roster-calendar"></div></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.initSelect2(document);
+  (function () {
+    var el = document.getElementById("roster-calendar");
+    if (!el || !window.FullCalendar) return;
+    var branch = document.getElementById("roster-branch");
+    var calendar = new FullCalendar.Calendar(el, {
+      locale: document.documentElement.lang,
+      initialView: "dayGridMonth",
+      height: 680,
+      headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listWeek" },
+      events: function (info, success, failure) {
+        var url = "{{ feed_url }}?start=" + info.startStr + "&end=" + info.endStr +
+                  "&branch=" + encodeURIComponent(branch.value);
+        fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(function (r) { return r.json(); }).then(success).catch(failure);
+      },
+      eventDidMount: function (arg) {
+        var p = arg.event.extendedProps;
+        arg.el.title = p.person + " / " + p.shift + (p.department ? " / " + p.department : "");
+      }
+    });
+    calendar.render();
+    branch.addEventListener("change", function () { calendar.refetchEvents(); });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card narrow"><div class="card-body">
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "ipd/_fields.html" with fields=form %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Put on the waiting list" %}</button>
+      <a class="btn btn-ghost" href="{% url 'theatre:diary' %}">{% trans "Cancel" %}</a></div>
+  </form>
+</div></div>
+{% endblock %}

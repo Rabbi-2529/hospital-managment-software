@@ -1,0 +1,20 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if not note.is_signed %}<p class="sheet-draft">{% trans "DRAFT, not signed" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Operation note" %} {{ surgery.number }}</h1>
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>{{ patient.age_display }} / {{ patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Operation" %}</span>{{ surgery.title }}</div>
+  <div><span class="sheet-label">{% trans "In" %}</span>{{ surgery.started_at|date:"j F Y, H:i" }}</div>
+  <div><span class="sheet-label">{% trans "Out" %}</span>{{ surgery.finished_at|date:"j F Y, H:i" }}</div>
+</section>
+<section class="sheet-block"><p>{% trans "Surgeon" %}: {{ surgery.surgeon.display_name }}{% for member in team %}. {{ member.get_role_display }}: {{ member.person.full_name }}{% endfor %}. {% trans "Anaesthesia" %}: {{ surgery.get_anaesthesia_display }}.</p></section>
+<section class="sheet-block">{% include "theatre/_note.html" %}</section>
+{% if implants %}<section class="sheet-block"><h3>{% trans "Implants" %}</h3><ul>{% for item in implants %}{% if item.left_to_put_back %}<li>{{ item.medicine.full_label }}, {{ item.serial_no }}</li>{% endif %}{% endfor %}</ul></section>{% endif %}
+{% if note.is_signed %}{% include "ipd/print/_signature.html" with signed=note %}{% endif %}
+{% endblock %}

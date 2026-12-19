@@ -1,0 +1,76 @@
+{% load i18n %}
+<header class="app-topbar">
+  <button class="icon-btn" data-sidebar-toggle type="button" aria-label="{% trans 'Toggle sidebar' %}">&#9776;</button>
+
+  <button class="search-trigger" data-palette-open type="button">
+    <span>{% trans "Search pages, patients, staff, invoices" %}</span>
+    <kbd>Ctrl K</kbd>
+  </button>
+
+  <div class="topbar-spacer"></div>
+
+  {% if branches|length > 1 %}
+    {% comment %}
+      Only shown to a group with more than one site: a single-branch hospital has no
+      choice to make, and a dropdown with one option in it is just noise.
+    {% endcomment %}
+    <form class="branch-switch" method="post" id="branch-switch" action="">
+      {% csrf_token %}
+      <label class="visually-hidden" for="branch-select">{% trans "Branch" %}</label>
+      <select id="branch-select" aria-label="{% trans 'Branch' %}">
+        {% for item in branches %}
+          <option value="{% url 'masters:switch_branch' pk=item.pk %}" {% if item.pk == branch.pk %}selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  {% elif branch %}
+    <span class="text-muted small">{{ branch.name }}</span>
+  {% endif %}
+
+  {% if user.tenant_id %}
+  <div class="dropdown">
+    <button class="icon-btn bell" data-bs-toggle="dropdown" type="button" aria-label="{% blocktrans with n=bell.count %}Notices, {{ n }} unread{% endblocktrans %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+      {% if bell.count %}<span class="bell-count">{% if bell.count > 99 %}99+{% else %}{{ bell.count }}{% endif %}</span>{% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end bell-menu">
+      {% for notice in bell.rows %}<a class="dropdown-item bell-item" href="{% url 'notifications:notice' notice.pk %}">{% if notice.is_urgent %}<span class="badge badge-danger">{% trans "Urgent" %}</span> {% endif %}{{ notice.text }}<small>{% blocktrans with ago=notice.created_at|timesince %}{{ ago }} ago{% endblocktrans %}</small></a>
+      {% empty %}<span class="dropdown-item-text text-muted">{% trans "Nothing new." %}</span>{% endfor %}
+      <hr class="dropdown-divider">
+      <a class="dropdown-item" href="{% url 'notifications:notices' %}">{% trans "All notices" %}</a>
+    </div>
+  </div>
+  {% endif %}
+
+  {% include "partials/_language_switch.html" %}
+
+  <button class="icon-btn" data-theme-toggle type="button" title="{% trans 'Light / dark' %}" aria-label="{% trans 'Toggle light or dark mode' %}">&#9681;</button>
+
+  <div class="dropdown">
+    <button class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button">
+      {{ user.get_short_name }}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><span class="dropdown-item-text small text-muted">{{ user.email }}</span></li>
+      <li><span class="dropdown-item-text small text-muted">{{ request.tenant.name }}</span></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a></li>
+      {% if user.tenant_id %}<li><a class="dropdown-item" href="{% url 'hrm:me' %}">{% trans "My leave and pay" %}</a></li>{% endif %}
+      <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">{% trans "Change password" %}</a></li>
+      {% if theme_user_override_allowed %}
+        <li><hr class="dropdown-divider"></li>
+        <li><span class="dropdown-item-text small text-muted">{% trans "Appearance" %}</span></li>
+        <li><button class="dropdown-item" type="button" data-theme-set="light">{% trans "Light" %}</button></li>
+        <li><button class="dropdown-item" type="button" data-theme-set="dark">{% trans "Dark" %}</button></li>
+        <li><button class="dropdown-item" type="button" data-theme-set="system">{% trans "Follow device" %}</button></li>
+      {% endif %}
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="dropdown-item" type="submit">{% trans "Sign out" %}</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

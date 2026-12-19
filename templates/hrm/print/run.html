@@ -1,0 +1,17 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+{% if run.status == "draft" %}<p class="sheet-draft">{% trans "NOT APPROVED" %}</p>{% endif %}
+<h1 class="sheet-title">{% trans "Salary sheet" %}, {{ run }}</h1>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "No." %}</th><th>{% trans "Name" %}</th><th class="num">{% trans "Days" %}</th><th class="num">{% trans "Without pay" %}</th><th class="num">{% trans "Earned" %}</th><th class="num">{% trans "Taken off" %}</th><th class="num">{% trans "To be paid" %}</th><th>{% trans "Signature" %}</th></tr></thead>
+  <tbody>{% for slip in slips %}<tr><td>{{ slip.employee.number }}</td><td>{{ slip.employee.full_name }}<br>{{ slip.designation }}</td><td class="num">{{ slip.days_employed }}</td><td class="num">{{ slip.days_unpaid }}</td><td class="num">{{ slip.earned }}</td><td class="num">{{ slip.taken_off }}</td><td class="num">{{ slip.net }}</td><td>{% if slip.paid_on %}{{ slip.mode }} {{ slip.reference }}{% endif %}</td></tr>{% endfor %}
+  <tr><th colspan="4">{% trans "Total" %}</th><th class="num">{{ total.earned }}</th><th class="num">{{ total.taken_off }}</th><th class="num sheet-value">{{ total.net }}</th><th></th></tr></tbody>
+</table>
+<footer class="sheet-foot sheet-foot-split">
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ run.made_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Made by" %}</p></div>
+  <div class="sheet-sign"><p class="sheet-sign-line">{{ run.approved_by.full_name }}</p><p class="sheet-sign-sub">{% trans "Approved by" %}</p></div>
+</footer>
+{% endblock %}

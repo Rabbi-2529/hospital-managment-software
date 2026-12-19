@@ -1,0 +1,16 @@
+{% extends "errors/_base.html" %}
+{% load i18n %}
+
+{% block title %}403 &mdash; {% if outside_plan %}{% trans "Not in your plan" %}{% else %}{% trans "Not allowed" %}{% endif %}{% endblock %}
+
+{% block content %}
+<p class="err-code">403</p>
+{% if outside_plan %}
+  <h1>{% trans "Not in your plan" %}</h1>
+  <p class="muted">{% trans "This part of the system is not in the plan your hospital is on. Whoever looks after the subscription can add it." %}</p>
+  <p><a href="{% url 'subscription:overview' %}">{% trans "See the plan" %}</a></p>
+{% else %}
+  <h1>{% trans "Not allowed" %}</h1>
+  <p class="muted">{% trans "You do not have permission to view this page." %}</p>
+{% endif %}
+{% endblock %}

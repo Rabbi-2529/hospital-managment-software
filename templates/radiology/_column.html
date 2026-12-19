@@ -1,0 +1,32 @@
+{% load i18n %}
+<div class="card queue-column">
+  <div class="card-head">
+    <span class="card-title">{{ title }}</span>
+    <span class="badge badge-{{ tone }}">{{ rows|length }}</span>
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for study in rows %}
+        <li class="queue-row">
+          {% if study.status == "scheduled" %}
+            <span class="queue-token">{{ study.scheduled_for|date:"H:i" }}</span>
+          {% endif %}
+          <div class="queue-text">
+            <a class="queue-name" href="{% url 'radiology:detail' study.pk %}">{{ study.patient.full_name }}</a>
+            <span class="queue-note">
+              {{ study.procedure.name }}
+              {% if study.machine %}&middot; {{ study.machine }}{% endif %}
+              {% if study.status == "scheduled" and study.scheduled_for < today %}
+                <span class="badge badge-warning">{{ study.scheduled_for|date:"j M" }}</span>
+              {% endif %}
+              {% if study.urgency != "routine" %}<span class="badge badge-danger">{{ study.get_urgency_display }}</span>{% endif %}
+              {% if study.is_overdue %}<span class="badge badge-warning">{% trans "late" %}</span>{% endif %}
+            </span>
+          </div>
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{{ empty }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

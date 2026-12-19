@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block page_actions %}
+  {% if counter %}
+    <a class="btn btn-secondary" href="{% url 'pharmacy:register_report' counter.pk %}" target="_blank">{% trans "X report" %}</a>
+    <a class="btn btn-primary" href="{% url 'pharmacy:till' %}">{% trans "Go to the till" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not counter %}
+  <div class="card register-card"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="open">
+      {% include "inventory/_errors.html" with form=open_form %}{% include "ipd/_fields.html" with fields=open_form %}
+      <button class="btn btn-primary" type="submit">{% trans "Open the register" %}</button>
+    </form>
+    <p class="form-hint">{% trans "Count the float first. Every sale you ring up from now on goes into this drawer until you close it. If you also take payments at the billing counter, it is the same drawer." %}</p>
+  </div></div>
+{% else %}
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{{ counter.number }}{% if counter.counter %}, {{ counter.counter }}{% endif %}</span><span class="badge badge-info">{% trans "Open" %}</span></div>
+      <div class="card-body">
+        <p class="text-muted">{% blocktrans with when=counter.opened_at|date:"j M Y, H:i" %}Opened {{ when }}{% endblocktrans %}</p>
+        <dl class="detail-list">
+          <dt>{% trans "Sales" %}</dt><dd>{{ till.sales }}</dd>
+          <dt>{% trans "Discounts given" %}</dt><dd>{{ till.discount }}</dd>
+          {% if till.vat %}<dt>{% trans "VAT" %}</dt><dd>{{ till.vat }}</dd>{% endif %}
+          {% if till.rounding %}<dt>{% trans "Rounding" %}</dt><dd>{{ till.rounding }}</dd>{% endif %}
+          {% if till.on_account %}<dt>{% trans "Left on customers' accounts" %}</dt><dd>{{ till.on_account }}</dd>{% endif %}
+          {% if till.points_paid %}<dt>{% trans "Paid with points" %}</dt><dd>{{ till.points_paid }}</dd>{% endif %}
+          {% if till.dues %}<dt>{% trans "Dues brought in" %}</dt><dd>{{ till.dues }} ({{ till.due_count }})</dd>{% endif %}
+        </dl>
+        {% include "billing/_shift_figures.html" with table_class="table table-plain" %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Count it and close" %}</span></div>
+      <div class="card-body">
+        <div class="alert alert-warning" data-till-waiting data-tenant="{{ request.tenant.pk }}" data-user="{{ request.user.pk }}" hidden>
+          <i class="bi bi-cloud-upload" aria-hidden="true"></i>
+          {% blocktrans trimmed %}<strong data-till-count></strong> sales you made without internet are still on this computer. Open the till so they are sent before you close, or they will need a register of their own.{% endblocktrans %}
+        </div>
+        <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="close">{% include "inventory/_errors.html" with form=close_form %}{% include "ipd/_fields.html" with fields=close_form %}<button class="btn btn-primary" type="submit">{% trans "Close the register" %}</button></form>
+        <p class="form-hint">{% trans "Closing prints the Z report: the day's sales and what the drawer held." %}</p>
+        <details class="bed-more register-move" {% if move_form.errors %}open{% endif %}><summary>{% trans "Cash put in or taken out" %}</summary>
+          <form method="post" class="panel-form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="move">{% include "inventory/_errors.html" with form=move_form %}{% include "ipd/_fields.html" with fields=move_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button></form></details>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% if recent %}
+  <div class="card register-recent">
+    <div class="card-head"><span class="card-title">{% trans "Your registers" %}</span></div>
+    <div class="card-body">
+      <table class="table table-plain">
+        <thead><tr><th>{% trans "No." %}</th><th>{% trans "Opened" %}</th><th>{% trans "Closed" %}</th><th class="num">{% trans "Held" %}</th><th></th></tr></thead>
+        <tbody>{% for row in recent %}<tr><td>{{ row.number }}</td><td>{{ row.opened_at|date:"j M, H:i" }}</td><td>{% if row.closed_at %}{{ row.closed_at|date:"j M, H:i" }}{% else %}{% trans "open" %}{% endif %}</td><td class="num">{{ row.counted_cash|default_if_none:"" }}</td><td class="text-end"><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:register_report' row.pk %}" target="_blank">{% if row.closed_at %}{% trans "Z report" %}{% else %}{% trans "X report" %}{% endif %}</a></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/till_offline.js' %}"></script>{% endblock %}

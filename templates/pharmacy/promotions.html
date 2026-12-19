@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'pharmacy:promotion_add' %}">{% trans "New promotion" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <p class="form-hint">{% trans "A running promotion is taken off at the till by itself, and needs no reason. Where two cover a medicine, the bigger one counts." %}</p>
+  <div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Name" %}</th><th class="num">{% trans "Off" %}</th><th>{% trans "On" %}</th><th>{% trans "From" %}</th><th>{% trans "Until" %}</th><th>{% trans "Status" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for p in promotions %}
+        <tr><td>{{ p.name }}</td><td class="num">{{ p.percent|floatformat:"-2" }}%</td>
+          <td>{% if p.medicines.all %}{{ p.medicines.all|join:", "|truncatechars:80 }}{% elif p.category %}{{ p.category }}{% else %}{% trans "Everything" %}{% endif %}</td>
+          <td class="date-cell">{{ p.starts_on|date:"j M Y" }}</td><td class="date-cell">{{ p.ends_on|date:"j M Y"|default:"--" }}</td>
+          <td>{% if p.running %}<span class="badge badge-success">{% trans "Running" %}</span>{% elif not p.is_active %}<span class="badge badge-muted">{% trans "Stopped" %}</span>{% else %}<span class="badge badge-info">{% trans "Not now" %}</span>{% endif %}</td>
+          <td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:promotion_edit' p.pk %}">{% trans "Edit" %}</a></td></tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">{% trans "No promotions yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

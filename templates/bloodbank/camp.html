@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if perms.bloodbank.change_camp %}<a class="btn btn-secondary" href="{% url 'bloodbank:camp_edit' camp.pk %}">{% trans "Edit" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card"><div class="card-head"><span class="card-title">{{ camp.name }}</span></div><div class="card-body"><dl class="detail-list">
+    <dt>{% trans "Date" %}</dt><dd>{{ camp.on_date|date:"j F Y" }}</dd>
+    <dt>{% trans "Place" %}</dt><dd>{{ camp.place }}</dd>
+    {% if camp.organiser %}<dt>{% trans "With" %}</dt><dd>{{ camp.organiser }}{% if camp.contact %}, {{ camp.contact }}{% endif %}</dd>{% endif %}
+    <dt>{% trans "Bags" %}</dt><dd>{{ donations|length }}{% if camp.target %} {% blocktrans with n=camp.target %}of {{ n }} hoped for{% endblocktrans %}{% endif %}</dd>
+    {% if camp.note %}<dt>{% trans "Note" %}</dt><dd>{{ camp.note|linebreaksbr }}</dd>{% endif %}
+  </dl></div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "By group" %}</span></div><div class="card-body">
+    {% for group, count in by_group %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ group }}</span></div><strong>{{ count }}</strong></div>{% empty %}<p class="text-muted">{% trans "Nothing was taken yet. On the day, open a donor and choose this camp." %}</p>{% endfor %}
+  </div></div>
+</div>
+{% if donations %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Who gave" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Bag" %}</th><th>{% trans "Donor" %}</th><th>{% trans "Group" %}</th><th>{% trans "State" %}</th></tr></thead>
+  <tbody>{% for row in donations %}<tr><td>{% if perms.bloodbank.view_donation %}<a href="{{ row.get_absolute_url }}">{{ row.number }}</a>{% else %}{{ row.number }}{% endif %}</td><td>{{ row.donor.full_name }}</td><td>{{ row.blood_group|default:row.donor.get_blood_group_display }}</td><td><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+</table></div></div></div>{% endif %}
+{% endblock %}

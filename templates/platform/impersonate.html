@@ -1,0 +1,34 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card narrow">
+  <div class="card-head"><h2 class="card-title">{% trans "View this hospital" %}</h2></div>
+  <div class="card-body">
+    <p>
+      {% blocktrans with name=tenant.name %}You are about to see {{ name }} exactly as its own staff do.{% endblocktrans %}
+    </p>
+    <ul class="muted">
+      <li>{% trans "The session is read-only. Nothing you do can change their records." %}</li>
+      <li>{% trans "It is recorded against your name, and the hospital can read that record." %}</li>
+      <li>{% trans "A banner stays on screen until you stop." %}</li>
+    </ul>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-row">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Start viewing" %}</button>
+        <a class="btn btn-ghost" href="{% url 'platform:tenant_detail' tenant.pk %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" with doctor=prescription.doctor %}
+
+<section class="sheet-patient">
+  <div><span class="sheet-label">{% trans "Name" %}</span>{{ prescription.patient.full_name }}</div>
+  <div><span class="sheet-label">{% trans "MRN" %}</span>{{ prescription.patient.mrn }}</div>
+  <div><span class="sheet-label">{% trans "Age / sex" %}</span>
+    {{ prescription.patient.age_display }} / {{ prescription.patient.get_gender_display }}</div>
+  <div><span class="sheet-label">{% trans "Date" %}</span>{{ prescription.written_at|date:"j F Y" }}</div>
+  <div><span class="sheet-label">{% trans "No." %}</span>{{ prescription.number }}</div>
+</section>
+
+{% if vitals or diagnoses %}
+  <section class="sheet-strip">
+    {% if vitals %}
+      <span>
+        {% if vitals.blood_pressure %}{% trans "BP" %} {{ vitals.blood_pressure }}{% endif %}
+        {% if vitals.pulse %} &middot; {% trans "Pulse" %} {{ vitals.pulse }}{% endif %}
+        {% if vitals.temperature %} &middot; {{ vitals.temperature }}&deg;F{% endif %}
+        {% if vitals.weight_kg %} &middot; {{ vitals.weight_kg }} kg{% endif %}
+      </span>
+    {% endif %}
+    {% if diagnoses %}
+      <span><strong>{% trans "Dx" %}:</strong>
+        {% for d in diagnoses %}{{ d.label }}{% if not forloop.last %}; {% endif %}{% endfor %}</span>
+    {% endif %}
+  </section>
+{% endif %}
+
+<section class="sheet-rx">
+  <p class="rx-symbol">&#8478;</p>
+  <ol class="rx-print">
+    {% for item in items %}
+      <li>
+        <p class="rx-print-name">{{ item.written_as }}
+          {% if item.generic_name %}<span class="rx-print-generic">({{ item.generic_name }})</span>{% endif %}
+        </p>
+        <p class="rx-print-directions">{{ item.directions }}</p>
+      </li>
+    {% empty %}
+      <li class="text-muted">{% trans "No medicine prescribed." %}</li>
+    {% endfor %}
+  </ol>
+  {% if prescription.note %}<p class="rx-print-note">{{ prescription.note }}</p>{% endif %}
+</section>
+
+{% if investigations %}
+  <section class="sheet-block">
+    <h3>{% trans "Investigations" %}</h3>
+    <ul>{% for inv in investigations %}<li>{{ inv.text }}</li>{% endfor %}</ul>
+  </section>
+{% endif %}
+
+{% if consultation.advice %}
+  <section class="sheet-block">
+    <h3>{% trans "Advice" %}</h3>
+    <p>{{ consultation.advice|linebreaksbr }}</p>
+  </section>
+{% endif %}
+
+{% if consultation.follow_up_on %}
+  <p class="sheet-followup">
+    <strong>{% trans "Next visit" %}:</strong> {{ consultation.follow_up_on|date:"j F Y" }}
+    {{ consultation.follow_up_note }}
+  </p>
+{% endif %}
+
+<footer class="sheet-foot">
+  <div class="sheet-sign">
+    {% if prescription.doctor.signature %}
+      <img src="{{ prescription.doctor.signature.url }}" alt="" class="sheet-signature">
+    {% endif %}
+    <p class="sheet-sign-line">{{ prescription.doctor.display_name }}</p>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "print/base.html" %}
+{% load i18n %}
+
+{% block sheet %}
+{% include "emr/print/_letterhead.html" %}
+<h1 class="sheet-title">{% trans "Quotation" %} {{ quotation.number }}</h1>
+<section class="sheet-patient">
+  {% if quotation.buyer %}<div><span class="sheet-label">{% trans "For" %}</span>{{ quotation.buyer }}</div>{% endif %}
+  {% if quotation.customer_phone %}<div><span class="sheet-label">{% trans "Phone" %}</span>{{ quotation.customer_phone }}</div>{% endif %}
+  <div><span class="sheet-label">{% trans "Date" %}</span>{{ quotation.made_at|date:"j F Y" }}</div>
+  <div><span class="sheet-label">{% trans "Valid until" %}</span>{{ quotation.valid_until|date:"j F Y" }}</div>
+</section>
+<table class="sheet-table">
+  <thead><tr><th>{% trans "Medicine" %}</th><th class="num">{% trans "Units" %}</th><th class="num">{% trans "Discount" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>
+    {% for row in quotation.lines %}<tr><td>{{ row.name }}</td><td class="num">{{ row.units }}</td><td class="num">{% if row.discount != "0.00" %}{{ row.discount }}{% endif %}</td><td class="num">{{ row.amount }}</td></tr>{% endfor %}
+    <tr><td colspan="3">{% trans "Subtotal" %}</td><td class="num">{{ sums.subtotal }}</td></tr>
+    {% if sums.vat %}<tr><td colspan="3">{% trans "VAT and rounding" %}</td><td class="num">{{ sums.vat }}</td></tr>{% endif %}
+    <tr><th colspan="3">{% trans "Total" %}</th><th class="num sheet-value">{{ sums.total }}</th></tr>
+  </tbody>
+</table>
+<p class="quote-note">{% trans "Priced as the shelves were on the day it was made. Bring this back before it runs out and the till rings it up at that day's prices." %}</p>
+<div class="quote-bar">
+  {% if bars %}<div class="quote-barcode">{{ bars }}</div>{% endif %}
+  <span>{{ quotation.number }}</span>
+</div>
+{% endblock %}

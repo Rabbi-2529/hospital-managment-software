@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block content %}
+{% if row %}<div class="alert alert-info">{% trans "A change here counts from the next payroll that is worked out. Approved ones stay as they were." %}</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "inventory/_errors.html" %}
+  <div class="card"><div class="card-body"><div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div></div></div>
+  <div class="card"><div class="card-head"><span class="card-title">{% trans "On top of the basic, and off it" %}</span></div><div class="card-body">
+    {{ formset.management_form }}
+    <div class="table-wrap"><table class="table table-plain line-table"><thead><tr>{% for field in formset.empty_form.visible_fields %}{% if field.name != "DELETE" %}<th>{{ field.label }}</th>{% endif %}{% endfor %}<th></th></tr></thead><tbody id="line-rows">{% for line in formset %}{% include "pharmacy/_line.html" %}{% endfor %}</tbody></table></div>
+    <button class="btn btn-ghost btn-sm" type="button" id="line-add">{% trans "Add a line" %}</button>
+  </div></div>
+  <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>
+</form>
+<template id="line-template">{% include "pharmacy/_line.html" with line=formset.empty_form %}</template>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/lines.js' %}"></script>{% endblock %}

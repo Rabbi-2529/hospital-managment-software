@@ -1,0 +1,15 @@
+{% load i18n %}
+<dl class="detail-list">
+  <dt>{% trans "MRN" %}</dt><dd><code>{{ patient.mrn }}</code></dd>
+  <dt>{% trans "Name" %}</dt><dd>{{ patient.full_name }}</dd>
+  <dt>{% trans "Gender, age" %}</dt><dd>{{ patient.get_gender_display }}, {{ patient.age_display }}</dd>
+  <dt>{% trans "Phone" %}</dt><dd>{{ patient.phone|default:"--" }}</dd>
+  <dt>{% trans "National ID" %}</dt><dd>{{ patient.nid|default:"--" }}</dd>
+  <dt>{% trans "Registered" %}</dt><dd>{{ patient.registered_on }} &middot; {{ patient.branch.name }}</dd>
+  <dt>{% trans "On file" %}</dt>
+  <dd>
+    {% blocktrans count n=patient.allergies.count %}{{ n }} allergy{% plural %}{{ n }} allergies{% endblocktrans %},
+    {{ patient.documents.count }} {% trans "documents" %},
+    {{ patient.kin.count }} {% trans "contacts" %}
+  </dd>
+</dl>

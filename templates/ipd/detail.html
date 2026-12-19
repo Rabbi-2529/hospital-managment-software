@@ -1,0 +1,97 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if admission.is_in_house and perms.bloodbank.add_bloodrequest %}<a class="btn btn-secondary" href="{% url 'bloodbank:request_add' %}?stay={{ admission.pk }}">{% trans "Ask for blood" %}</a>{% endif %}
+  {% if perms.ambulance.add_trip %}<a class="btn btn-ghost" href="{% url 'ambulance:trip_add' %}?patient={{ patient.pk }}">{% trans "Book an ambulance" %}</a>{% endif %}
+  <a class="btn btn-ghost" href="{% url 'patients:detail' patient.pk %}">{% trans "Patient record" %}</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body patient-header-body">
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ patient.full_name }}</h2>
+      <p class="patient-line">
+        <code>{{ patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ patient.age_display }}
+        {% if patient.blood_group != "unknown" %}<span class="patient-sep">&middot;</span>{{ patient.get_blood_group_display }}{% endif %}
+      </p>
+      <p class="patient-line text-muted small">
+        {{ admission.number }} &middot;
+        {% if stay %}{{ stay.bed.room.ward.name }}, {{ stay.bed.room.number }} / {{ stay.bed.number }} &middot;{% endif %}
+        {{ admission.consultant.display_name }} &middot;
+        {% if admission.is_in_house %}{% blocktrans with n=admission.day_number %}day {{ n }}{% endblocktrans %}{% else %}{% blocktrans count n=admission.length_of_stay %}stayed {{ n }} night{% plural %}stayed {{ n }} nights{% endblocktrans %}{% endif %}
+      </p>
+    </div>
+    <div class="patient-alerts">
+      <span class="badge {{ admission.status_class }}">{{ admission.get_status_display }}</span>
+      {% if admission.outcome %}<span class="badge badge-muted">{{ admission.get_outcome_display }}</span>{% endif %}
+      {% for allergy in allergies %}
+        <span class="badge badge-danger">{% trans "Allergy" %}: {{ allergy.substance }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if tabs|length > 1 %}
+  <nav class="file-tabs" aria-label="{% trans 'Parts of the file' %}">
+    {% for key, label in tabs %}
+      <a href="{% url 'ipd:detail' admission.pk %}?tab={{ key }}" {% if key == tab %}class="is-current" aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
+
+{% if tab == "overview" %}{% include "ipd/_tab_overview.html" %}
+{% elif tab == "notes" %}{% include "ipd/_tab_notes.html" %}
+{% elif tab == "medicines" %}{% include "ipd/_tab_medicines.html" %}
+{% elif tab == "charts" %}{% include "ipd/_tab_charts.html" %}
+{% elif tab == "care" %}{% include "ipd/_tab_care.html" %}
+{% elif tab == "bill" %}{% include "ipd/_tab_bill.html" %}
+{% elif tab == "leaving" %}{% include "ipd/_tab_leaving.html" %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+
+{% if tab == "charts" %}
+  {{ vitals_rows|json_script:"vitals-data" }}
+  <script>
+    (function () {
+      var rows = JSON.parse(document.getElementById("vitals-data").textContent);
+      var canvas = document.getElementById("vitals-chart");
+      if (!canvas || rows.length < 2 || typeof Chart === "undefined") return;
+      HMS.applyChartTheme();
+      var palette = HMS.chartPalette();
+      function line(key, label, colour, axis) {
+        return {
+          label: label, data: rows.map(function (r) { return r[key]; }),
+          borderColor: colour, backgroundColor: colour, tension: 0.25, spanGaps: true, yAxisID: axis
+        };
+      }
+      new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: rows.map(function (r) { return r.taken_at; }),
+          datasets: [
+            line("systolic", "{% trans 'Systolic' %}", palette[4], "y"),
+            line("diastolic", "{% trans 'Diastolic' %}", palette[2], "y"),
+            line("pulse", "{% trans 'Pulse' %}", palette[1], "y"),
+            line("spo2", "{% trans 'SpO2 %' %}", palette[0], "y"),
+            line("temperature", "{% trans 'Temperature F' %}", palette[5], "temp")
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            y: { suggestedMin: 40, suggestedMax: 160 },
+            temp: { position: "right", suggestedMin: 95, suggestedMax: 106, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    })();
+  </script>
+{% endif %}
+{% endblock %}

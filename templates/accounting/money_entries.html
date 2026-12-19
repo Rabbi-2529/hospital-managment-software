@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if can_add %}<a class="btn btn-primary" href="{% url 'accounting:money_add' %}">{% trans "An expense" %}</a>
+  <a class="btn btn-secondary" href="{% url 'accounting:money_add' %}?kind=income">{% trans "Money in" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card tone-warning"><span class="stat-rule"></span><span class="stat-label">{% trans "Spent" %}</span><span class="stat-value">{{ spent|floatformat:2 }}</span></div>
+  <div class="card stat-card tone-success"><span class="stat-rule"></span><span class="stat-label">{% trans "Came in" %}</span><span class="stat-value">{{ came|floatformat:2 }}</span></div>
+</div>
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?since={{ period.bounds.0|date:'Y-m-d' }}&until={{ period.bounds.1|date:'Y-m-d' }}">{% trans "Both" %}</a>
+    <a class="btn btn-sm {% if show == 'expense' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=expense&since={{ period.bounds.0|date:'Y-m-d' }}&until={{ period.bounds.1|date:'Y-m-d' }}">{% trans "Expenses" %}</a>
+    <a class="btn btn-sm {% if show == 'income' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=income&since={{ period.bounds.0|date:'Y-m-d' }}&until={{ period.bounds.1|date:'Y-m-d' }}">{% trans "Income" %}</a>
+  </div>
+  {% with since=period.bounds.0 until=period.bounds.1 %}{% include "accounting/_period.html" %}{% endwith %}
+  <div class="table-wrap"><table class="table table-plain">
+    <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Number" %}</th><th>{% trans "What for" %}</th><th>{% trans "Paid from or into" %}</th><th>{% trans "Note" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for row in rows %}<tr><td class="date-cell">{{ row.date|date:"j M Y" }}</td><td>{{ row.number }}</td><td>{{ row.account.label }}</td><td>{{ row.mode }}</td><td>{{ row.note }}{% if row.reference %} <span class="text-muted">{{ row.reference }}</span>{% endif %}</td>
+        <td class="num">{% if row.kind == "expense" %}<span class="books-out">-{{ row.amount|floatformat:2 }}</span>{% else %}{{ row.amount|floatformat:2 }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">{% trans "Nothing in these dates." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

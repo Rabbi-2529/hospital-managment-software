@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <dl class="books-facts">
+    <dt>{% trans "When" %}</dt><dd>{{ entry.at|date:"j M Y, H:i:s" }}</dd>
+    <dt>{% trans "Who" %}</dt><dd>{{ entry.who }}</dd>
+    <dt>{% trans "From" %}</dt><dd>{{ entry.ip_address|default:"--" }}{% if entry.path %} &middot; <span class="text-muted">{{ entry.path }}</span>{% endif %}</dd>
+    <dt>{% trans "Kind" %}</dt><dd>{{ entry.kind_label }} #{{ entry.object_id }}</dd>
+  </dl>
+  {% if rows %}
+  <div class="table-wrap"><table class="table table-plain audit-changes">
+    <thead><tr><th>{% trans "Field" %}</th><th>{% trans "Before" %}</th><th>{% trans "After" %}</th></tr></thead>
+    <tbody>{% for name, before, after in rows %}<tr><td>{{ name }}</td><td>{{ before|default_if_none:"" }}</td><td>{{ after|default_if_none:"" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% if can_restore %}
+  <form method="post" class="audit-restore">{% csrf_token %}
+    <p class="form-hint">{% trans "Puts the row back as it was when it was deleted. Anything it belonged to has to be there first." %}</p>
+    <button class="btn btn-secondary" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {% trans "Put it back" %}</button>
+  </form>
+  {% endif %}
+</div></div>
+{% if history %}
+<div class="card"><div class="card-head"><span class="card-title">{% trans "Before and after this" %}</span></div><div class="card-body">
+  {% for row in history %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.get_action_display }}</a><span class="panel-row-note">{{ row.who }}</span></div><span class="panel-row-note">{{ row.at|date:"j M Y, H:i" }}</span></div>{% endfor %}
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<div class="button-row">{% if perms.api.change_webhook %}<form method="post">{% csrf_token %}<button class="btn btn-secondary" name="action" value="test" type="submit">{% trans "Send a test" %}</button></form><a class="btn btn-primary" href="{% url 'integrations:webhook_edit' hook.pk %}">{% trans "Change" %}</a>{% endif %}{% if perms.api.delete_webhook %}<form method="post" onsubmit="return confirm('{% trans "Remove this webhook and the list of what it was sent?" %}')">{% csrf_token %}<button class="btn btn-danger-ghost" name="action" value="remove" type="submit">{% trans "Remove" %}</button></form>{% endif %}</div>{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>{{ hook.name }}</h2><span class="badge {{ hook.state_class }}">{{ hook.get_state_display }}</span></div><div class="card-body"><dl class="detail-list">
+    <dt>{% trans "Address" %}</dt><dd class="break-anywhere">{{ hook.url }}</dd>
+    <dt>{% trans "Told when" %}</dt><dd>{% for label in hook.event_labels %}<div>{{ label }}</div>{% endfor %}</dd>
+    {% if hook.failing_since %}<dt>{% trans "Not answering since" %}</dt><dd>{{ hook.failing_since|date:"j M Y, H:i" }}</dd>{% endif %}
+    <dt>{% trans "Waiting to go" %}</dt><dd>{{ waiting }}</dd>
+  </dl></div></div>
+  {% if shows_secret %}<div class="card"><div class="card-head"><h2>{% trans "The secret" %}</h2></div><div class="card-body">
+    <p class="text-muted">{% trans "Every message is signed with it, so that the other system can tell our messages from somebody else's." %}</p>
+    <p class="secret-text mono">{{ hook.secret }}</p>
+    <form method="post" onsubmit="return confirm('{% trans "Make a new secret? The other system refuses our messages until it has the new one." %}')">{% csrf_token %}<button class="btn btn-ghost btn-sm" name="action" value="secret" type="submit">{% trans "Make a new secret" %}</button></form>
+  </div></div>{% endif %}
+</div>
+<div class="card report-after"><div class="card-head"><h2>{% trans "The last messages" %}</h2></div><div class="card-body">
+  {% for row in deliveries %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.event_label }}</span><span class="panel-row-note">{{ row.created_at|date:"j M Y, H:i:s" }}. {% blocktrans count n=row.tries %}{{ n }} try{% plural %}{{ n }} tries{% endblocktrans %}.{% if row.error %} {{ row.error }}{% endif %}{% if row.state == "waiting" and row.tries %} {% blocktrans with when=row.send_at|date:"j M, H:i" %}Next try {{ when }}.{% endblocktrans %}{% endif %}</span></div><span class="badge {{ row.state_class }}">{{ row.get_state_display }}</span>{% if perms.api.change_webhook and row.state != "sending" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="again"><button class="btn btn-ghost btn-xs" name="delivery" value="{{ row.pk }}" type="submit">{% trans "Send again" %}</button></form>{% endif %}</div>
+  {% empty %}<p class="text-muted">{% trans "Nothing yet." %}</p>{% endfor %}
+</div></div>
+{% endblock %}

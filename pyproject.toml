@@ -1,0 +1,50 @@
+[tool.black]
+line-length = 110
+target-version = ["py312"]
+extend-exclude = "migrations"
+
+[tool.isort]
+profile = "black"
+line_length = 110
+skip_glob = ["**/migrations/*"]
+known_django = ["django"]
+sections = ["FUTURE", "STDLIB", "DJANGO", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+exclude = ["migrations", "venv", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DJ", "C4"]
+ignore = ["E501"]  # line length is black's job
+
+# Keep ruff's import ordering identical to isort's django section above.
+[tool.ruff.lint.isort]
+section-order = ["future", "standard-library", "django", "third-party", "first-party", "local-folder"]
+known-first-party = ["apps", "config", "tests"]
+
+[tool.ruff.lint.isort.sections]
+django = ["django"]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py", "tests.py"]
+addopts = "-q --reuse-db"
+testpaths = ["tests", "apps"]
+
+[tool.coverage.run]
+source = ["apps", "config"]
+# Line coverage: branch tracing makes the suite four times slower on Python 3.12.
+branch = false
+omit = ["*/migrations/*", "*/tests/*", "config/asgi.py", "config/wsgi.py", "config/settings/prod.py"]
+
+[tool.coverage.report]
+# Phase 23's floor. CI fails below it.
+fail_under = 70
+skip_covered = true
+show_missing = false
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

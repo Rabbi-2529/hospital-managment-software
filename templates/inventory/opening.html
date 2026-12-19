@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "pharmacy/_store.html" %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{{ store }}</span></div>
+  <div class="card-body">
+    <p class="text-muted">{% trans "What was already on the shelves when this system came in. After that, deliveries are counted in." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="store" value="{{ store.pk }}">
+      {% include "inventory/_errors.html" %}
+      <div class="form-grid">{% include "ipd/_fields.html" with fields=form %}</div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Add and enter the next" %}</button>
+        <a class="btn btn-ghost" href="{% url 'inventory:stock' %}">{% trans "Back to the stock" %}</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

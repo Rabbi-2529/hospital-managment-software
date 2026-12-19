@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card" style="max-width:680px">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% include "ipd/_fields.html" with fields=form %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+        {% if not object %}
+          <button class="btn btn-secondary" type="submit" name="save_and_add" value="1">{% trans "Save and add another" %}</button>
+        {% endif %}
+        <a class="btn btn-ghost" href="{% url 'masters:list' slug=spec.slug %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>HMS.initSelect2(".select2");</script>{% endblock %}

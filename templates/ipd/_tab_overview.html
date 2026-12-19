@@ -1,0 +1,92 @@
+{% load i18n %}
+{% if handover %}
+  <div class="alert alert-info">
+    <strong>{% trans "Handed over" %}</strong> &middot; {{ handover.written_by.full_name }} &middot; {{ handover.written_at }}
+    <p>{{ handover.note|linebreaksbr }}</p>
+  </div>
+{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "This stay" %}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Admitted" %}</dt><dd>{{ admission.admitted_at }}, {{ admission.get_source_display }}</dd>
+        {% if admission.referred_by %}<dt>{% trans "Referred by" %}</dt><dd>{{ admission.referred_by }}</dd>{% endif %}
+        <dt>{% trans "Reason" %}</dt><dd>{{ admission.reason|linebreaksbr }}</dd>
+        {% if admission.provisional_diagnosis %}<dt>{% trans "Provisional diagnosis" %}</dt><dd>{{ admission.provisional_diagnosis }}</dd>{% endif %}
+        {% if admission.consultation %}
+          <dt>{% trans "Came from" %}</dt>
+          <dd>{% if perms.emr.view_consultation %}<a href="{% url 'emr:detail' admission.consultation.pk %}">{{ admission.consultation.number }}</a>{% else %}{{ admission.consultation.number }}{% endif %}</dd>
+        {% endif %}
+        {% if admission.department %}<dt>{% trans "Department" %}</dt><dd>{{ admission.department.name }}</dd>{% endif %}
+        {% if admission.expected_discharge_on %}<dt>{% trans "Expected to leave" %}</dt><dd>{{ admission.expected_discharge_on }}</dd>{% endif %}
+        {% if diet %}<dt>{% trans "Diet" %}</dt><dd>{{ diet.get_kind_display }}{% if diet.instructions %}, {{ diet.instructions }}{% endif %}</dd>{% endif %}
+        {% if admission.guardian_name %}
+          <dt>{% trans "Guardian" %}</dt>
+          <dd>{{ admission.guardian_name }}{% if admission.guardian_relation %} ({{ admission.guardian_relation }}){% endif %} {{ admission.guardian_phone }}</dd>
+        {% endif %}
+        {% if admission.cancelled_reason %}<dt>{% trans "Cancelled" %}</dt><dd>{{ admission.cancelled_reason }}</dd>{% endif %}
+      </dl>
+      {% for s in surgeries %}
+        <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'theatre:detail' s.pk %}">{{ s.title }}</a>
+          <span class="panel-row-note">{{ s.number }}, {{ s.surgeon.display_name }}{% if s.starts_at %}, {{ s.starts_at|date:"j M, H:i" }}{% endif %}</span></div><span class="badge {{ s.status_class }}">{{ s.get_status_display }}</span></div>
+      {% endfor %}
+      {% if perms.lab.add_laborder or perms.radiology.add_imagingstudy or perms.theatre.add_surgery or perms.pharmacy.add_sale %}
+        {% if admission.is_in_house %}
+          <div class="button-row">
+            {% if perms.lab.add_laborder %}<a class="btn btn-ghost btn-sm" href="{% url 'lab:order_add' %}?patient={{ patient.pk }}">{% trans "Order a lab test" %}</a>{% endif %}
+            {% if perms.radiology.add_imagingstudy %}<a class="btn btn-ghost btn-sm" href="{% url 'radiology:add' %}?patient={{ patient.pk }}">{% trans "Request imaging" %}</a>{% endif %}
+            {% if perms.theatre.add_surgery %}<a class="btn btn-ghost btn-sm" href="{% url 'theatre:add' %}?patient={{ patient.pk }}">{% trans "Ask for an operation" %}</a>{% endif %}
+            {% if perms.pharmacy.add_sale %}<a class="btn btn-ghost btn-sm" href="{% url 'pharmacy:counter' %}?patient={{ patient.pk }}">{% trans "Send medicines up" %}</a>{% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Beds" %}</span></div>
+    <div class="card-body">
+      <ul class="panel-list">
+        {% for s in admission.stays.all %}
+          <li class="panel-row">
+            <div class="panel-row-text">
+              <span class="panel-row-title">{{ s.bed.room.ward.name }}, {{ s.bed.room.number }} / {{ s.bed.number }}</span>
+              <span class="panel-row-note">
+                {{ s.started_at|date:"j M, H:i" }} &ndash; {% if s.ended_at %}{{ s.ended_at|date:"j M, H:i" }}{% else %}{% trans "now" %}{% endif %}
+                {% if s.reason %}&middot; {{ s.reason }}{% endif %}
+              </span>
+            </div>
+            <span class="text-muted small">{{ s.bed.bed_type.name }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if can_change and admission.is_in_house %}
+        <form method="post" action="{% url 'ipd:transfer' admission.pk %}" class="panel-form">
+          {% csrf_token %}
+          {% if transfer_form.non_field_errors %}<div class="alert alert-error">{{ transfer_form.non_field_errors.0 }}</div>{% endif %}
+          {% include "ipd/_fields.html" with fields=transfer_form %}
+          <button class="btn btn-secondary btn-sm" type="submit">{% trans "Move to this bed" %}</button>
+        </form>
+        <form method="post" action="{% url 'ipd:consultant' admission.pk %}" class="panel-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <label class="form-label" for="consultant">{% trans "Under" %}</label>
+            <select name="consultant" id="consultant" class="form-select">
+              {% for d in doctors %}<option value="{{ d.pk }}" {% if d.pk == admission.consultant_id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="submit">{% trans "Change the consultant" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% if can_change and admission.status == "admitted" %}
+  <form method="post" action="{% url 'ipd:cancel' admission.pk %}" class="table-toolbar" style="margin-top:1.25rem">
+    {% csrf_token %}
+    <input type="text" name="reason" class="form-control" style="max-width:320px" required
+           aria-label="{% trans 'Why it was a mistake' %}" placeholder="{% trans 'admitted by mistake? say why' %}">
+    <button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Cancel the admission" %}</button>
+  </form>
+{% endif %}

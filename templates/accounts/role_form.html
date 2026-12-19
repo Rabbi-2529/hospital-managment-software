@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="card" style="max-width:560px">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-row">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% trans "Save" %}</button>
+        <a class="btn btn-secondary" href="{% url 'accounts:role_list' %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+    <p class="small text-muted" style="margin-top:1rem">
+      {% trans "Set what this role may do on the" %} <a href="{% url 'accounts:permission_matrix' %}">{% trans "permission matrix" %}</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

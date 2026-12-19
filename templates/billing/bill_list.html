@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:home' %}">{% trans "Bill a patient" %}</a>{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'draft' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=draft">{% trans "Being made up" %}</a>
+    <a class="btn btn-sm {% if show == 'owing' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=owing">{% trans "Owing" %}</a>
+    <a class="btn btn-sm {% if show == 'discount' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=discount">{% trans "Discount to approve" %}</a>
+    <a class="btn btn-sm {% if show == 'overpaid' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=overpaid">{% trans "Overpaid" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="bill-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Started" %}</th><th>{% trans "Patient" %}</th><th>{% trans "MRN" %}</th><th>{% trans "For" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Owed" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#bill-table", {
+    url: "{% url 'billing:bills_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number", render: function (n) { return n || "{% trans 'Draft' %}"; } }, { data: "created_at", searchable: false }, { data: "patient" }, { data: "mrn" },
+      { data: "kind", searchable: false }, { data: "total", searchable: false, className: "text-end" },
+      { data: "paid", searchable: false, className: "text-end" }, { data: "due", searchable: false, className: "text-end" },
+      { data: "state", orderable: false, searchable: false, render: HMS.badge }, { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

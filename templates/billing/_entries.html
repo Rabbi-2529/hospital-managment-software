@@ -1,0 +1,5 @@
+{% load i18n %}
+<table class="{{ table_class }}">
+  <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Bill" %}</th><th>{% trans "Patient" %}</th><th>{% trans "For" %}</th><th>{% trans "Under" %}</th><th class="num">{% trans "On" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td class="date-cell">{{ row.earned_on|date:"j M Y" }}</td><td>{{ row.bill }}</td><td>{{ row.bill.patient.full_name }}</td><td>{{ row.line.description }}</td><td>{{ row.rule }}</td><td class="num">{{ row.base }}</td><td class="num">{{ row.amount }}</td></tr>{% empty %}<tr><td colspan="7">{% trans "Nothing." %}</td></tr>{% endfor %}</tbody>
+</table>

@@ -1,0 +1,9 @@
+{% load i18n report_tags %}
+<table class="{{ table_class }}">
+  <thead><tr>{% for column in sheet.columns %}<th{% if column.is_figure %} class="num"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for row in rows %}<tr>{% for column, value in row %}<td{% if column.is_figure %} class="num"{% endif %}>{% cell column value %}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="{{ sheet.columns|length }}" class="text-muted">{% trans "Nothing to show." %}</td></tr>{% endfor %}
+    {% if total and rows %}<tr>{% for column, value in total %}<th{% if column.is_figure %} class="num"{% endif %}>{% if forloop.first and not value %}{% trans "Total" %}{% else %}{% cell column value %}{% endif %}</th>{% endfor %}</tr>{% endif %}
+  </tbody>
+</table>

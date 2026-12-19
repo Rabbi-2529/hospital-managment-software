@@ -1,0 +1,186 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ tenant.name }}</h2>
+      <span class="badge {{ tenant.access_badge_class }}">{{ tenant.access_label }}</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Address" %}</dt><dd>{{ tenant.slug }}</dd>
+        <dt>{% trans "Plan" %}</dt><dd>{{ tenant.plan.name|default:"--" }}</dd>
+        <dt>{% trans "Lifecycle" %}</dt><dd>{{ tenant.get_lifecycle_display }}</dd>
+        <dt>{% trans "Trial ends" %}</dt><dd>{{ tenant.trial_ends_at|date:"d M Y"|default:"--" }}</dd>
+        <dt>{% trans "Paid until" %}</dt><dd>{{ tenant.paid_until|date:"d M Y"|default:"--" }}</dd>
+        {% if tenant.suspended_reason %}
+          <dt>{% trans "Suspended" %}</dt><dd>{{ tenant.suspended_reason }}</dd>
+        {% endif %}
+        <dt>{% trans "Contact" %}</dt><dd>{{ tenant.email }} {{ tenant.phone }}</dd>
+        <dt>{% trans "Staff" %}</dt><dd>{{ staff_count }}</dd>
+        <dt>{% trans "Created" %}</dt><dd>{{ tenant.created_at|date:"d M Y" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Actions" %}</h2></div>
+    <div class="card-body">
+      <div class="action-grid">
+        {% if perms.tenants.change_tenant %}
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_edit' tenant.pk %}">{% trans "Edit details" %}</a>
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_plan' tenant.pk %}">{% trans "Change plan" %}</a>
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_extend' tenant.pk %}">{% trans "Extend access" %}</a>
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_features' tenant.pk %}">{% trans "Modules" %}</a>
+          {% if tenant.lifecycle == 'suspended' %}
+            <a class="btn btn-primary" href="{% url 'platform:tenant_reactivate' tenant.pk %}">{% trans "Reactivate" %}</a>
+          {% else %}
+            <a class="btn btn-danger-ghost" href="{% url 'platform:tenant_suspend' tenant.pk %}">{% trans "Suspend" %}</a>
+          {% endif %}
+        {% endif %}
+        {% if perms.subscriptions.add_platforminvoice %}
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_invoice' tenant.pk %}">{% trans "New invoice" %}</a>
+        {% endif %}
+        {% if perms.platform.add_impersonationsession %}
+          <a class="btn btn-ghost" href="{% url 'platform:impersonate_start' tenant.pk %}">{% trans "View as this hospital" %}</a>
+        {% endif %}
+      </div>
+
+      {% if perms.tenants.change_tenant and tenant.lifecycle != 'cancelled' %}
+        <form method="post" action="{% url 'platform:tenant_cancel' tenant.pk %}" class="inline-form"
+              onsubmit="return confirm('{% trans "Cancel this hospital's subscription?" %}')">
+          {% csrf_token %}
+          <input type="text" name="reason" class="form-control form-control-sm"
+                 placeholder="{% trans 'Reason for cancelling' %}">
+          <button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Cancel subscription" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Usage against plan" %}</h2></div>
+    <div class="card-body">
+      <table class="table table-plain">
+        <tbody>
+        {% for row in usage %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td class="text-end">
+              {% if row.pending %}<span class="muted">&mdash;</span>
+              {% else %}{{ row.used }}{% if not row.unlimited %} / {{ row.limit }}{% endif %}{% endif %}
+            </td>
+            <td style="width:45%">
+              {% if row.percent is not None %}
+                <div class="meter{% if row.over %} meter-over{% endif %}"><span style="width: {{ row.percent }}%"></span></div>
+              {% elif row.unlimited %}<span class="muted">{% trans "Unlimited" %}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Modules" %}</h2></div>
+    <div class="card-body">
+      {% for key, label, enabled in modules %}
+        <span class="chip{% if not enabled %} chip-off{% endif %}">{{ label }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Invoices" %}</h2>
+    {% if outstanding %}<span class="badge badge-warning">{{ outstanding|length }} {% trans "unpaid" %}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr>
+        <th>{% trans "Invoice" %}</th><th>{% trans "Period" %}</th><th>{% trans "Due" %}</th>
+        <th class="text-end">{% trans "Total" %}</th><th class="text-end">{% trans "Balance" %}</th><th>{% trans "Status" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for invoice in invoices %}
+        <tr>
+          <td><a href="{% url 'platform:invoice_detail' invoice.pk %}">{{ invoice.number }}</a></td>
+          <td>{{ invoice.period_start|date:"d M" }} &ndash; {{ invoice.period_end|date:"d M Y" }}</td>
+          <td>{{ invoice.due_on|date:"d M Y" }}</td>
+          <td class="text-end">{{ invoice.total }}</td>
+          <td class="text-end">{{ invoice.balance }}</td>
+          <td><span class="badge">{{ invoice.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">{% trans "Nothing invoiced yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Subscription history" %}</h2></div>
+    <div class="card-body">
+      <ul class="timeline">
+      {% for event in events %}
+        <li>
+          <span class="timeline-when">{{ event.created_at|date:"d M Y H:i" }}</span>
+          <span class="timeline-what">{{ event.summary }}
+            {% if event.actor %}<small class="muted">&mdash; {{ event.actor.full_name }}</small>{% endif %}</span>
+        </li>
+      {% empty %}<li class="muted">{% trans "Nothing yet." %}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Who viewed this hospital" %}</h2></div>
+    <div class="card-body">
+      <ul class="timeline">
+      {% for session in impersonations %}
+        <li>
+          <span class="timeline-when">{{ session.started_at|date:"d M Y H:i" }}</span>
+          <span class="timeline-what">{{ session.actor.full_name }} &mdash; {{ session.reason }}
+            {% if session.is_active %}<span class="badge badge-warning">{% trans "in progress" %}</span>{% endif %}</span>
+        </li>
+      {% empty %}<li class="muted">{% trans "Nobody has." %}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Domains" %}</h2></div>
+  <div class="card-body">
+    <table class="table table-plain">
+      <tbody>
+      {% for domain in domains %}
+        <tr>
+          <td>{{ domain.hostname }}</td>
+          <td>{% if domain.is_primary %}<span class="badge">{% trans "primary" %}</span>{% endif %}</td>
+          <td>{% if domain.is_verified %}{% trans "verified" %}{% else %}<span class="muted">{% trans "not verified" %}</span>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td class="muted">{% trans "None yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    {% if perms.tenants.change_tenant %}
+      <form method="post" action="{% url 'platform:tenant_add_domain' tenant.pk %}" class="inline-form">
+        {% csrf_token %}
+        {{ domain_form.hostname }}
+        <label class="form-check">{{ domain_form.is_primary }} {% trans "Primary" %}</label>
+        <label class="form-check">{{ domain_form.is_verified }} {% trans "Verified" %}</label>
+        <button class="btn btn-ghost btn-sm" type="submit">{% trans "Add" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

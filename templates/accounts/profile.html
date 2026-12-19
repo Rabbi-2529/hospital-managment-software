@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><h2>{% trans "My details" %}</h2></div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Save" %}</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    {% if theme_user_override_allowed %}
+      <div class="card">
+        <div class="card-head"><h2>{% trans "Appearance" %}</h2></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'accounts:theme_preference' %}" novalidate>
+            {% csrf_token %}
+            {% for field in theme_form %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              </div>
+            {% endfor %}
+            <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Save preference" %}</button></div>
+          </form>
+          <p class="small text-muted" style="margin-top:.75rem">
+            {% blocktrans with name=theme_label %}Your hospital is using "{{ name }}".{% endblocktrans %}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><h2>{% trans "My recent sign-ins" %}</h2></div>
+      <div class="card-body tight">
+        <table class="table is-compact">
+          <tbody>
+            {% for entry in recent_logins %}
+              <tr>
+                <td>{{ entry.created_at|date:"d M Y, H:i" }}</td>
+                <td class="text-muted mono">{{ entry.ip_address|default:"-" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td class="text-muted">{% trans "Nothing recorded yet." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

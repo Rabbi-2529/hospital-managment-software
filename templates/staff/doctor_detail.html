@@ -1,0 +1,201 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.appointments.view_appointment %}<a class="btn btn-ghost" href="{% url 'appointments:doctor_day' doctor.pk %}">{% trans "Today's clinic" %}</a>{% endif %}
+  {% if can_change %}<a class="btn btn-primary" href="{% url 'staff:doctor_edit' doctor.pk %}">{% trans "Edit" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card doctor-header">
+  <div class="card-body patient-header-body">
+    <div class="patient-avatar">
+      {% if doctor.photo %}<img src="{{ doctor.photo.url }}" alt="">
+      {% else %}<span class="patient-initial">{{ doctor.user.full_name|first|upper }}</span>{% endif %}
+    </div>
+    <div class="patient-identity">
+      <h2 class="patient-name">{{ doctor.display_name }}</h2>
+      <p class="patient-line">
+        {{ doctor.qualifications|default:"--" }}
+        {% if doctor.speciality_names %}<span class="patient-sep">&middot;</span>{{ doctor.speciality_names }}{% endif %}
+      </p>
+      <p class="patient-line text-muted small">
+        {% if doctor.registration_no %}{% trans "BMDC" %} {{ doctor.registration_no }}<span class="patient-sep">&middot;</span>{% endif %}
+        {% if doctor.department %}{{ doctor.department.name }}<span class="patient-sep">&middot;</span>{% endif %}
+        {{ doctor.experience_years }} {% trans "years" %}
+        {% if not doctor.takes_appointments %}<span class="badge badge-muted">{% trans "not taking appointments" %}</span>{% endif %}
+        {% if not doctor.is_active %}<span class="badge badge-danger">{% trans "not practising here" %}</span>{% endif %}
+      </p>
+    </div>
+    <div class="patient-alerts">
+      <div class="fee-row"><span>{% trans "New" %}</span><strong>{{ doctor.consultation_fee }}</strong></div>
+      <div class="fee-row"><span>{% trans "Follow-up" %}</span><strong>{{ doctor.followup_fee }}</strong></div>
+      <div class="fee-row"><span>{% trans "Emergency" %}</span><strong>{{ doctor.emergency_fee }}</strong></div>
+      <div class="fee-row"><span>{% trans "Ward visit" %}</span><strong>{{ doctor.ward_visit_fee }}</strong></div>
+      <p class="text-muted small">
+        {% blocktrans with n=doctor.followup_days %}A return inside {{ n }} days is a follow-up.{% endblocktrans %}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="doctor-layout">
+  <div class="doctor-main">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">{% trans "Clinic hours" %}</span>
+        {% if can_change %}
+          <button class="btn btn-ghost btn-xs" type="button" data-panel-toggle="availability">{% trans "Add a session" %}</button>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          {% blocktrans with n=doctor.slot_minutes b=doctor.buffer_minutes c=doctor.max_per_slot %}
+          {{ n }} minutes per patient, {{ b }} minutes between, {{ c }} per slot unless a session says otherwise.
+          {% endblocktrans %}
+        </p>
+        <div class="week-grid">
+          {% for day in weekly %}
+            <div class="week-day">
+              <p class="week-day-name">{{ day.label }}</p>
+              {% for session in day.sessions %}
+                <div class="week-session">
+                  <span class="week-time">{{ session.starts_at|time:"H:i" }}&ndash;{{ session.ends_at|time:"H:i" }}</span>
+                  <span class="week-branch">{{ session.branch.name }}</span>
+                  {% if not session.is_active %}<span class="badge badge-muted">{% trans "off" %}</span>{% endif %}
+                  {% if can_change %}
+                    <form method="post" action="{% url 'staff:doctor_sub_delete' doctor.pk 'availability' session.pk %}">
+                      {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <p class="week-empty text-muted small">&mdash;</p>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if can_change %}
+          <form method="post" action="{% url 'staff:doctor_sub_add' doctor.pk 'availability' %}" class="panel-form" id="panel-availability" hidden>
+            {% csrf_token %}
+            {% for field in availability_form %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              </div>
+            {% endfor %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Add" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="doctor-side">
+    <div class="card patient-panel">
+      <div class="card-head">
+        <span class="card-title">{% trans "Time off" %}</span>
+        {% if can_change %}<button class="btn btn-ghost btn-xs" type="button" data-panel-toggle="leave">{% trans "Add" %}</button>{% endif %}
+      </div>
+      <div class="card-body">
+        <ul class="panel-list">
+          {% for leave in leaves %}
+            <li class="panel-row">
+              <div class="panel-row-text">
+                <span class="panel-row-title">
+                  {{ leave.from_date }} &ndash; {{ leave.to_date }}
+                  <span class="badge badge-info">{{ leave.get_kind_display }}</span>
+                </span>
+                <span class="panel-row-note">
+                  {% if leave.is_whole_day %}{% trans "all day" %}
+                  {% else %}{{ leave.starts_at|time:"H:i" }}&ndash;{{ leave.ends_at|time:"H:i" }}{% endif %}
+                  {% if leave.note %}&middot; {{ leave.note }}{% endif %}
+                </span>
+              </div>
+              {% if can_change %}
+                <form method="post" action="{% url 'staff:doctor_sub_delete' doctor.pk 'leave' leave.pk %}" class="panel-row-action">
+                  {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+                </form>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="panel-empty text-muted small">{% trans "None recorded." %}</li>
+          {% endfor %}
+        </ul>
+        {% if can_change %}
+          <form method="post" action="{% url 'staff:doctor_sub_add' doctor.pk 'leave' %}" class="panel-form" id="panel-leave" hidden>
+            {% csrf_token %}
+            {% for field in leave_form %}
+              <div class="form-row">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+              </div>
+            {% endfor %}
+            <button class="btn btn-primary btn-sm" type="submit">{% trans "Save" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if can_see_money %}
+      <div class="card patient-panel">
+        <div class="card-head">
+          <span class="card-title">{% trans "Commission" %}</span>
+          {% if can_change %}<button class="btn btn-ghost btn-xs" type="button" data-panel-toggle="rule">{% trans "Add" %}</button>{% endif %}
+        </div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for rule in rules %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <span class="panel-row-title">{{ rule }}</span>
+                  <span class="panel-row-note">
+                    {% if rule.service %}{{ rule.service.name }} &middot; {% endif %}
+                    {% trans "from" %} {{ rule.valid_from }}
+                  </span>
+                </div>
+                {% if can_change %}
+                  <form method="post" action="{% url 'staff:doctor_sub_delete' doctor.pk 'rule' rule.pk %}" class="panel-row-action">
+                    {% csrf_token %}<button class="btn btn-ghost btn-xs" type="submit">&times;</button>
+                  </form>
+                {% endif %}
+              </li>
+            {% empty %}
+              <li class="panel-empty text-muted small">{% trans "No arrangement recorded." %}</li>
+            {% endfor %}
+          </ul>
+          {% if can_change %}
+            <form method="post" action="{% url 'staff:doctor_sub_add' doctor.pk 'rule' %}" class="panel-form" id="panel-rule" hidden>
+              {% csrf_token %}
+              {% for field in rule_form %}
+                <div class="form-row">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                </div>
+              {% endfor %}
+              <button class="btn btn-primary btn-sm" type="submit">{% trans "Save" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.initSelect2(document);
+  document.querySelectorAll("[data-panel-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var form = document.getElementById("panel-" + button.dataset.panelToggle);
+      if (!form) return;
+      form.hidden = !form.hidden;
+      if (!form.hidden) { HMS.initSelect2(form); form.querySelector("input, select, textarea").focus(); }
+    });
+  });
+</script>
+{% endblock %}

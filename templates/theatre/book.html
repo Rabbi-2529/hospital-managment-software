@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card narrow">
+  <div class="card-head"><span class="card-title">{{ surgery.title }}, {{ surgery.patient.full_name }}</span></div>
+  <div class="card-body">
+    <p class="form-hint">{{ surgery.surgeon.display_name }}. {{ surgery.get_urgency_display }}. {{ surgery.needs }}</p>
+    {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "ipd/_fields.html" with fields=form %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{% trans "Book it" %}</button>
+        <a class="btn btn-ghost" href="{% url 'theatre:detail' surgery.pk %}">{% trans "Back" %}</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

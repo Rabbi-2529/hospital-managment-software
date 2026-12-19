@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}<a class="btn btn-ghost" href="{{ patient.get_absolute_url }}">{% trans "Back to the patient" %}</a>{% endblock %}
+
+{% block content %}
+{% if code %}<div class="card"><div class="card-body"><p>{% blocktrans with name=patient.full_name %}Write this down for them. It opens the records of {{ name }}, works once, and stops working in seven days.{% endblocktrans %}</p><p class="portal-code-figures">{{ code }}</p><p class="text-muted">{{ address }}</p><p class="form-hint">{% trans "It is not shown again. If it is lost, make another, and this one stops working." %}</p></div></div>{% endif %}
+{% if not portal_open %}<div class="alert alert-warning">{% trans "The patient portal is closed, so a code cannot be used yet." %}</div>{% endif %}
+<div class="grid-2 report-after">
+  <div class="card"><div class="card-head"><h2>{% blocktrans with name=patient.full_name %}Who sees the records of {{ name }}{% endblocktrans %}</h2></div><div class="card-body">
+    {% for link in links %}{% include "portal/desk/_link.html" with name=link.account.full_name %}{% empty %}<p class="text-muted">{% trans "Nobody sees them online." %}</p>{% endfor %}
+  </div></div>
+  {% if can_give %}<form class="card" method="post" novalidate>{% csrf_token %}<div class="card-head"><h2>{% trans "Give a code" %}</h2></div><div class="card-body">
+    <p class="text-muted">{% trans "Look at their papers first. For a grown up, the patient has to be here and agree, or somebody has to show that they may decide for them." %}</p>
+    {% include "ipd/_fields.html" with fields=form %}<button class="btn btn-primary" type="submit">{% trans "Make a code" %}</button>
+  </div></form>{% endif %}
+</div>
+{% endblock %}

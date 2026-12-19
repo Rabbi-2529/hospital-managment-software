@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% include "billing/_counter.html" %}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">
+    <a class="btn btn-sm {% if not show %}btn-secondary{% else %}btn-ghost{% endif %}" href="?">{% trans "All" %}</a>
+    <a class="btn btn-sm {% if show == 'check' %}btn-secondary{% else %}btn-ghost{% endif %}" href="?show=check">{% trans "To be checked" %}</a>
+    <div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#" id="export-csv">{% trans "Export CSV" %}</a>
+  </div>
+  <table class="table" id="shift-table" style="width:100%">
+    <thead><tr><th>{% trans "No." %}</th><th>{% trans "Who" %}</th><th>{% trans "Counter" %}</th><th>{% trans "Opened" %}</th><th>{% trans "Closed" %}</th><th>{% trans "Should hold" %}</th><th>{% trans "Held" %}</th><th>{% trans "State" %}</th><th></th></tr></thead>
+  </table>
+</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  HMS.dataTable("#shift-table", {
+    url: "{% url 'billing:shifts_data' %}?show={{ show|urlencode }}", exportButton: "#export-csv",
+    columns: [
+      { data: "number" }, { data: "user" }, { data: "counter", defaultContent: "" }, { data: "opened_at", searchable: false }, { data: "closed_at", searchable: false, defaultContent: "" },
+      { data: "expected_cash", searchable: false, defaultContent: "", className: "text-end" }, { data: "counted_cash", searchable: false, defaultContent: "", className: "text-end" },
+      { data: "status", searchable: false, render: HMS.badge }, { data: "actions", orderable: false, searchable: false, className: "text-end", render: HMS.openLink }
+    ]
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-head"><span class="card-title">{{ stay.patient.full_name }}, {{ stay.number }}</span></div><div class="card-body">
+  {% for policy in policies %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ policy.provider }}, {{ policy.policy_no }}</span><span class="panel-row-note">{% if not policy.payer %}{% trans "Not matched to a company on the list, so nothing can be claimed." %}{% elif policy.payer.needs_preauth %}{% trans "Has to agree beforehand." %}{% endif %}</span></div><span class="badge {% if policy.is_in_force %}badge-success{% else %}badge-muted{% endif %}">{% if policy.is_in_force %}{% trans "In force" %}{% else %}{% trans "Not in force" %}{% endif %}</span></div>{% endfor %}
+  {% if policies %}
+    <form method="post" class="panel-form" novalidate>{% csrf_token %}{% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}<button class="btn btn-primary" type="submit">{% trans "Start the claim" %}</button></form>
+  {% else %}<p class="text-muted">{% trans "No policy recorded." %}</p>{% if perms.patients.view_patient %}<a href="{% url 'patients:detail' stay.patient_id %}">{% trans "Add it on their file" %}</a>{% endif %}{% endif %}
+</div></div>
+{% endblock %}

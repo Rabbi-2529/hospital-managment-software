@@ -1,0 +1,168 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block page_actions %}
+  {% include "billing/_counter.html" %}
+  <a class="btn btn-secondary" href="{% url 'billing:bill_print' bill.pk %}" target="_blank">{% trans "Print" %}</a>
+{% endblock %}
+
+{% block content %}
+{% if bill.discount_state == "waiting" %}
+  <div class="alert alert-warning">
+    {% blocktrans with amount=bill.discount_asked reason=bill.discount_reason who=bill.discount_by.full_name %}A discount of {{ amount }} ({{ reason }}) was asked for by {{ who }} and has to be approved.{% endblocktrans %}{% if bill.discount_note %} {{ bill.discount_note }}{% endif %}
+    {% if "approve" in may %}<form method="post" class="button-row" style="margin-top:.5rem">{% csrf_token %}
+      <button class="btn btn-primary btn-sm" name="action" value="approve" type="submit">{% trans "Approve" %}</button>
+      <button class="btn btn-danger-ghost btn-sm" name="action" value="refuse" type="submit">{% trans "Refuse" %}</button></form>{% endif %}
+  </div>
+{% endif %}
+{% if called_off %}<div class="alert alert-warning">{% trans "Something on this bill was called off afterwards. Write a credit note for the lines marked below." %}</div>{% endif %}
+{% if bill.status == "cancelled" %}<div class="alert alert-error">{% blocktrans with when=bill.cancelled_at|date:"j M Y, H:i" who=bill.cancelled_by.full_name reason=bill.cancel_reason %}Cancelled {{ when }} by {{ who }}: {{ reason }}{% endblocktrans %}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ bill }}</span><span class="badge {{ bill.state.css }}">{{ bill.state.label }}</span></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Patient" %}</dt><dd><a href="{% url 'billing:account' bill.patient_id %}">{{ bill.patient.full_name }}</a>, {{ bill.patient.mrn }}</dd>
+        <dt>{% trans "For" %}</dt><dd>{{ bill.get_kind_display }}{% if bill.admission %}, {% if perms.ipd.view_ipdcharge %}<a href="{% url 'ipd:detail' bill.admission_id %}?tab=bill">{{ bill.admission.number }}</a>{% else %}{{ bill.admission.number }}{% endif %}{% endif %}</dd>
+        {% if bill.issued_at %}<dt>{% trans "Issued" %}</dt><dd>{{ bill.issued_at|date:"j M Y, H:i" }}, {{ bill.issued_by.full_name|default:"--" }}</dd>{% endif %}
+        {% if bill.discount_state == "given" %}<dt>{% trans "Discount" %}</dt><dd>{{ bill.discount_reason }}{% if bill.discount_percent %}, {{ bill.discount_percent }}%{% endif %}{% if bill.discount_note %}. {{ bill.discount_note }}{% endif %}{% if bill.discount_approved_by %} ({% blocktrans with who=bill.discount_approved_by.full_name %}approved by {{ who }}{% endblocktrans %}){% endif %}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "What it comes to" %}</span></div>
+    <div class="card-body">{% include "billing/_totals.html" %}
+      {% for claim in claims %}
+        <div class="panel-row"><div class="panel-row-text">{% if perms.billing.view_claim %}<a class="panel-row-title" href="{{ claim.get_absolute_url }}">{{ claim.number }}</a>{% else %}<span class="panel-row-title">{{ claim.number }}</span>{% endif %}<span class="panel-row-note">{{ claim.payer }}, {{ claim.claimed }}</span></div><span class="badge {{ claim.status_class }}">{{ claim.get_status_display }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "What is on it" %}</span></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="table-wrap"><table class="table table-plain">
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th>{% trans "Kind" %}</th><th class="num">{% trans "Price" %}</th><th class="num">{% trans "Qty" %}</th>{% if bill.covered %}<th class="num">{% trans "Package" %}</th>{% endif %}{% if bill.discount %}<th class="num">{% trans "Discount" %}</th>{% endif %}{% if bill.tax %}<th class="num">{% trans "Tax" %}</th>{% endif %}<th class="num">{% trans "Amount" %}</th>{% if bill.is_issued %}<th class="num">{% trans "Credited" %}</th>{% endif %}<th></th></tr></thead>
+        <tbody>
+          {% for line in lines %}
+            <tr>
+              <td class="date-cell">{{ line.charged_on|date:"j M" }}</td>
+              <td>{{ line.description }}{% if line.called_off %} <span class="badge badge-danger">{% trans "Called off" %}</span>{% endif %}{% if line.package %}<br><small>{% blocktrans with name=line.package.description %}in {{ name }}{% endblocktrans %}</small>{% endif %}</td>
+              <td>{{ line.get_kind_display }}</td><td class="num">{{ line.unit_price }}</td><td class="num">{{ line.quantity }}</td>
+              {% if bill.covered %}<td class="num">{% if line.covered %}-{{ line.covered }}{% endif %}</td>{% endif %}{% if bill.discount %}<td class="num">{% if line.discount %}-{{ line.discount }}{% endif %}</td>{% endif %}{% if bill.tax %}<td class="num">{% if line.tax %}{{ line.tax }}{% endif %}</td>{% endif %}<td class="num">{{ line.amount }}</td>
+              {% if bill.is_issued %}<td class="num">{% if line.credited %}{{ line.credited }}{% endif %}</td>{% endif %}
+              <td>
+                {% if bill.is_draft and "remove" in may and line.pk not in ward_lines %}<button class="btn btn-ghost btn-xs" type="submit" name="line" value="{{ line.pk }}" aria-label="{% trans 'Take off' %} {{ line.description }}">&times;</button>
+                {% elif bill.is_issued and "credit" in may and line.left_to_credit > 0 %}<input type="text" inputmode="decimal" name="credit-{{ line.pk }}" {% if line.called_off %}value="{{ line.left_to_credit }}"{% endif %} class="form-control" style="width:110px" aria-label="{% trans 'Credit on' %} {{ line.description }}" placeholder="{% trans 'credit' %}">{% endif %}
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="10" class="text-muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% if bill.is_draft %}<input type="hidden" name="action" value="remove">
+      {% elif bill.is_issued and "credit" in may %}
+        <input type="hidden" name="action" value="credit">
+        <div class="table-toolbar" style="margin-top:1rem">
+          <input type="text" name="reason" maxlength="200" class="form-control" style="max-width:320px" aria-label="{% trans 'Why' %}" placeholder="{% trans 'why it is coming off' %}">
+          <button class="btn btn-secondary btn-sm" type="submit">{% trans "Write a credit note" %}</button>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% if bill.is_draft and "charges" in may %}
+  {% if unbilled %}
+    <div class="card" style="margin-top:1.25rem">
+      <div class="card-head"><span class="card-title">{% trans "Also not billed yet" %}</span></div>
+      <div class="card-body"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="charges">{% include "billing/_charges.html" with rows=unbilled %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Add the ticked ones" %}</button></form></div>
+    </div>
+  {% endif %}
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Add something else" %}</span></div>
+      <div class="card-body"><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="service">{% include "inventory/_errors.html" with form=service_form %}{% include "ipd/_fields.html" with fields=service_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Add" %}</button></form></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Discount" %}</span></div>
+      <div class="card-body">
+        {% if bill.discount_state %}
+          <p>{% blocktrans with amount=bill.discount_asked reason=bill.discount_reason %}{{ amount }}, {{ reason }}{% endblocktrans %}</p>
+          <form method="post">{% csrf_token %}<button class="btn btn-ghost btn-sm" name="action" value="drop_discount" type="submit">{% trans "Take the discount off" %}</button></form>
+        {% else %}
+          <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="discount">{% include "inventory/_errors.html" with form=discount_form %}{% include "ipd/_fields.html" with fields=discount_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Give the discount" %}</button></form>
+        {% endif %}
+      </div>
+    </div>
+    {% if claim_form and "claim" in may %}
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Somebody else is paying" %}</span></div>
+        <div class="card-body">
+          {% if policies %}<form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="claim">{% include "inventory/_errors.html" with form=claim_form %}{% include "ipd/_fields.html" with fields=claim_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Work out their part" %}</button></form>
+          {% else %}<p class="text-muted">{% trans "No policy with a company on the list is recorded for this patient." %}</p>{% if perms.patients.view_patient %}<a href="{% url 'patients:detail' bill.patient_id %}">{% trans "Add it on their file" %}</a>{% endif %}{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% if pay_form and "pay" in may %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "Take a payment" %}</span>{% if held %}<span class="badge badge-info">{% blocktrans %}{{ held }} held as a deposit{% endblocktrans %}</span>{% endif %}</div>
+    <div class="card-body">
+      {% if deposit_first %}<p class="text-muted">{% blocktrans %}{{ deposit_first }} of the deposit goes on when the bill is issued. What is left to collect is below.{% endblocktrans %}</p>{% endif %}
+      {% if can_use_deposit %}<form method="post" style="margin-bottom:1rem">{% csrf_token %}<button class="btn btn-primary btn-sm" name="action" value="use_deposit" type="submit">{% trans "Use the deposit" %}</button></form>{% endif %}
+      {% if bill.is_draft and not can_issue %}
+        <p class="text-muted">{% trans "The bill is not ready to be paid yet." %}</p>
+      {% else %}
+        <form method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="pay">
+          {% include "billing/_parts.html" with form=pay_form %}
+          {% if shift %}<button class="btn btn-primary" type="submit">{% if bill.is_draft %}{% trans "Issue it and take the money" %}{% else %}{% trans "Take the money" %}{% endif %}</button>{% endif %}
+        </form>
+        <template id="line-template">{% include "pharmacy/_line.html" with line=parts.empty_form %}</template>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% if bill.is_draft and "issue" in may %}
+  <div class="card" style="margin-top:1.25rem"><div class="card-body">
+    <form method="post" class="button-row">{% csrf_token %}
+      {% if can_issue %}<button class="btn btn-secondary" name="action" value="issue" type="submit">{% trans "Issue it without a payment" %}</button>{% endif %}
+      {% if bill.kind == "opd" %}<button class="btn btn-danger-ghost" name="action" value="discard" type="submit">{% trans "Throw this draft away" %}</button>{% endif %}
+    </form>
+    <p class="form-hint">{% trans "Once issued it can only be changed by a credit note." %}</p>
+  </div></div>
+{% endif %}
+{% if receipts or deposit_uses or refunds or notes or write_offs %}
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-head"><span class="card-title">{% trans "What has happened to it" %}</span></div>
+    <div class="card-body">
+      {% for row in receipts %}<div class="panel-row {% if row.voided_at %}is-struck{% endif %}"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'billing:receipt' row.pk %}">{{ row.number }}</a><span class="panel-row-note">{{ row.taken_at|date:"j M Y, H:i" }}, {% for part in row.parts.all %}{{ part.mode }} {{ part.amount }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div><strong>{{ row.amount }}</strong></div>{% endfor %}
+      {% for row in deposit_uses %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'billing:receipt' row.deposit_id %}">{{ row.deposit }}</a><span class="panel-row-note">{{ row.used_at|date:"j M Y, H:i" }}, {% trans "from a deposit" %}</span></div><strong>{{ row.amount }}</strong></div>{% endfor %}
+      {% for row in notes %}<div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'billing:credit_note_print' row.pk %}" target="_blank">{{ row.number }}</a><span class="panel-row-note">{{ row.written_at|date:"j M Y, H:i" }}, {% trans "credit note" %}: {{ row.reason }}</span></div><strong>-{{ row.amount }}</strong></div>{% endfor %}
+      {% for row in write_offs %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{% if row.claim_id %}{% trans "Written off for the insurer" %}{% else %}{% trans "Written off" %}{% endif %}</span><span class="panel-row-note">{{ row.written_at|date:"j M Y, H:i" }}, {{ row.written_by.full_name }}: {{ row.reason }}</span></div><strong>-{{ row.amount }}</strong></div>{% endfor %}
+      {% include "billing/_refunds.html" with rows=refunds %}
+    </div>
+  </div>
+{% endif %}
+<div class="grid-2" style="margin-top:1.25rem">
+  {% if refund_form and "refund" in may %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Give money back" %}</span></div><div class="card-body"><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="refund">{% include "inventory/_errors.html" with form=refund_form %}{% include "ipd/_fields.html" with fields=refund_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Ask for the refund" %}</button></form></div></div>
+  {% endif %}
+  {% if due_note_form %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Chasing it" %}</span></div><div class="card-body">
+      {% for row in due_notes %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.note }}</span><span class="panel-row-note">{{ row.written_at|date:"j M Y" }}, {{ row.written_by.full_name }}{% if row.promised_on %}. {% blocktrans with day=row.promised_on|date:"j M Y" %}Will pay on {{ day }}{% endblocktrans %}{% endif %}</span></div></div>{% endfor %}
+      {% if "due_note" in may %}<form method="post" class="panel-form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="due_note">{% include "ipd/_fields.html" with fields=due_note_form %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Save" %}</button></form>{% endif %}
+    </div></div>
+  {% endif %}
+  {% if write_off_form and "write_off" in may %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Nobody will pay it" %}</span></div><div class="card-body"><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="write_off">{% include "inventory/_errors.html" with form=write_off_form %}{% include "ipd/_fields.html" with fields=write_off_form %}<button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Write it off" %}</button></form></div></div>
+  {% endif %}
+  {% if bill.is_issued and bill.kind == "opd" and "cancel" in may and not receipts and not claims %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "The whole bill is wrong" %}</span></div><div class="card-body"><form method="post" class="table-toolbar">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="text" name="reason" required maxlength="200" class="form-control" style="max-width:280px" aria-label="{% trans 'Why' %}" placeholder="{% trans 'why' %}"><button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Cancel the bill" %}</button></form></div></div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/lines.js' %}"></script>{% endblock %}

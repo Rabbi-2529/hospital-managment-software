@@ -1,0 +1,27 @@
+{% load i18n %}{% comment %}
+  Words the scripts write on the page, translated here so that app.js stays one file.
+  HMS.t("Search...") gives the translation, or the English when there is none.
+{% endcomment %}<script>window.HMS_TEXT = {
+  "Search...": "{% filter escapejs %}{% trans "Search..." %}{% endfilter %}",
+  "Nothing here yet.": "{% filter escapejs %}{% trans "Nothing here yet." %}{% endfilter %}",
+  "No match for that search.": "{% filter escapejs %}{% trans "No match for that search." %}{% endfilter %}",
+  "Loading...": "{% filter escapejs %}{% trans "Loading..." %}{% endfilter %}",
+  "Showing _START_ to _END_ of _TOTAL_": "{% filter escapejs %}{% trans "Showing _START_ to _END_ of _TOTAL_" %}{% endfilter %}",
+  "Nothing to show": "{% filter escapejs %}{% trans "Nothing to show" %}{% endfilter %}",
+  "(out of _MAX_)": "{% filter escapejs %}{% trans "(out of _MAX_)" %}{% endfilter %}",
+  "_MENU_ per page": "{% filter escapejs %}{% trans "_MENU_ per page" %}{% endfilter %}",
+  "First": "{% filter escapejs %}{% trans "First" %}{% endfilter %}",
+  "Last": "{% filter escapejs %}{% trans "Last" %}{% endfilter %}",
+  "Next": "{% filter escapejs %}{% trans "Next" %}{% endfilter %}",
+  "Previous": "{% filter escapejs %}{% trans "Previous" %}{% endfilter %}",
+  "Today": "{% filter escapejs %}{% trans "Today" %}{% endfilter %}",
+  "Clear": "{% filter escapejs %}{% trans "Clear" %}{% endfilter %}",
+  "Select...": "{% filter escapejs %}{% trans "Select..." %}{% endfilter %}",
+  "Pages": "{% filter escapejs %}{% trans "Pages" %}{% endfilter %}",
+  "Type at least two letters": "{% filter escapejs %}{% trans "Type at least two letters" %}{% endfilter %}",
+  "No match": "{% filter escapejs %}{% trans "No match" %}{% endfilter %}",
+  "Open": "{% filter escapejs %}{% trans "Open" %}{% endfilter %}",
+  "Retake": "{% filter escapejs %}{% trans "Retake" %}{% endfilter %}",
+  "This browser cannot reach a camera. Upload a photo file instead.": "{% filter escapejs %}{% trans "This browser cannot reach a camera. Upload a photo file instead." %}{% endfilter %}",
+  "The camera could not be opened. Check the browser's camera permission, or upload a file.": "{% filter escapejs %}{% trans "The camera could not be opened. Check the browser's camera permission, or upload a file." %}{% endfilter %}",
+};</script>

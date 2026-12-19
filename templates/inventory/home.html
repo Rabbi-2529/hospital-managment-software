@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% include "pharmacy/_store.html" %}
+  {% if perms.inventory.add_itemreceipt %}<a class="btn btn-secondary" href="{% url 'inventory:receipt_add' %}">{% trans "Count in a delivery" %}</a>{% endif %}
+  {% if perms.inventory.add_requisition %}<a class="btn btn-primary" href="{% url 'inventory:requisition_add' %}">{% trans "Ask for something" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  {% if perms.inventory.view_requisition %}
+  <a class="card stat-card tone-warning" href="{% url 'inventory:requisitions' %}?show=approve"><span class="stat-rule"></span><span class="stat-label">{% trans "To approve" %}</span><span class="stat-value">{{ approve_count }}</span></a>
+  <a class="card stat-card tone-info" href="{% url 'inventory:requisitions' %}?show=issue"><span class="stat-rule"></span><span class="stat-label">{% trans "To hand over" %}</span><span class="stat-value">{{ issue_count }}</span></a>
+  {% endif %}
+  <a class="card stat-card" href="{% url 'inventory:stock' %}?show=low"><span class="stat-rule"></span><span class="stat-label">{% trans "Running low" %}</span><span class="stat-value">{{ low_count }}</span></a>
+  {% if perms.inventory.view_itemreceipt %}<div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Stock at cost" %}</span><span class="stat-value">{{ value }}</span></div>{% endif %}
+</div>
+<div class="grid-2">
+  {% if perms.inventory.view_requisition %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Waiting for approval" %}</span></div>
+    <div class="card-body">{% include "inventory/_requests.html" with rows=to_approve %}</div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "To hand over" %}</span></div>
+    <div class="card-body">{% include "inventory/_requests.html" with rows=to_issue %}</div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Running low" %}</span><span class="spacer"></span><a href="{% url 'inventory:stock' %}?show=low">{% trans "All" %}</a></div>
+    <div class="card-body">
+      {% for level in low %}
+        <div class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% url 'inventory:card' level.item_id %}">{{ level.item }}</a>
+            <span class="panel-row-note">{% blocktrans with n=level.quantity least=level.min_level %}{{ n }} left, minimum {{ least }}{% endblocktrans %}</span>
+          </div>
+          <span class="badge {% if level.quantity %}badge-warning{% else %}badge-danger{% endif %}">{% if level.quantity %}{% trans "Low" %}{% else %}{% trans "None left" %}{% endif %}</span>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Nothing is below its minimum." %}</p>{% endfor %}
+    </div>
+  </div>
+  {% if attention %}
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Assets to look at" %}</span><span class="spacer"></span><a href="{% url 'inventory:assets' %}">{% trans "All" %}</a></div>
+      <div class="card-body">{% include "inventory/_attention.html" %}</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

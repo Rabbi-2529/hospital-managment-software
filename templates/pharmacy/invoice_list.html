@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if can_add %}<a class="btn btn-primary" href="{% url 'pharmacy:invoice_add' %}">{% trans "Enter a bill" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="card stat-card"><span class="stat-rule"></span><span class="stat-label">{% trans "Owed to suppliers" %}</span><span class="stat-value">{{ owed }}</span></div>
+  <div class="card stat-card tone-danger"><span class="stat-rule"></span><span class="stat-label">{% trans "Overdue" %}</span><span class="stat-value">{{ overdue }}</span></div>
+</div>
+<div class="card"><div class="card-body">
+  <div class="table-toolbar">{% if show_all %}<a class="btn btn-ghost btn-sm" href="?">{% trans "Only unpaid" %}</a>{% else %}<a class="btn btn-ghost btn-sm" href="?show=all">{% trans "Show paid ones too" %}</a>{% endif %}</div>
+  <div class="table-wrap">
+    <table class="table table-plain">
+      <thead><tr><th>{% trans "Pay by" %}</th><th>{% trans "Supplier" %}</th><th>{% trans "Their no." %}</th><th>{% trans "Dated" %}</th><th class="num">{% trans "Amount" %}</th><th class="num">{% trans "Still owed" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for i in invoices %}
+          <tr><td class="date-cell">{{ i.due_on|date:"j M Y" }} {% if i.is_overdue %}<span class="badge badge-danger">{% trans "Overdue" %}</span>{% endif %}</td><td>{{ i.supplier }}</td><td>{{ i.invoice_no }}</td><td class="date-cell">{{ i.invoice_date|date:"j M Y" }}</td><td class="num">{{ i.amount }}</td><td class="num">{{ i.balance }}</td><td><a class="btn btn-ghost btn-xs" href="{% url 'pharmacy:invoice' i.pk %}">{% trans "Open" %}</a></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">{% trans "Nothing is owed." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card" style="max-width:520px"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "inventory/_errors.html" %}{% include "ipd/_fields.html" with fields=form %}<button class="btn btn-primary" type="submit">{% trans "Open the counter" %}</button></form>
+<p class="form-hint">{% trans "Every payment you take from now on is counted against you until you close it." %}</p></div></div>
+{% endblock %}

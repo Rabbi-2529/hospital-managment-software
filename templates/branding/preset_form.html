@@ -1,0 +1,63 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block page_actions %}
+  <a class="btn btn-secondary" href="{% url 'branding:preset_list' %}">{% trans "Back to library" %}</a>
+{% endblock %}
+
+{% block content %}
+<form method="post" novalidate data-theme-editor>
+  {% csrf_token %}
+  <div class="grid cols-2">
+    <div>
+      <div class="card">
+        <div class="card-head"><h2>{% trans "Name" %}</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% if form.name.errors %}<ul class="errorlist"><li>{{ form.name.errors.0 }}</li></ul>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% for label, fields in form.grouped_fields %}
+        <div class="card">
+          <div class="card-head"><h2>{{ label }}</h2></div>
+          <div class="card-body">
+            <div class="token-grid">
+              {% for field in fields %}
+                <div class="token-field">
+                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {% if field.field.widget.input_type == "color" %}
+                    <div class="token-input-row">
+                      {{ field }}
+                      <input class="form-control token-hex" type="text" value="{{ field.value }}"
+                             data-hex-for="{{ field.name }}" aria-label="{{ field.label }} hex">
+                    </div>
+                  {% else %}
+                    {{ field }}
+                  {% endif %}
+                  {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      {% include "branding/_preview_pane.html" %}
+      {% include "branding/_contrast.html" %}
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top: var(--gap)">
+    <button class="btn btn-primary" type="submit">{% trans "Save palette" %}</button>
+    <a class="btn btn-secondary" href="{% url 'branding:preset_list' %}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/theme-editor.js' %}"></script>{% endblock %}

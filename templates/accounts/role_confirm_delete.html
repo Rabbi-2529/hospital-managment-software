@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="card" style="max-width:480px">
+  <div class="card-body">
+    <p>{% blocktrans with name=object.name %}Delete the role "{{ name }}"?{% endblocktrans %}</p>
+    <p class="small text-muted">{% trans "Staff who hold it keep their accounts but lose the permissions it granted." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">{% trans "Delete role" %}</button>
+        <a class="btn btn-secondary" href="{% url 'accounts:role_list' %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

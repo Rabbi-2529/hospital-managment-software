@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  {% if perms.bloodbank.add_bloodrequest %}<a class="btn btn-secondary" href="{% url 'bloodbank:request_add' %}">{% trans "Ask for blood" %}</a>{% endif %}
+  {% if perms.bloodbank.add_donor %}<a class="btn btn-primary" href="{% url 'bloodbank:donor_add' %}">{% trans "Register a donor" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if expired_count %}
+<div class="alert alert-error" role="alert">
+  {% blocktrans count n=expired_count %}{{ n }} unit in the fridge is past its date.{% plural %}{{ n }} units in the fridge are past their date.{% endblocktrans %}
+  <a href="{% url 'bloodbank:units' %}?show=expired">{% trans "See them" %}</a>
+  {% if perms.bloodbank.discard_bloodunit %}<form method="post" class="inline-form">{% csrf_token %}<button class="btn btn-danger-ghost btn-sm" type="submit">{% trans "Discard them all" %}</button></form>{% endif %}
+</div>
+{% endif %}
+<div class="stat-row">
+  {% if perms.bloodbank.view_bloodrequest %}<a class="card stat-card tone-warning" href="{% url 'bloodbank:requests' %}?show=waiting"><span class="stat-rule"></span><span class="stat-label">{% trans "Requests waiting" %}</span><span class="stat-value">{{ waiting_count }}</span></a>{% endif %}
+  {% if perms.bloodbank.view_donation %}<a class="card stat-card tone-info" href="{% url 'bloodbank:donations' %}?show=taken"><span class="stat-rule"></span><span class="stat-label">{% trans "Bags to test" %}</span><span class="stat-value">{{ untested_count }}</span></a>{% endif %}
+  <a class="card stat-card" href="{% url 'bloodbank:units' %}?show=expiring"><span class="stat-rule"></span><span class="stat-label">{% trans "Expiring within a week" %}</span><span class="stat-value">{{ expiring_count }}</span></a>
+</div>
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "On the shelf" %}</span><span class="spacer"></span>{% if perms.bloodbank.change_bloodminimum %}<a href="{% url 'bloodbank:minimums' %}">{% trans "Least to keep" %}</a>{% endif %}</div>
+  <div class="card-body">
+    <div class="table-wrap"><table class="table table-plain blood-table">
+      <thead><tr><th>{% trans "Component" %}</th>{% for group in groups %}<th>{{ group }}</th>{% endfor %}<th>{% trans "Total" %}</th></tr></thead>
+      <tbody>{% for row in table %}<tr><th>{{ row.component }}</th>{% for cell in row.cells %}<td{% if cell.short %} class="blood-short"{% endif %}><a href="{% url 'bloodbank:units' %}?show=available&amp;component={{ row.component.pk }}&amp;group={{ cell.group|urlencode }}">{{ cell.have }}</a>{% if cell.least %}<span class="text-muted small"> / {{ cell.least }}</span>{% endif %}</td>{% endfor %}<td><strong>{{ row.total }}</strong></td></tr>{% empty %}<tr><td colspan="10" class="text-muted">{% trans "No components are set up yet." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+<div class="grid-2">
+  {% if perms.bloodbank.view_bloodrequest %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Waiting for blood" %}</span></div>
+    <div class="card-body">
+      {% for row in requests %}
+        <div class="panel-row">
+          <div class="panel-row-text"><a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.patient.full_name }}</a><span class="panel-row-note">{{ row.units }} x {{ row.component }}, {{ row.get_blood_group_display }}{% if row.needed_by %}, {% blocktrans with when=row.needed_by|date:"j M, H:i" %}by {{ when }}{% endblocktrans %}{% endif %}</span></div>
+          <span class="badge {{ row.urgency_class }}">{{ row.get_urgency_display }}</span>
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Nobody is waiting." %}</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Shortages" %}</span></div>
+    <div class="card-body">
+      {% for row in shortages %}
+        <div class="panel-row">
+          <div class="panel-row-text"><span class="panel-row-title">{{ row.component }} {{ row.group }}</span><span class="panel-row-note">{% blocktrans with have=row.have least=row.least %}{{ have }} left, should be {{ least }}{% endblocktrans %}</span></div>
+          {% if row.donors is not None and perms.bloodbank.view_donor %}<a class="btn btn-ghost btn-xs" href="{% url 'bloodbank:donors' %}?show=call&amp;group={{ row.group|urlencode }}">{% blocktrans count n=row.donors %}{{ n }} donor to call{% plural %}{{ n }} donors to call{% endblocktrans %}</a>{% endif %}
+        </div>
+      {% empty %}<p class="text-muted">{% trans "Every group is at or above the least to keep." %}</p>{% endfor %}
+    </div>
+  </div>
+  {% if perms.bloodbank.view_donation %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Bags to test" %}</span></div>
+    <div class="card-body">
+      {% for row in untested %}
+        <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ row.get_absolute_url }}">{{ row.number }}</a><span class="panel-row-note">{{ row.donor.full_name }}, {{ row.taken_at|date:"j M, H:i" }}</span></div></div>
+      {% empty %}<p class="text-muted">{% trans "Every bag has its results." %}</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-head"><span class="card-title">{% trans "Use these first" %}</span></div>
+    <div class="card-body">
+      {% for unit in expiring %}
+        <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ unit.get_absolute_url }}">{{ unit }}</a><span class="panel-row-note">{% blocktrans with day=unit.expires_on|date:"j M Y" %}until {{ day }}{% endblocktrans %}</span></div><span class="badge {{ unit.status_class }}">{{ unit.state }}</span></div>
+      {% empty %}<p class="text-muted">{% trans "Nothing expires within a week." %}</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}{% if not secret and not key.revoked_at and perms.api.change_apikey %}<form method="post" onsubmit="return confirm('{% trans "Switch this key off? The system using it stops working at once." %}')">{% csrf_token %}<button class="btn btn-danger-ghost" name="action" value="stop" type="submit">{% trans "Switch it off" %}</button></form>{% endif %}{% endblock %}
+
+{% block content %}
+{% if secret %}<div class="card narrow"><div class="card-head"><h2>{% trans "The key" %}</h2></div><div class="card-body">
+  <p>{% trans "Copy it now into the other system. It is not shown again, and we do not keep it. If it is lost, switch it off and make another." %}</p>
+  <p class="secret-text mono">{{ secret }}</p>
+  <p class="form-hint">{% trans "Whoever has it can do what is listed below. Do not send it by email or chat." %}</p>
+  <a class="btn btn-primary" href="{{ key.get_absolute_url }}">{% trans "I have copied it" %}</a>
+</div></div>{% endif %}
+<div class="card narrow"><div class="card-head"><h2>{{ key.name }}</h2><span class="badge {{ key.state_class }}">{{ key.get_state_display }}</span></div><div class="card-body"><dl class="detail-list">
+  <dt>{% trans "Ends in" %}</dt><dd class="mono">...{{ key.hint }}</dd>
+  <dt>{% trans "It may" %}</dt><dd>{% for label in key.scope_labels %}<div>{{ label }}</div>{% endfor %}</dd>
+  <dt>{% trans "Last day" %}</dt><dd>{{ key.expires_on|date:"j M Y"|default:_("None") }}</dd>
+  <dt>{% trans "Made" %}</dt><dd>{{ key.created_at|date:"j M Y, H:i" }}{% if key.created_by %}, {{ key.created_by.full_name }}{% endif %}</dd>
+  <dt>{% trans "Last used" %}</dt><dd>{% if key.last_used_at %}{{ key.last_used_at|date:"j M Y, H:i" }}{% if key.last_used_from %}, {% blocktrans with address=key.last_used_from %}from {{ address }}{% endblocktrans %}{% endif %}{% else %}{% trans "Never" %}{% endif %}</dd>
+  {% if key.revoked_at %}<dt>{% trans "Switched off" %}</dt><dd>{{ key.revoked_at|date:"j M Y, H:i" }}{% if key.revoked_by %}, {{ key.revoked_by.full_name }}{% endif %}</dd>{% endif %}
+</dl></div></div>
+{% endblock %}

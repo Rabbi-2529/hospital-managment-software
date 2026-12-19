@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><span class="card-title">{{ loan.get_kind_display }} {{ loan }}</span><span class="badge {{ loan.status_class }}">{{ loan.get_status_display }}</span></div>
+    <div class="card-body"><dl class="detail-list">
+      <dt>{% trans "Who" %}</dt><dd>{% if perms.hrm.view_employee %}<a href="{{ loan.employee.get_absolute_url }}">{{ loan.employee }}</a>{% else %}{{ loan.employee }}{% endif %}</dd>
+      <dt>{% trans "Amount" %}</dt><dd><strong>{{ loan.amount }}</strong></dd>
+      <dt>{% trans "Paid back" %}</dt><dd>{% blocktrans with n=loan.instalment m=loan.first_month|date:"F Y" %}{{ n }} a month, from {{ m }}{% endblocktrans %}</dd>
+      {% if loan.given_on %}<dt>{% trans "Still owed" %}</dt><dd><strong>{{ loan.left }}</strong></dd>{% endif %}
+      <dt>{% trans "Why" %}</dt><dd>{{ loan.reason }}</dd>
+      <dt>{% trans "Asked" %}</dt><dd>{{ loan.asked_at|date:"j M Y, H:i" }}{% if loan.asked_by %}, {{ loan.asked_by.full_name }}{% endif %}</dd>
+      {% if loan.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ loan.decided_at|date:"j M Y, H:i" }}{% if loan.decided_by %}, {{ loan.decided_by.full_name }}{% endif %}{% if loan.decision_note %}. {{ loan.decision_note }}{% endif %}</dd>{% endif %}
+      {% if loan.given_on %}<dt>{% trans "Paid out" %}</dt><dd>{{ loan.given_on|date:"j M Y" }}, {{ loan.mode }} {{ loan.reference }}{% if loan.given_by %}, {{ loan.given_by.full_name }}{% endif %}</dd>{% endif %}
+    </dl></div>
+  </div>
+  {% if loan.status == "asked" %}
+    <div class="card"><div class="card-head"><span class="card-title">{% trans "Approval" %}</span></div><div class="card-body">
+      {% if is_mine %}<p class="text-muted">{% trans "You asked for this, or it is for you, so somebody else has to approve it." %}</p>
+      {% elif "approve" in may %}<form method="post">{% csrf_token %}{% include "inventory/_errors.html" with form=refuse_form|default:approve_form %}{% include "ipd/_fields.html" with fields=refuse_form|default:approve_form %}<div class="button-row"><button class="btn btn-primary" name="action" value="approve" type="submit">{% trans "Approve" %}</button><button class="btn btn-danger-ghost" name="action" value="refuse" type="submit">{% trans "Refuse" %}</button></div></form>
+      {% else %}<p class="text-muted">{% trans "Waiting for somebody to approve it." %}</p>{% endif %}
+    </div></div>
+  {% elif loan.status == "approved" and "give" in may %}
+    {% trans "Pay it out" as title %}{% trans "Paid out" as button %}{% include "core/_action.html" with name="give" form=give_form %}
+  {% elif loan.status == "given" and "repay" in may %}
+    {% trans "Paid back in hand" as title %}{% trans "Save" as button %}{% trans "What comes off their salary is written down by itself." as hint %}{% include "core/_action.html" with name="repay" form=repay_form style="btn-secondary" %}
+  {% endif %}
+</div>
+{% if repayments %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Paid back" %}</span></div><div class="card-body">{% for row in repayments %}<div class="panel-row"><div class="panel-row-text"><span class="panel-row-title">{{ row.paid_on|date:"j M Y" }}</span><span class="panel-row-note">{% if row.payslip %}{% blocktrans with m=row.payslip.run.month|date:"F Y" %}off the salary for {{ m }}{% endblocktrans %}{% else %}{% trans "in hand" %}{% endif %}{% if row.note %}. {{ row.note }}{% endif %}</span></div><strong>{{ row.amount }}</strong></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

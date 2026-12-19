@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="card" style="max-width:480px">
+  <div class="card-body">
+    <p>{% blocktrans with name=object.name %}Delete the palette "{{ name }}"?{% endblocktrans %}</p>
+    <p class="small text-muted">{% trans "Anyone using it falls back to the hospital's default palette." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">{% trans "Delete palette" %}</button>
+        <a class="btn btn-secondary" href="{% url 'branding:preset_list' %}">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

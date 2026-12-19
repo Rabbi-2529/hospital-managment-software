@@ -1,0 +1,586 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{{ patient.get_absolute_url }}">{% trans "Patient record" %}</a>
+  <button class="btn btn-secondary" type="submit" form="note-form" name="action" value="save">{% trans "Save" %}</button>
+  <button class="btn btn-primary" type="submit" form="note-form" name="action" value="sign">{% trans "Sign" %}</button>
+{% endblock %}
+
+{% block content %}
+{# The patient's facts sit above everything and stay there. A doctor should never #}
+{# have to scroll away from an allergy to read the note they are writing. #}
+<div class="card consult-banner">
+  <div class="card-body consult-banner-body">
+    <div>
+      <h2 class="consult-name">{{ patient.full_name }}</h2>
+      <p class="consult-line">
+        <code>{{ patient.mrn }}</code>
+        <span class="patient-sep">&middot;</span>{{ patient.get_gender_display }}
+        <span class="patient-sep">&middot;</span>{{ patient.age_display }}
+        {% if patient.blood_group != 'unknown' %}<span class="patient-sep">&middot;</span>{{ patient.get_blood_group_display }}{% endif %}
+        {% if patient.phone %}<span class="patient-sep">&middot;</span>{{ patient.phone }}{% endif %}
+      </p>
+      <p class="consult-line text-muted small">
+        {{ consultation.number }} &middot; {{ consultation.doctor.display_name }}
+        &middot; {{ consultation.seen_at }}
+      </p>
+    </div>
+    <div class="consult-alerts">
+      {% if allergies %}
+        <div class="alert alert-danger consult-allergy">
+          <strong>{% trans "Allergic to" %}</strong>
+          {% for allergy in allergies %}{{ allergy.substance }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
+      {% endif %}
+      {% if latest_vitals %}
+        <div class="vital-chips">
+          {% if latest_vitals.blood_pressure %}
+            <span class="vital-chip {% if latest_vitals.is_concerning %}is-concerning{% endif %}">
+              <span class="vital-label">{% trans "BP" %}</span>{{ latest_vitals.blood_pressure }}
+            </span>
+          {% endif %}
+          {% if latest_vitals.pulse %}<span class="vital-chip"><span class="vital-label">{% trans "Pulse" %}</span>{{ latest_vitals.pulse }}</span>{% endif %}
+          {% if latest_vitals.temperature %}<span class="vital-chip"><span class="vital-label">{% trans "Temp" %}</span>{{ latest_vitals.temperature }}&deg;F</span>{% endif %}
+          {% if latest_vitals.spo2 %}<span class="vital-chip"><span class="vital-label">SpO&#8322;</span>{{ latest_vitals.spo2 }}%</span>{% endif %}
+          {% if latest_vitals.bmi %}
+            <span class="vital-chip"><span class="vital-label">{% trans "BMI" %}</span>{{ latest_vitals.bmi }}
+              <small>{{ latest_vitals.bmi_band }}</small></span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<form method="post" id="note-form" novalidate>
+  {% csrf_token %}
+  <div class="consult-layout">
+    <div class="consult-main">
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "What brought them in" %}</span></div>
+        <div class="card-body">
+          {% for field in form.complaint_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                <button type="button" class="link-button" data-note-template="{{ field.name }}"
+                        data-target="{{ field.id_for_label }}">{% trans "insert" %}</button>
+              </label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Examination" %}</span>
+        </div>
+        <div class="card-body">
+          {% for field in form.examination_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                <button type="button" class="link-button" data-note-template="{{ field.name }}"
+                        data-target="{{ field.id_for_label }}">{% trans "insert" %}</button>
+              </label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Diagnosis" %}</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="add-diagnosis">{% trans "Add" %}</button>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            {% trans "Pick the ICD-10 code where one fits — a coded diagnosis is the only kind that can be counted. Write the words where none does." %}
+          </p>
+          <div id="diagnosis-rows">
+            {% for d in diagnoses %}
+              <div class="repeat-row diagnosis-row">
+                <select name="diagnosis_coded" class="form-select select2-icd"><option value=""></option>
+                  {% if d.coded %}<option value="{{ d.coded.pk }}" selected>{{ d.coded.code }} -- {{ d.coded.title }}</option>{% endif %}
+                </select>
+                <input type="text" name="diagnosis_text" class="form-control" value="{{ d.text }}"
+                       placeholder="{% trans 'or in words' %}">
+                <select name="diagnosis_certainty" class="form-select">
+                  {% for value, label in certainties %}
+                    <option value="{{ value }}" {% if d.certainty == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <label class="form-check" title="{% trans 'Primary diagnosis' %}">
+                  <input type="radio" name="diagnosis_primary" value="{{ forloop.counter0 }}"
+                         class="form-check-input" {% if d.is_primary %}checked{% endif %}>
+                  <span>{% trans "main" %}</span>
+                </label>
+                <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Prescription" %}</span>
+          <div class="toolbar-group">
+            <select id="template-picker" class="form-select form-select-sm" style="max-width:200px">
+              <option value="">{% trans "Use a template..." %}</option>
+              {% for t in templates %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}
+            </select>
+            <button type="button" class="btn btn-ghost btn-xs" id="save-template">{% trans "Save as template" %}</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="add-medicine">{% trans "Add a line" %}</button>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if favourites %}
+            <div class="favourites">
+              <span class="favourites-label">{% trans "You often prescribe" %}</span>
+              {% for f in favourites %}
+                <button type="button" class="chip-button" data-favourite
+                        data-id="{{ f.medicine_id }}" data-label="{{ f.medicine.label }}"
+                        data-generic="{{ f.medicine.generic_name }}"
+                        data-dose="{{ f.dose|default:f.medicine.default_dose }}"
+                        data-frequency="{{ f.frequency|default:f.medicine.default_frequency }}"
+                        data-duration="{{ f.duration|default:f.medicine.default_duration }}"
+                        data-instructions="{{ f.instructions|default:f.medicine.default_instructions }}">
+                  {{ f.medicine.label }}
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div id="rx-rows" class="rx-rows">
+            {% for item in items %}
+              <div class="repeat-row rx-row">
+                <select name="rx_medicine" class="form-select select2-medicine"><option value=""></option>
+                  {% if item.medicine %}<option value="{{ item.medicine.pk }}" selected>{{ item.medicine.full_label }}</option>{% endif %}
+                </select>
+                <input type="text" name="rx_written_as" class="form-control" value="{% if not item.medicine %}{{ item.written_as }}{% endif %}"
+                       placeholder="{% trans 'or write it' %}">
+                <input type="text" name="rx_dose" class="form-control rx-narrow" value="{{ item.dose }}"
+                       placeholder="{% trans 'dose' %}">
+                <select name="rx_frequency" class="form-select rx-narrow">
+                  <option value="">{% trans "frequency" %}</option>
+                  {% for value, label in frequencies %}
+                    <option value="{{ value }}" {% if item.frequency == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <input type="text" name="rx_duration" class="form-control rx-narrow" value="{{ item.duration }}"
+                       placeholder="{% trans 'duration' %}">
+                <select name="rx_route" class="form-select rx-narrow">
+                  {% for value, label in routes %}
+                    <option value="{{ value }}" {% if item.route == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <input type="text" name="rx_instructions" class="form-control" value="{{ item.instructions }}"
+                       placeholder="{% trans 'after food, with water' %}">
+                <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="pharmacy_note">{% trans "Note to the pharmacy" %}</label>
+            <input type="text" id="pharmacy_note" name="pharmacy_note" class="form-control"
+                   value="{{ prescription.note|default:'' }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">{% trans "Investigations" %}</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="add-investigation">{% trans "Add" %}</button>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            {% trans "A test or a scan chosen from the list can be sent straight to the department from the signed note." %}
+          </p>
+          <div id="inv-rows">
+            {% for inv in investigations %}{% if inv.is_sent %}
+              {# Already with a department: shown, not posted, or saving would order it twice. #}
+              <div class="repeat-row inv-row">
+                <span>{{ inv.text }}</span>
+                {% if inv.lab_order_id %}
+                  <a href="{% url 'lab:order_detail' inv.lab_order_id %}" target="_blank">{% trans "with the laboratory" %}</a>
+                {% else %}
+                  <a href="{% url 'radiology:detail' inv.imaging_study_id %}" target="_blank">{% trans "with imaging" %}</a>
+                {% endif %}
+                <span>{{ inv.get_urgency_display }}</span>
+                <span class="badge badge-info">{% trans "sent" %}</span>
+              </div>
+            {% else %}
+              <div class="repeat-row inv-row">
+                <select name="inv_test" class="form-select select2-labtest"><option value=""></option>
+                  {% if inv.choice %}<option value="{{ inv.choice }}" selected>{{ inv.lab_test|default:inv.imaging_procedure }}</option>{% endif %}
+                </select>
+                <input type="text" name="inv_text" class="form-control" value="{% if not inv.choice %}{{ inv.text }}{% endif %}"
+                       placeholder="{% trans 'or in words' %}">
+                <select name="inv_urgency" class="form-select rx-narrow">
+                  <option value="routine" {% if inv.urgency == "routine" %}selected{% endif %}>{% trans "Routine" %}</option>
+                  <option value="urgent" {% if inv.urgency == "urgent" %}selected{% endif %}>{% trans "Urgent" %}</option>
+                  <option value="stat" {% if inv.urgency == "stat" %}selected{% endif %}>{% trans "At once" %}</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+              </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Advice and the plan" %}</span></div>
+        <div class="card-body">
+          {% for field in form.plan_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="consult-side">
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "History" %}</span></div>
+        <div class="card-body">
+          {% for field in form.history_fields %}
+            <div class="form-row">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">{% trans "Previous visits" %}</span></div>
+        <div class="card-body">
+          <ul class="panel-list">
+            {% for past in history %}
+              <li class="panel-row">
+                <div class="panel-row-text">
+                  <a class="panel-row-title" href="{% url 'emr:detail' past.pk %}" target="_blank">
+                    {{ past.seen_at|date:"j M Y" }}
+                  </a>
+                  <span class="panel-row-note">{{ past.doctor.display_name }} &middot; {{ past.summary_line }}</span>
+                </div>
+              </li>
+            {% empty %}
+              <li class="panel-empty text-muted small">{% trans "First visit." %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      {% if vitals_history %}
+        <div class="card">
+          <div class="card-head"><span class="card-title">{% trans "Trend" %}</span></div>
+          <div class="card-body"><div class="chart-box"><canvas id="vitals-chart"></canvas></div></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{# Outside the note form, because a nested form is invalid HTML and a nurse #}
+{# recording vitals must not post the doctor's half-written note. #}
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Record vitals" %}</span></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'emr:vitals_for' consultation.pk %}" class="vitals-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="vitals-grid">
+        {% for field in vitals_form %}
+          <div class="form-row">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-secondary btn-sm" type="submit">{% trans "Save the readings" %}</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head"><span class="card-title">{% trans "Attachments" %}</span></div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for attachment in attachments %}
+        <li class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{{ attachment.file.url }}" target="_blank">{{ attachment.title }}</a>
+            <span class="panel-row-note">{{ attachment.note }}</span>
+          </div>
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{% trans "Nothing attached." %}</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'emr:attach' consultation.pk %}" enctype="multipart/form-data" class="panel-form">
+      {% csrf_token %}
+      {% for field in attachment_form %}
+        <div class="form-row">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+      <button class="btn btn-ghost btn-sm" type="submit">{% trans "Attach" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ vitals_history|json_script:"vitals-data" }}
+<script>
+  (function () {
+    HMS.initSelect2(document);
+
+    function remoteSelect(el, url, placeholder) {
+      if (!window.jQuery) return;
+      jQuery(el).select2({
+        theme: "bootstrap-5", width: "100%", allowClear: true, placeholder: placeholder,
+        minimumInputLength: 2,
+        ajax: {
+          url: url, delay: 250,
+          data: function (params) { return { q: params.term || "", page: params.page || 1 }; },
+          processResults: function (data) {
+            return {
+              results: data.results,
+              pagination: { more: data.pagination && data.pagination.more }
+            };
+          }
+        }
+      });
+    }
+
+    function wire(root) {
+      root.querySelectorAll(".select2-medicine:not(.ready)").forEach(function (el) {
+        el.classList.add("ready");
+        remoteSelect(el, "/select2/medicine/", "{% trans 'Search a medicine...' %}");
+        if (!window.jQuery) return;
+        // The usual directions, but never over something already typed.
+        jQuery(el).on("select2:select", function (event) {
+          fill(el.closest(".rx-row"), event.params.data.extra || {}, true);
+        });
+      });
+      root.querySelectorAll(".select2-icd:not(.ready)").forEach(function (el) {
+        el.classList.add("ready");
+        remoteSelect(el, "/select2/icd10/", "{% trans 'Search ICD-10...' %}");
+      });
+      root.querySelectorAll(".select2-labtest:not(.ready)").forEach(function (el) {
+        el.classList.add("ready");
+        remoteSelect(el, "{% url 'emr:investigation_options' %}", "{% trans 'Search a test or a scan...' %}");
+      });
+    }
+    wire(document);
+
+    function fill(row, values, onlyBlank) {
+      ["written_as", "dose", "frequency", "duration", "route", "instructions"].forEach(function (key) {
+        var input = row.querySelector('[name="rx_' + key + '"]');
+        if (!input || !values[key] || (onlyBlank && input.value)) return;
+        // A select ignores a value it has no option for, which would drop the direction.
+        if (input.tagName === "SELECT" && ![...input.options].some(function (o) { return o.value === values[key]; })) {
+          input.appendChild(new Option(values[key], values[key]));
+        }
+        input.value = values[key];
+      });
+    }
+
+    function rxRow(values) {
+      values = values || {};
+      var row = document.createElement("div");
+      row.className = "repeat-row rx-row";
+      row.innerHTML = document.getElementById("rx-template").innerHTML;
+      document.getElementById("rx-rows").appendChild(row);
+      if (values.id) {
+        var select = row.querySelector(".select2-medicine");
+        select.appendChild(new Option(values.label, values.id, true, true));
+      }
+      fill(row, values);
+      wire(row);
+      return row;
+    }
+
+    document.getElementById("add-medicine").addEventListener("click", function () { rxRow(); });
+    document.getElementById("add-diagnosis").addEventListener("click", function () {
+      var row = document.createElement("div");
+      row.className = "repeat-row diagnosis-row";
+      row.innerHTML = document.getElementById("dx-template").innerHTML;
+      document.getElementById("diagnosis-rows").appendChild(row);
+      wire(row);
+    });
+    document.getElementById("add-investigation").addEventListener("click", function () {
+      var row = document.createElement("div");
+      row.className = "repeat-row inv-row";
+      row.innerHTML = document.getElementById("inv-template").innerHTML;
+      document.getElementById("inv-rows").appendChild(row);
+      wire(row);
+    });
+
+    // The server reads "main" as a row number, and rows come and go, so number
+    // them as they stand at the moment of posting.
+    document.getElementById("note-form").addEventListener("submit", function () {
+      document.querySelectorAll('[name="diagnosis_primary"]').forEach(function (radio, index) {
+        radio.value = index;
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      var remove = event.target.closest(".remove-row");
+      if (remove) { remove.closest(".repeat-row").remove(); return; }
+
+      var favourite = event.target.closest("[data-favourite]");
+      if (favourite) {
+        rxRow({
+          id: favourite.dataset.id, label: favourite.dataset.label,
+          dose: favourite.dataset.dose, frequency: favourite.dataset.frequency,
+          duration: favourite.dataset.duration, instructions: favourite.dataset.instructions
+        });
+      }
+    });
+
+    var picker = document.getElementById("template-picker");
+    picker.addEventListener("change", function () {
+      if (!picker.value) return;
+      fetch("/emr/template/" + picker.value + "/", { headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          (data.lines || []).forEach(function (line) {
+            rxRow({
+              id: line.medicine, label: line.written_as, written_as: line.medicine ? "" : line.written_as,
+              dose: line.dose, frequency: line.frequency, duration: line.duration, route: line.route,
+              instructions: line.instructions
+            });
+          });
+          picker.value = "";
+        });
+    });
+
+    document.getElementById("save-template").addEventListener("click", function () {
+      var name = window.prompt("{% trans 'Call this template what?' %}");
+      if (!name) return;
+      var lines = [...document.querySelectorAll(".rx-row")].map(function (row) {
+        function val(n) { var e = row.querySelector('[name="rx_' + n + '"]'); return e ? e.value : ""; }
+        var select = row.querySelector('[name="rx_medicine"]');
+        return {
+          medicine: select && select.value ? parseInt(select.value, 10) : null,
+          written_as: val("written_as") ||
+            (select && select.selectedOptions[0] ? select.selectedOptions[0].text : ""),
+          dose: val("dose"), frequency: val("frequency"), duration: val("duration"),
+          route: val("route"), instructions: val("instructions")
+        };
+      }).filter(function (l) { return l.medicine || l.written_as; });
+
+      var body = new FormData();
+      body.append("csrfmiddlewaretoken", HMS.csrfToken());
+      body.append("name", name);
+      body.append("lines", JSON.stringify(lines));
+      fetch("{% url 'emr:template_save' consultation.pk %}", { method: "POST", body: body })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.ok) {
+            picker.appendChild(new Option(data.name, data.id));
+            HMS.toast("{% trans 'Template saved.' %}", "success");
+          } else {
+            HMS.toast(data.error, "error");
+          }
+        });
+    });
+
+    document.querySelectorAll("[data-note-template]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        fetch("/emr/note-templates/?field=" + button.dataset.noteTemplate,
+              { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.templates.length) { HMS.toast("{% trans 'No template for that yet.' %}", "info"); return; }
+            var names = data.templates.map(function (t, i) { return (i + 1) + ". " + t.name; }).join("\n");
+            var pick = window.prompt("{% trans 'Which one?' %}\n" + names, "1");
+            var chosen = data.templates[parseInt(pick, 10) - 1];
+            if (!chosen) return;
+            var target = document.getElementById(button.dataset.target);
+            target.value = target.value ? target.value + "\n" + chosen.body : chosen.body;
+          });
+      });
+    });
+
+    {% if vitals_history %}
+      var chart = document.getElementById("vitals-chart");
+      if (chart && window.Chart) {
+        var rows = JSON.parse(document.getElementById("vitals-data").textContent);
+        var palette = HMS.chartPalette();
+        new Chart(chart, {
+          type: "line",
+          data: {
+            labels: rows.map(function (r) { return r.taken_at.slice(0, 10); }),
+            datasets: [
+              { label: "{% trans 'Systolic' %}", data: rows.map(function (r) { return r.systolic; }),
+                borderColor: palette[0], spanGaps: true },
+              { label: "{% trans 'Diastolic' %}", data: rows.map(function (r) { return r.diastolic; }),
+                borderColor: palette[1], spanGaps: true },
+              { label: "{% trans 'Pulse' %}", data: rows.map(function (r) { return r.pulse; }),
+                borderColor: palette[2], spanGaps: true }
+            ]
+          },
+          options: HMS.applyChartTheme({ responsive: true, maintainAspectRatio: false })
+        });
+      }
+    {% endif %}
+  })();
+</script>
+
+<template id="rx-template">
+  <select name="rx_medicine" class="form-select select2-medicine"><option value=""></option></select>
+  <input type="text" name="rx_written_as" class="form-control" placeholder="{% trans 'or write it' %}">
+  <input type="text" name="rx_dose" class="form-control rx-narrow" placeholder="{% trans 'dose' %}">
+  <select name="rx_frequency" class="form-select rx-narrow">
+    <option value="">{% trans "frequency" %}</option>
+    {% for value, label in frequencies %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+  <input type="text" name="rx_duration" class="form-control rx-narrow" placeholder="{% trans 'duration' %}">
+  <select name="rx_route" class="form-select rx-narrow">
+    {% for value, label in routes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+  <input type="text" name="rx_instructions" class="form-control" placeholder="{% trans 'after food, with water' %}">
+  <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+</template>
+
+<template id="dx-template">
+  <select name="diagnosis_coded" class="form-select select2-icd"><option value=""></option></select>
+  <input type="text" name="diagnosis_text" class="form-control" placeholder="{% trans 'or in words' %}">
+  <select name="diagnosis_certainty" class="form-select">
+    {% for value, label in certainties %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+  <label class="form-check"><input type="radio" name="diagnosis_primary" value="" class="form-check-input">
+    <span>{% trans "main" %}</span></label>
+  <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+</template>
+
+<template id="inv-template">
+  <select name="inv_test" class="form-select select2-labtest"><option value=""></option></select>
+  <input type="text" name="inv_text" class="form-control" placeholder="{% trans 'or in words' %}">
+  <select name="inv_urgency" class="form-select rx-narrow">
+    <option value="routine">{% trans "Routine" %}</option>
+    <option value="urgent">{% trans "Urgent" %}</option>
+    <option value="stat">{% trans "At once" %}</option>
+  </select>
+  <button type="button" class="btn btn-ghost btn-xs remove-row">&times;</button>
+</template>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><span class="card-title">{% trans "The last thirty days" %}</span></div>
+  <div class="card-body">
+    <p class="text-muted small">
+      {% trans "Measured from collection, not from ordering: a sample taken four hours late is not the laboratory's delay." %}
+    </p>
+    <table class="table table-plain">
+      <thead>
+        <tr><th>{% trans "Section" %}</th><th>{% trans "Reports" %}</th><th>{% trans "Average (h)" %}</th>
+          <th>{% trans "Slowest (h)" %}</th><th>{% trans "Within promise" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.section.name }}</td>
+            <td>{{ row.count }}</td>
+            <td>{{ row.average|default:"--" }}</td>
+            <td>{{ row.slowest|default:"--" }}</td>
+            <td>
+              {% if row.on_time is not None %}
+                <span class="badge {% if row.on_time >= 90 %}badge-success{% elif row.on_time >= 70 %}badge-warning{% else %}badge-danger{% endif %}">
+                  {{ row.on_time }}%
+                </span>
+              {% else %}&mdash;{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">{% trans "No sections set up yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-head">
+    <span class="card-title">{% trans "Running late right now" %}</span>
+    <span class="badge badge-warning">{{ overdue|length }}</span>
+  </div>
+  <div class="card-body">
+    <ul class="panel-list">
+      {% for order in overdue %}
+        <li class="panel-row">
+          <div class="panel-row-text">
+            <a class="panel-row-title" href="{% url 'lab:order_detail' order.pk %}">{{ order.number }}</a>
+            <span class="panel-row-note">{{ order.patient.full_name }} &middot; {% trans "due" %} {{ order.due_at }}</span>
+          </div>
+          <span class="badge {{ order.status_class }}">{{ order.get_status_display }}</span>
+        </li>
+      {% empty %}
+        <li class="panel-empty text-muted small">{% trans "Nothing is late." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

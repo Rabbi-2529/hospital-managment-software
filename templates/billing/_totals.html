@@ -1,0 +1,13 @@
+{% load i18n %}
+<dl class="detail-list">
+  <dt>{% trans "Charges" %}</dt><dd>{{ bill.gross }}</dd>
+  {% if bill.covered %}<dt>{% trans "Inside a package" %}</dt><dd>-{{ bill.covered }}</dd>{% endif %}
+  {% if bill.discount %}<dt>{% trans "Discount" %}</dt><dd>-{{ bill.discount }}</dd>{% endif %}
+  {% if bill.tax %}<dt>{% trans "Tax in it" %}</dt><dd>{{ bill.tax }}</dd>{% endif %}
+  <dt><strong>{% trans "Total" %}</strong></dt><dd><strong>{{ bill.total }}</strong></dd>
+  {% if bill.credited %}<dt>{% trans "Credit notes" %}</dt><dd>-{{ bill.credited }}</dd>{% endif %}
+  {% if bill.payer_share %}<dt>{% trans "The insurer pays" %}</dt><dd>-{{ bill.payer_share }}</dd>{% endif %}
+  {% if bill.written_off %}<dt>{% trans "Written off" %}</dt><dd>-{{ bill.written_off }}</dd>{% endif %}
+  {% if bill.paid %}<dt>{% trans "Paid" %}</dt><dd>-{{ bill.paid }}</dd>{% endif %}
+  <dt><strong>{% if bill.due < 0 %}{% trans "Overpaid" %}{% else %}{% trans "The patient owes" %}{% endif %}</strong></dt><dd><strong>{% if bill.due < 0 %}{{ bill.overpaid }}{% else %}{{ bill.due }}{% endif %}</strong></dd>
+</dl>

@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card printable">
+  <div class="card-head">
+    <h2 class="card-title">{% trans "Invoice" %} {{ invoice.number }}</h2>
+    <button class="btn btn-ghost btn-sm no-print" onclick="window.print()">{% trans "Print" %}</button>
+  </div>
+  <div class="card-body">
+    <div class="grid-2">
+      <div>
+        <h3 class="muted">{% trans "Billed to" %}</h3>
+        <p><strong>{{ invoice.tenant.name }}</strong><br>{{ invoice.tenant.address|linebreaksbr }}</p>
+      </div>
+      <div class="text-end">
+        <dl class="detail-list">
+          <dt>{% trans "Issued" %}</dt><dd>{{ invoice.issued_on|date:"d M Y" }}</dd>
+          <dt>{% trans "Due" %}</dt><dd>{{ invoice.due_on|date:"d M Y" }}</dd>
+          <dt>{% trans "Status" %}</dt><dd>{{ invoice.get_status_display }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <table class="table">
+      <thead><tr><th>{% trans "Description" %}</th><th class="text-end">{% trans "Amount" %}</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>{{ invoice.plan.name }} &mdash; {{ invoice.period_start|date:"d M Y" }} to {{ invoice.period_end|date:"d M Y" }}</td>
+          <td class="text-end">{{ invoice.amount }}</td>
+        </tr>
+        {% if invoice.discount %}<tr><td>{% trans "Discount" %}</td><td class="text-end">-{{ invoice.discount }}</td></tr>{% endif %}
+        {% if invoice.tax %}<tr><td>{% trans "Tax" %}</td><td class="text-end">{{ invoice.tax }}</td></tr>{% endif %}
+      </tbody>
+      <tfoot>
+        <tr><th>{% trans "Total" %}</th><th class="text-end">{{ invoice.total }} {{ invoice.currency }}</th></tr>
+        <tr><th>{% trans "Paid" %}</th><th class="text-end">{{ invoice.paid_amount }}</th></tr>
+        <tr><th>{% trans "Balance" %}</th><th class="text-end">{{ invoice.balance }}</th></tr>
+      </tfoot>
+    </table>
+
+    {% if invoice.payments.all %}
+      <h3 class="muted">{% trans "Payments" %}</h3>
+      <table class="table table-plain">
+        <tbody>
+        {% for payment in invoice.payments.all %}
+          <tr>
+            <td>{{ payment.paid_on|date:"d M Y" }}</td>
+            <td>{{ payment.get_method_display }}</td>
+            <td>{{ payment.reference }}</td>
+            <td class="text-end">{{ payment.amount }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n %}
+{% for asset in attention.broken %}
+  <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ asset.get_absolute_url }}">{{ asset.name }}</a><span class="panel-row-note">{{ asset.number }}{% if asset.department %}, {{ asset.department }}{% endif %}</span></div><span class="badge badge-danger">{% trans "Out of order" %}</span></div>
+{% endfor %}
+{% for asset in attention.services %}
+  <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ asset.get_absolute_url }}">{{ asset.name }}</a><span class="panel-row-note">{{ asset.number }}. {% trans "Service due" %} {{ asset.service_due_on|date:"j M Y" }}</span></div><span class="badge badge-warning">{% trans "Service" %}</span></div>
+{% endfor %}
+{% for asset in attention.warranties %}
+  <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{{ asset.get_absolute_url }}">{{ asset.name }}</a><span class="panel-row-note">{{ asset.number }}. {% trans "Warranty ends" %} {{ asset.warranty_until|date:"j M Y" }}</span></div><span class="badge badge-info">{% trans "Warranty" %}</span></div>
+{% endfor %}
+{% for contract in attention.contracts %}
+  <div class="panel-row"><div class="panel-row-text"><a class="panel-row-title" href="{% url 'inventory:contracts' %}">{{ contract.supplier }}</a><span class="panel-row-note">{% trans "Service contract ends" %} {{ contract.ends_on|date:"j M Y" }}</span></div><span class="badge badge-info">{% trans "Contract" %}</span></div>
+{% endfor %}
+{% if not attention.broken and not attention.services and not attention.warranties and not attention.contracts %}<p class="text-muted">{% trans "Nothing is broken, due a service or about to run out of cover." %}</p>{% endif %}

@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'emergency:detail' visit.pk %}">{% trans "The visit" %}</a>
+  {% if case %}<a class="btn btn-ghost" href="{% url 'emergency:case_print' visit.pk %}" target="_blank">{% trans "Print" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">{{ visit.patient.full_name }}, {{ visit.number }}</span>{% if case.is_signed %}<span class="badge badge-success">{% trans "Signed" %}</span>{% endif %}</div>
+      <div class="card-body">
+        {% if form.medical_fields %}{% include "ipd/_fields.html" with fields=form.medical_fields %}
+        {% elif case %}{% include "emergency/_case.html" %}
+          {% if case.is_signed %}<p class="text-muted small">{% blocktrans with who=case.signer_name when=case.signed_at|date:"j M Y, H:i" %}Signed by {{ who }}, {{ when }}. This part is locked.{% endblocktrans %}</p>{% endif %}
+        {% else %}<p class="text-muted">{% trans "Not written yet." %}</p>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">{% trans "Police" %}</span></div>
+      <div class="card-body">
+        {% if form %}{% include "ipd/_fields.html" with fields=form.police_fields %}
+          <p class="form-hint">{% trans "This can be filled in after signing. Saving does not tell the police anything; somebody has to call them." %}</p>
+        {% elif case %}
+          <dl class="detail-list"><dt>{% trans "Station" %}</dt><dd>{{ case.police_station|default:"--" }}</dd><dt>{% trans "GD or case number" %}</dt><dd>{{ case.diary_no|default:"--" }}</dd>
+            <dt>{% trans "Told" %}</dt><dd>{{ case.informed_at|date:"j M Y, H:i"|default:"--" }}</dd><dt>{% trans "Officer" %}</dt><dd>{{ case.officer_name|default:"--" }} {{ case.officer_badge }}</dd></dl>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% if form %}
+    <div class="form-actions" style="margin-top:1.25rem"><button class="btn btn-secondary" type="submit">{% trans "Save" %}</button>
+      {% if user.doctor and not case.is_signed %}<button class="btn btn-primary" name="sign" value="1" type="submit">{% trans "Save and sign" %}</button>{% endif %}</div>
+  {% endif %}
+</form>
+{% endblock %}

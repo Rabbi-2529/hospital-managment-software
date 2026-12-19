@@ -1,0 +1,4 @@
+# Shell scripts run on Linux: keep their line endings Unix whatever the checkout.
+*.sh text eol=lf
+Dockerfile text eol=lf
+deploy/** text eol=lf

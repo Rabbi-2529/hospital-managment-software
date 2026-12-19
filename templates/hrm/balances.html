@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+  <form method="get" class="inline-form"><input type="number" class="form-control" name="year" min="2000" max="2100" value="{{ year }}" aria-label="{% trans 'Year' %}">{% include "hrm/_department.html" %}<button class="btn btn-secondary btn-sm" type="submit">{% trans "Show" %}</button></form>
+  {% if can_carry %}<form method="post" class="inline-form">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% blocktrans %}Bring over what was left of {{ last_year }}{% endblocktrans %}</button><span class="text-muted small">{% trans "As far as each kind of leave allows. Doing it again only brings the figures up to date." %}</span></form>{% endif %}
+</div></div>
+<div class="card"><div class="card-head"><span class="card-title">{% blocktrans %}Days left in {{ year }}{% endblocktrans %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
+  <thead><tr><th>{% trans "Who" %}</th>{% for kind in kinds %}<th class="text-end">{{ kind }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for person, cells in table %}<tr><td>{% if perms.hrm.view_employee %}<a href="{{ person.get_absolute_url }}">{{ person.full_name }}</a>{% else %}{{ person.full_name }}{% endif %}</td>{% for cell in cells %}<td class="text-end">{% if cell %}{{ cell.left }} <span class="text-muted small">{% blocktrans with n=cell.used %}({{ n }} taken){% endblocktrans %}</span>{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td class="text-muted">{% trans "Nobody works here yet." %}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endblock %}
