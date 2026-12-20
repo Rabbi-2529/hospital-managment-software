@@ -26,6 +26,7 @@ from django.utils import timezone
 
 from apps.audit import capture
 from apps.core.tenancy import tenant_context
+from apps.tenants.demo_sections import DemoSections
 from apps.tenants.models import Tenant
 
 HOSPITALS = [
@@ -116,8 +117,8 @@ def logo(colour, letters):
     return out.getvalue()
 
 
-class Command(BaseCommand):
-    help = "Create furnished demo hospitals (staff, patients, clinics, labs, bills, stock)."
+class Command(DemoSections, BaseCommand):
+    help = "Create furnished demo hospitals: records in every menu."
 
     def add_arguments(self, parser):
         parser.add_argument("--tenants", type=int, default=3, help=f"How many, up to {len(HOSPITALS)}.")
@@ -136,6 +137,8 @@ class Command(BaseCommand):
         if not 1 <= options["tenants"] <= len(HOSPITALS):
             raise CommandError(f"--tenants must be between 1 and {len(HOSPITALS)}.")
         self.random = random.Random(options["seed"])
+        self.verbosity = options["verbosity"]
+        self.failed = []
         password = options["password"] or secrets.token_urlsafe(12)
         if options["into"]:
             self.fill_existing(options["into"], options, password)
@@ -152,16 +155,25 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"{name}: sign in at admin@{slug}.demo"))
         if not options["password"]:
             self.stdout.write(f"Password for every demo sign-in: {password}")
+        self.report_failures()
+
+    def report_failures(self):
+        if self.failed:
+            self.stderr.write(
+                "Some menus were not filled: " + ", ".join(self.failed) + ". Run again with -v 2 to see why."
+            )
 
     def fill_existing(self, slug, options, password):
         """Demo records in a hospital somebody already made: the staff it adds sign in with
-        `<role><n>@<slug>.demo` and one shared password; its own administrator is left alone."""
+        `<role><n>@<slug>.demo` and one shared password; its own administrator is left alone.
+
+        Safe to run again: staff and patients already added are used as they are, and every
+        menu that already has records is left alone, so a second run only fills the gaps."""
         tenant = Tenant.objects.filter(slug=slug).first()
         if tenant is None:
             raise CommandError(f"No hospital with the address {slug!r}.")
         User = get_user_model()
-        if User.objects.filter(tenant=tenant, email__iendswith=f"@{slug}.demo").exists():
-            raise CommandError(f"{tenant.name} already has demo records: left as it is.")
+        again = User.objects.filter(tenant=tenant, email__iendswith=f"@{slug}.demo").exists()
         admin = (
             User.objects.filter(tenant=tenant, is_active=True, roles__name="Hospital Admin")
             .order_by("pk")
@@ -172,11 +184,15 @@ class Command(BaseCommand):
             raise CommandError(f"{tenant.name} has no active account to record the demo work under.")
         call_command("seed_masters", slug, "--demo", verbosity=0)
         with capture.paused(), transaction.atomic(), tenant_context(tenant):
-            self.furnish(tenant, admin, options, password)
+            self.furnish(tenant, admin, options, password, again=again)
         self.stdout.write(self.style.SUCCESS(f"{tenant.name}: demo records added."))
-        self.stdout.write(f"Demo staff sign in as e.g. doctor1@{slug}.demo, cashier...@{slug}.demo")
-        if not options["password"]:
-            self.stdout.write(f"Password for every demo staff sign-in: {password}")
+        if again:
+            self.stdout.write("The demo staff added last time keep their sign-ins and password.")
+        else:
+            self.stdout.write(f"Demo staff sign in as e.g. doctor1@{slug}.demo, cashier...@{slug}.demo")
+            if not options["password"]:
+                self.stdout.write(f"Password for every demo staff sign-in: {password}")
+        self.report_failures()
 
     # ------------------------------------------------------------------------ hospital
 
@@ -210,19 +226,45 @@ class Command(BaseCommand):
         first = self.random.choice(FIRST_F if gender == "female" else FIRST_M)
         return f"{first} {self.random.choice(LAST)}", gender
 
-    def furnish(self, tenant, admin, options, password):
-        from apps.masters.models import Branch
+    def furnish(self, tenant, admin, options, password, again=False):
+        from apps.appointments.models import Appointment
+        from apps.billing.models import Bill
+        from apps.lab.models import LabOrder
+        from apps.masters.models import Branch, Medicine
+        from apps.patients.models import Patient
+        from apps.staff.models import Doctor
 
         branch = Branch.objects.filter(tenant=tenant).order_by("pk").first()
-        doctors, cashier = self.people(tenant, branch, options["staff"], password)
-        patients = self.patients(tenant, branch, options["patients"], admin)
-        self.clinics(tenant, branch, doctors, patients, options["days"])
-        tests = self.lab(tenant, branch, doctors, patients)
-        self.bills(tenant, branch, patients, cashier or admin)
-        self.stock(tenant, branch)
+        first_message = self.last_message()
+        if again:
+            doctors = list(Doctor.objects.filter(user__is_active=True).order_by("pk"))
+            cashier = (
+                get_user_model()
+                .objects.filter(tenant=tenant, is_active=True, roles__name="Cashier")
+                .order_by("pk")
+                .first()
+            )
+            self.stdout.write("  Staff: the demo staff from last time")
+        else:
+            doctors, cashier = self.people(tenant, branch, options["staff"], password)
+        patients = list(Patient.objects.filter(is_deceased=False).order_by("pk"))
+        if len(patients) < 20:
+            patients += self.patients(tenant, branch, options["patients"], admin)
+        if not Appointment.objects.exists():
+            self.clinics(tenant, branch, doctors, patients, options["days"])
+        if not LabOrder.objects.exists():
+            self.lab(tenant, branch, doctors, patients)
+        if not Bill.objects.exists():
+            self.bills(tenant, branch, patients, cashier or admin)
+        if not Medicine.objects.exists():
+            self.stock(tenant, branch)
         self.stdout.write(
-            f"  {len(patients)} patients, {len(doctors)} doctors, {len(tests)} lab tests, stock in the pharmacy"
+            f"  {len(patients)} patients, {len(doctors)} doctors, clinics, lab, bills and stock"
         )
+        self.furnish_more(tenant, branch, admin)
+        held = self.hold_messages(first_message)
+        if held:
+            self.stdout.write(f"  {held} messages the demo caused were stopped: nothing was sent")
 
     # ------------------------------------------------------------------------- staff
 
@@ -232,7 +274,8 @@ class Command(BaseCommand):
 
         User = get_user_model()
         roles = {role.name: role for role in Role.objects.filter(tenant=tenant)}
-        plan = [name for name, count in STAFF_ROLES for _ in range(count)]
+        # Round by round, so even a short staff list has one of every role.
+        plan = [name for rnd in range(max(c for _, c in STAFF_ROLES)) for name, c in STAFF_ROLES if rnd < c]
         doctors, cashier = [], None
         for n in range(max(how_many - 1, 0)):
             role_name = plan[n % len(plan)]

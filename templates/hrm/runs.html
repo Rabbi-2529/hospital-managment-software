@@ -5,7 +5,7 @@
 <div class="grid-2">
   <div class="card"><div class="card-head"><span class="card-title">{% trans "Every month" %}</span></div><div class="card-body"><div class="table-wrap"><table class="table table-plain">
     <thead><tr><th>{% trans "Month" %}</th><th>{% trans "Branch" %}</th><th class="text-end">{% trans "People" %}</th><th class="text-end">{% trans "To pay" %}</th><th>{% trans "State" %}</th></tr></thead>
-    <tbody>{% for row in rows %}<tr><td><a href="{{ row.get_absolute_url }}">{{ row.month|date:"F Y" }}</a></td><td>{{ row.branch }}</td><td class="text-end">{{ row.people }}</td><td class="text-end">{{ row.net|default_if_none:"0.00" }}</td><td><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="text-muted">{% trans "No payroll has been made yet." %}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for row in rows %}<tr><td><a href="{{ row.get_absolute_url }}">{{ row.month|date:"F Y" }}</a></td><td>{{ row.branch }}</td><td class="text-end">{{ row.people }}</td><td class="text-end">{{ row.net|default_if_none:0|floatformat:2 }}</td><td><span class="badge {{ row.status_class }}">{{ row.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="text-muted">{% trans "No payroll has been made yet." %}</td></tr>{% endfor %}</tbody>
   </table></div></div></div>
   {% if can_start %}<div class="card"><div class="card-head"><span class="card-title">{% trans "Make a payroll" %}</span></div><div class="card-body">
     <p class="text-muted">{% trans "Settle the month's attendance, leave and overtime first. It can be worked out again as often as you like until it is approved." %}</p>

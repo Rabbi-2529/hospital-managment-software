@@ -1,5 +1,22 @@
 # Changelog
 
+## PostgreSQL fixes and demo records in every menu (2026-12-20)
+
+- **Fixed:** on PostgreSQL, taking the next number (MRN, bills, receipts, admissions...) failed
+  with "FOR UPDATE cannot be applied to the nullable side of an outer join", so registering a
+  patient gave a 500. Every row lock now covers only its own table.
+- **Fixed:** the hms.iglweb.com update script reloaded the web service, and gunicorn went on
+  serving the release it started from. It restarts it now.
+- **Fixed:** the payroll list showed the total with nine decimals.
+- `seed_demo` (and `seed_demo --into SLUG`) fills every menu: consultations, imaging, emergency
+  and medico-legal cases, admissions, medicine rounds, discharges and a death, operations,
+  blood bank, ambulance, pharmacy sales, customers, quotations, orders and supplier bills,
+  refunds, credit notes, insurance claims, packages, commission, store and assets, the duty
+  roster, staff records, attendance, leave, overtime, a paid payroll, loans, expenses, money
+  moved, messages (nothing is sent) and online accounts (nobody can sign in to them).
+  Running it again on a hospital adds only what is still missing.
+- The tests can run on PostgreSQL: `TEST_DATABASE_URL=postgres://... pytest`.
+
 ## Console: passwords, system name and logo, a clearer menu (2026-12-20)
 
 - **New hospital** takes the first administrator's password, and every hospital's page has
