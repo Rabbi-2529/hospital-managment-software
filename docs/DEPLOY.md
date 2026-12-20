@@ -61,10 +61,11 @@ container at a time; the web container migrates before it starts answering.
 
 ## 3b. systemd on a VM (Ubuntu 24.04)
 
-**Shortcut for a server shared with other sites:** `deploy/server/hms-iglweb.sh` does everything
-below for one domain (edit `DOMAIN` and `PORT` at its top for another server). It fetches the code
-from GitHub, with the licence key in `deploy/server/hms-iglweb.licence`; run
-`bash hms-iglweb.sh you@example.com`, and again to update.
+**Shortcut:** `deploy/server/install.sh` does everything below for one domain, on a new server
+or one shared with other sites. It fetches the code from GitHub, with the licence key in
+`deploy/server/licences/<domain>.licence`; run `bash install.sh <domain> you@example.com`, and
+again to update. `PORT`, `REDIS_DB`, `DB` and `SITE` can be set for a run when the defaults
+(8031, 5, `hms_app`, `hms`) are taken. `hms-iglweb.sh` is the same with hms.iglweb.com's settings.
 
 Set `MEDIA_ROOT=/srv/hms/media` and `STATIC_ROOT=/srv/hms/staticfiles` in `.env.production`: the
 nginx site serves them from there, and they then survive a new release.
