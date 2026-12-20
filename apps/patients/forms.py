@@ -73,7 +73,7 @@ class PatientForm(TenantFormMixin, forms.ModelForm):
         required=False,
         min_value=0,
         max_value=130,
-        help_text=_("Fill this in only when the date of birth is not known."),
+        help_text=_("Filled in from the date of birth. Type it yourself only when the date is not known."),
     )
     age_months = forms.IntegerField(label=_("and months"), required=False, min_value=0, max_value=11)
     photo_data = forms.CharField(required=False, widget=forms.HiddenInput)
@@ -165,8 +165,7 @@ class PatientForm(TenantFormMixin, forms.ModelForm):
             self.add_error("date_of_birth", _("That is in the future."))
         if not dob and years is None and months is None:
             self.add_error("date_of_birth", _("Give a date of birth, or an age if it is not known."))
-        if dob and (years is not None or months is not None):
-            self.add_error("age_years", _("Give a date of birth or an age, not both."))
+        # With a date of birth the age is only shown (the page fills it in): the date wins.
         return data
 
     def clean_photo_data(self):

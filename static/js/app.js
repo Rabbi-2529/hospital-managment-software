@@ -745,6 +745,30 @@
   /* ------------------------------------------------------------ installable */
   /* The service worker keeps the stylesheet, scripts and a "no connection" page, never a
      page of anybody's data (templates/core/sw.js). */
+  // ---------------------------------------------------------------- age from date of birth
+  // Any form with date_of_birth, age_years and age_months (the patient form): picking the date
+  // fills in the age, so reception sees it at once. The server takes the date when both are sent.
+  function ageFromBirth(event) {
+    const input = event.target;
+    if (!input || input.name !== "date_of_birth" || !input.form) return;
+    const years = input.form.elements.age_years;
+    const months = input.form.elements.age_months;
+    if (!years || !months) return;
+    const parts = (input.value || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return;
+    const born = new Date(parts[0], parts[1] - 1, parts[2]);
+    const today = new Date();
+    let total = (today.getFullYear() - born.getFullYear()) * 12 + today.getMonth() - born.getMonth();
+    if (today.getDate() < born.getDate()) total -= 1;
+    if (total < 0) {
+      years.value = "";
+      months.value = "";
+      return;
+    }
+    years.value = Math.floor(total / 12);
+    months.value = total % 12;
+  }
+
   function initServiceWorker() {
     const url = document.body.dataset.swUrl;
     if (!url || !("serviceWorker" in navigator)) return;
@@ -775,6 +799,8 @@
     HMS.applyChartTheme();
     initCharts();
     initServiceWorker();
+    document.addEventListener("change", ageFromBirth);
+    document.addEventListener("input", ageFromBirth);
     // The menu is longer than the window. Show the part that says where you are,
     // moving the menu only: scrollIntoView would move the page as well.
     // The menu is longer than the window. Show the part that says where you are,

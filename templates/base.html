@@ -1,4 +1,4 @@
-{% load static i18n %}<!DOCTYPE html>
+{% load static i18n branding_tags %}<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'en' }}"
       data-theme="{% if theme_mode == 'dark' %}dark{% else %}light{% endif %}"
       data-bs-theme="{% if theme_mode == 'dark' %}dark{% else %}light{% endif %}"
@@ -7,15 +7,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ brand.site_name }}{% endblock %}</title>
-  {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon.url }}">{% endif %}
+  {% brand_image "favicon" as tab_icon %}{% brand_image "touch" as touch_icon %}
+  {% if tab_icon %}<link rel="icon" href="{{ tab_icon }}">{% endif %}
+  {% comment %}What a shared link shows (WhatsApp, Facebook, Slack): the name, the tagline and the logo.{% endcomment %}
+  <meta property="og:site_name" content="{{ brand.site_name }}">
+  <meta property="og:title" content="{{ brand.site_name }}">
+  {% if brand.tagline %}<meta property="og:description" content="{{ brand.tagline }}"><meta name="description" content="{{ brand.tagline }}">{% endif %}
+  {% brand_image "share" absolute=True as share_image %}
+  {% if share_image %}<meta property="og:image" content="{{ share_image }}">{% endif %}
   {% comment %}
     Installable as an app. Staff install the whole system; the portal names its own manifest
     (templates/portal/base.html), so a patient installs only the portal. apps/core/webapp.py.
   {% endcomment %}
   {% block app_head %}
     <link rel="manifest" href="{% url 'webapp_manifest' %}">
-    {% if not brand.favicon %}<link rel="icon" href="{% static 'icons/staff-32.png' %}">{% endif %}
-    <link rel="apple-touch-icon" href="{% static 'icons/staff-apple-180.png' %}">
+    {% if not tab_icon %}<link rel="icon" href="{% static 'icons/staff-32.png' %}">{% endif %}
+    <link rel="apple-touch-icon" href="{% if touch_icon %}{{ touch_icon }}{% else %}{% static 'icons/staff-apple-180.png' %}{% endif %}">
   {% endblock %}
   <meta name="theme-color" content="{{ theme.primary }}">
   <meta name="mobile-web-app-capable" content="yes">

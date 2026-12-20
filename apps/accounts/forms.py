@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.utils.translation import gettext_lazy as _
 
 from apps.branding.models import ThemePreset
+from apps.core import uploads
 
 from .models import Role, StaffProfile
 
@@ -181,6 +182,19 @@ class RoleForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     """What a staff member may change about themselves."""
 
+    photo = forms.ImageField(
+        label=_("Profile picture"),
+        required=False,
+        validators=[uploads.check_image],
+        widget=forms.FileInput(attrs={"class": "form-control", "accept": "image/png,image/jpeg,image/webp"}),
+        help_text=_("A square photo looks best. It shows next to your name at the top."),
+    )
+    remove_photo = forms.BooleanField(
+        label=_("Remove my picture"),
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
     class Meta:
         model = User
         fields = ["full_name", "phone", "language"]
@@ -198,6 +212,24 @@ class ProfileForm(forms.ModelForm):
             choices=[("", _("Hospital default"))] + list(settings.LANGUAGES), attrs={"class": "form-select"}
         )
         self.fields["language"].required = False
+        if not self.instance.tenant_id:
+            # The picture lives on the staff record, which only hospital staff have.
+            del self.fields["photo"], self.fields["remove_photo"]
+        elif not self.instance.photo_url:
+            del self.fields["remove_photo"]
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        if commit and "photo" in self.fields:
+            new = self.cleaned_data.get("photo")
+            remove = self.cleaned_data.get("remove_photo")
+            if new or remove:
+                profile, _created = StaffProfile.objects.get_or_create(
+                    user=user, defaults={"tenant_id": user.tenant_id}
+                )
+                profile.photo = new or None
+                profile.save(update_fields=["photo"])
+        return user
 
 
 class ThemePreferenceForm(forms.ModelForm):

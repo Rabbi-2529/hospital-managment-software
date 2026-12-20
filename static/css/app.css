@@ -2135,3 +2135,19 @@ div.dt-container .dt-paging .dt-paging-button.disabled .page-link { color: var(-
 }
 .identity-current img { max-height: 40px; max-width: 180px; object-fit: contain; }
 .identity-current .form-check { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; }
+
+/* ------------------------------------------------- profile picture */
+.user-avatar {
+  width: 22px; height: 22px; margin-right: .35rem; vertical-align: middle;
+  border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);
+}
+.profile-photo {
+  display: block; width: 88px; height: 88px; margin-bottom: 1rem;
+  border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color);
+}
+
+/* ------------------------------------------------- uploaded logos keep their place */
+/* Any uploaded logo stays a header-sized picture, whatever size it was uploaded at; the places
+   above narrow it further. The public site's header had no limit of its own. */
+img.brand-logo { width: auto; height: auto; max-height: 56px; max-width: 220px; object-fit: contain; }
+.site-brand .brand-logo { display: block; max-height: 44px; max-width: 200px; }

@@ -473,17 +473,19 @@ class DomainForm(forms.ModelForm):
 
 
 class PlatformIdentityForm(forms.ModelForm):
-    LOGOS = ("logo", "logo_dark")
+    LOGOS = ("logo", "logo_dark", "icon")
 
     remove_logo = forms.BooleanField(label=_("Remove this logo"), required=False)
     remove_logo_dark = forms.BooleanField(label=_("Remove this logo"), required=False)
+    remove_icon = forms.BooleanField(label=_("Remove this logo"), required=False)
 
     class Meta:
         model = PlatformIdentity
-        fields = ["site_name", "site_short_name", "tagline", "logo", "logo_dark"]
+        fields = ["site_name", "site_short_name", "tagline", "logo", "logo_dark", "icon"]
         widgets = {
             "logo": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
             "logo_dark": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+            "icon": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
         }
 
     def __init__(self, *args, **kwargs):

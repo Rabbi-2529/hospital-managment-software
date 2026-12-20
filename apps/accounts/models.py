@@ -9,7 +9,7 @@ add a membership table if staff need to work at two hospitals under one login.
 """
 
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -101,6 +101,18 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_full_name(self):
         return self.full_name
+
+    @property
+    def photo_url(self):
+        """The person's picture (My profile, or the staff record), or empty."""
+        try:
+            photo = self.staff_profile.photo
+        except ObjectDoesNotExist:
+            return ""
+        try:
+            return photo.url if photo else ""
+        except ValueError:
+            return ""
 
     def get_short_name(self):
         return self.full_name.split(" ")[0] if self.full_name else self.email

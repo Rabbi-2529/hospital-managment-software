@@ -48,6 +48,7 @@
 
   <div class="dropdown">
     <button class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button">
+      {% with photo=user.photo_url %}{% if photo %}<img src="{{ photo }}" class="user-avatar" alt="">{% endif %}{% endwith %}
       {{ user.get_short_name }}
     </button>
     <ul class="dropdown-menu dropdown-menu-end">

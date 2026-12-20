@@ -127,3 +127,29 @@ def theme_root_style(context):
     css = ":root{" + ";".join(lines) + "}\n"
     css += '[data-theme="dark"]{' + ";".join(dark) + "}"
     return mark_safe(f'<style id="theme-root">{css}</style>')  # noqa: S308 - values are hex-validated
+
+
+#: Which uploaded image stands in for each use, best first.
+IMAGE_ORDER = {
+    "favicon": ("favicon", "logo_icon", "logo_light"),
+    "touch": ("logo_icon", "favicon"),
+    "share": ("logo_light", "logo_icon", "logo_dark"),
+}
+
+
+@register.simple_tag(takes_context=True)
+def brand_image(context, use="favicon", absolute=False):
+    """The URL of the uploaded image for a browser tab, a phone's home screen or a link preview;
+    empty when nothing suitable was uploaded, so the template keeps its shipped icon."""
+    site = context.get("brand")
+    for name in IMAGE_ORDER.get(use, ()):
+        image = getattr(site, name, None) if site is not None else None
+        if not image:
+            continue
+        try:
+            url = image.url
+        except (ValueError, AttributeError):
+            continue
+        request = context.get("request")
+        return request.build_absolute_uri(url) if absolute and request is not None else url
+    return ""

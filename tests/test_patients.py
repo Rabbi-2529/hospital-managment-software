@@ -641,7 +641,8 @@ class TestPatientScreens:
         assert response.status_code == 200
         assert response.context["form"].errors
 
-    def test_both_a_date_and_an_age_is_refused(self, client, admin_a, tenant_a, branch_a):
+    def test_a_date_and_an_age_together_keep_the_date(self, client, admin_a, tenant_a, branch_a):
+        """The page fills the age in from the date, so both arrive; the date is what is kept."""
         client.force_login(admin_a)
         response = client.post(
             reverse("patients:add"),
@@ -656,8 +657,9 @@ class TestPatientScreens:
                 "marital_status": "unknown",
             },
         )
-        assert response.status_code == 200
-        assert "age_years" in response.context["form"].errors
+        assert response.status_code == 302
+        with tenant_context(tenant_a):
+            assert str(Patient.objects.get(full_name="Both").date_of_birth) == "1985-06-01"
 
     def test_a_date_of_birth_in_the_future_is_refused(self, client, admin_a, tenant_a, branch_a):
         client.force_login(admin_a)
@@ -832,3 +834,29 @@ class TestPhotoCapture:
     def test_no_photo_is_perfectly_fine(self, client, admin_a, tenant_a, branch_a):
         client.force_login(admin_a)
         assert self._post(client, branch_a, "").status_code == 302
+
+
+@pytest.mark.django_db
+def test_the_date_of_birth_wins_over_the_age_the_page_fills_in(client, admin_a, tenant_a, branch_a):
+    """The form fills Age (years) and months from the date of birth, so both arrive together."""
+    client.force_login(admin_a)
+    response = client.post(
+        reverse("patients:add"),
+        {
+            "full_name": "Karim Ahmed",
+            "gender": "male",
+            "date_of_birth": "1990-03-25",
+            "age_years": "36",
+            "age_months": "8",
+            "phone": "01719000222",
+            "branch": branch_a.pk,
+            "country": "Bangladesh",
+            "blood_group": BloodGroup.UNKNOWN,
+            "marital_status": "unknown",
+        },
+    )
+    assert response.status_code == 302
+    with tenant_context(tenant_a):
+        patient = Patient.objects.get(full_name="Karim Ahmed")
+    assert str(patient.date_of_birth) == "1990-03-25"
+    assert not patient.dob_is_estimated

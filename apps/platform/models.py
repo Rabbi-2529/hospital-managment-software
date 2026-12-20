@@ -220,6 +220,16 @@ class PlatformIdentity(models.Model):
         blank=True,
         help_text=_("Shown on the dark menu of the console. Leave empty to use the logo above."),
     )
+    icon = models.ImageField(
+        _("square icon"),
+        upload_to="platform/branding/",
+        validators=[uploads.check_image],
+        blank=True,
+        help_text=_(
+            "For the browser tab and a phone's home screen. Square, at least 192 x 192. "
+            "Leave empty to use the logo."
+        ),
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"

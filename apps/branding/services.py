@@ -121,8 +121,9 @@ def platform_identity():
         site_name=found.site_name, site_short_name=found.site_short_name, tagline=found.tagline
     )
     identity.logo_light = found.logo or None
-    identity.logo_icon = found.logo or None
+    identity.logo_icon = found.icon or found.logo or None
     identity.logo_dark = found.logo_dark or found.logo or None
+    identity.favicon = found.icon or found.logo or None
     return identity
 
 

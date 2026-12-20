@@ -6,12 +6,14 @@
   <div class="card">
     <div class="card-head"><h2>{% trans "My details" %}</h2></div>
     <div class="card-body">
-      <form method="post" novalidate>
+      <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
+        {% if user.photo_url %}<img src="{{ user.photo_url }}" class="profile-photo" alt="{% trans 'My picture' %}">{% endif %}
         {% for field in form %}
           <div class="form-row">
             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
+            {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
             {% if field.errors %}<ul class="errorlist"><li>{{ field.errors.0 }}</li></ul>{% endif %}
           </div>
         {% endfor %}
