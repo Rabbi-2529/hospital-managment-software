@@ -4,9 +4,9 @@
 #
 #   bash hms-iglweb.sh you@example.com
 #
-# Run it as your own login (it asks for sudo). The first time, put the licence key in
-# hms-licence.txt in the same folder. Run it again to update; to renew the licence, replace
-# hms-licence.txt and run it again.
+# Run it as your own login (it asks for sudo). Run it again to update. The licence key comes with
+# the code (deploy/server/hms-iglweb.licence); to renew, put the new key there, push, and run this
+# again. A hms-licence.txt beside this script, if there is one, is used instead.
 #
 # It shares the server with other sites, so it adds and never changes theirs: its own nginx
 # site file, its own system user (hms), database (hms_app), Redis database (5) and port (8031).
@@ -23,16 +23,12 @@ BRANCH=${BRANCH:-main}
 LICENCE_FILE=${LICENCE_FILE:-$PWD/hms-licence.txt}
 EMAIL=${1:-}
 LICENCE_KEY=""
-[ -f "$LICENCE_FILE" ] && LICENCE_KEY=$(tr -d ' \r\n' < "$LICENCE_FILE")
 
 say()  { printf '\n\033[1;32m== %s\033[0m\n' "$*"; }
 stop() { printf '\n\033[1;31m!! %s\033[0m\n' "$*" >&2; exit 1; }
 as_hms() { sudo -u hms bash -c "set -a; . $ROOT/.env.production; set +a; cd $ROOT/app && $*"; }
 
 sudo -v || stop "This needs sudo."
-if ! sudo test -f "$ROOT/.env.production" && [ -z "$LICENCE_KEY" ]; then
-    stop "Put the licence key in $LICENCE_FILE first (one line, starting HMS1.)."
-fi
 
 say "Checking the server"
 . /etc/os-release
@@ -72,6 +68,11 @@ say "Getting the newest code from GitHub ($BRANCH)"
 stamp=$(date +%Y%m%d-%H%M%S)
 sudo -u hms git clone -q --depth 1 --branch "$BRANCH" "$REPO" "$ROOT/releases/$stamp"
 echo "   $(sudo -u hms git -C "$ROOT/releases/$stamp" log -1 --format='%h %s')"
+[ -f "$LICENCE_FILE" ] || LICENCE_FILE="$ROOT/releases/$stamp/deploy/server/hms-iglweb.licence"
+[ -f "$LICENCE_FILE" ] && LICENCE_KEY=$(tr -d ' \r\n' < "$LICENCE_FILE")
+if ! sudo test -f "$ROOT/.env.production" && [ -z "$LICENCE_KEY" ]; then
+    stop "No licence key: deploy/server/hms-iglweb.licence is missing from the code."
+fi
 [ -d "$ROOT/venv" ] || sudo -u hms python3 -m venv "$ROOT/venv"
 sudo -u hms "$ROOT/venv/bin/pip" install -q --upgrade pip
 sudo -u hms "$ROOT/venv/bin/pip" install -q -r "$ROOT/releases/$stamp/requirements/prod.txt"

@@ -63,8 +63,8 @@ container at a time; the web container migrates before it starts answering.
 
 **Shortcut for a server shared with other sites:** `deploy/server/hms-iglweb.sh` does everything
 below for one domain (edit `DOMAIN` and `PORT` at its top for another server). It fetches the code
-from GitHub; put the licence key in `hms-licence.txt` beside it, then run
-`bash hms-iglweb.sh you@example.com`. Run it again to update.
+from GitHub, with the licence key in `deploy/server/hms-iglweb.licence`; run
+`bash hms-iglweb.sh you@example.com`, and again to update.
 
 Set `MEDIA_ROOT=/srv/hms/media` and `STATIC_ROOT=/srv/hms/staticfiles` in `.env.production`: the
 nginx site serves them from there, and they then survive a new release.
