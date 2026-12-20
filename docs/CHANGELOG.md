@@ -1,5 +1,14 @@
 # Changelog
 
+## A new public website, and the system's own colours (2026-12-20)
+
+- **The public website** (home, features, pricing, contact, sign-up) is redesigned: dark, with
+  large headlines, numbered sections, pill buttons and a soft glow in the system's colour.
+- **Console -> Settings -> System name and logo -> Colours** chooses the palette of everything
+  that belongs to no hospital: the console, the sign-in page and the public website. Each server
+  chooses its own; each hospital keeps its own colours. New palette: **Studio Violet**, the
+  default.
+
 ## Get the app (2026-12-20)
 
 - **Get the app** in every hospital's top bar and menu, for the administrator and every member

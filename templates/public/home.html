@@ -5,29 +5,38 @@
 
 {% block content %}
 <section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-copy">
-    <h1>{% trans "One system for the whole hospital." %}</h1>
+    <p class="eyebrow">{% trans "Hospital management system" %}</p>
+    <h1>{% trans "One system for" %}<br><span class="hero-accent">{% trans "the whole hospital." %}</span></h1>
     <p class="lead">
       {% trans "Outpatients, wards, theatre, laboratory, pharmacy and billing -- in one place, in your hospital's own colours, on your own address." %}
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary btn-lg" href="{% url 'public:signup' %}">{% trans "Start a free trial" %}</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'public:signup' %}">{% trans "Start a free trial" %} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
       <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
     </div>
     <p class="muted small">{% trans "No card needed. Your hospital is ready in a couple of minutes." %}</p>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="hero-card"></div>
-    <div class="hero-card hero-card-2"></div>
-    <div class="hero-card hero-card-3"></div>
+    <dl class="hero-stats">
+      <div><dt>{{ modules|length }}</dt><dd>{% trans "Departments in one system" %}</dd></div>
+      <div><dt>2</dt><dd>{% trans "Languages: English and Bangla" %}</dd></div>
+      <div><dt>24/7</dt><dd>{% trans "On phones, tablets and computers" %}</dd></div>
+    </dl>
   </div>
 </section>
 
 <section class="section">
-  <h2>{% trans "Everything a hospital runs on" %}</h2>
-  <div class="feature-grid">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">01 / {% trans "Modules" %}</p>
+      <h2>{% trans "Everything a hospital runs on." %}</h2>
+    </div>
+    <p class="muted">{% trans "Every department works in the same records, so a patient registered at the front desk is the same patient in the ward, the laboratory and the bill." %}</p>
+  </div>
+  <div class="feature-grid numbered">
     {% for key, pair in modules.items %}
       <div class="feature-card">
+        <span class="feature-num">{{ forloop.counter|stringformat:"02d" }}</span>
         <h3>{{ pair.0 }}</h3>
         <p class="muted">{{ pair.1 }}</p>
       </div>
@@ -35,16 +44,41 @@
   </div>
 </section>
 
-<section class="section section-alt">
-  <h2>{% trans "It looks like your hospital, not like our software" %}</h2>
-  <p class="lead">
-    {% trans "Your logo, your name and your colours drive every screen, every chart and every printed report. Change a palette and the whole system follows -- no developer, no wait." %}
-  </p>
+<section class="section">
+  <div class="split">
+    <div>
+      <p class="eyebrow">02 / {% trans "Getting started" %}</p>
+      <h2>{% trans "From sign-up to first patient." %}</h2>
+      <p class="muted">{% trans "No installation and no waiting for a technician: the hospital is set up from the browser." %}</p>
+    </div>
+    <ol class="step-card">
+      <li><span>01</span><div><h3>{% trans "Sign up" %}</h3><p class="muted">{% trans "Your hospital gets its own address and its own administrator account." %}</p></div></li>
+      <li><span>02</span><div><h3>{% trans "Make it yours" %}</h3><p class="muted">{% trans "Add your logo and choose your colours: every screen and printed report follows." %}</p></div></li>
+      <li><span>03</span><div><h3>{% trans "Add your people" %}</h3><p class="muted">{% trans "Doctors, nurses, cashiers and the rest, each seeing only what their work needs." %}</p></div></li>
+      <li><span>04</span><div><h3>{% trans "Start seeing patients" %}</h3><p class="muted">{% trans "Register, book, treat, test, dispense and bill, from the first day." %}</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="brand-band">
+    <p class="eyebrow">03 / {% trans "Your brand" %}</p>
+    <h2>{% trans "It looks like your hospital, not like our software" %}</h2>
+    <p class="lead">
+      {% trans "Your logo, your name and your colours drive every screen, every chart and every printed report. Change a palette and the whole system follows -- no developer, no wait." %}
+    </p>
+  </div>
 </section>
 
 {% if plans %}
 <section class="section">
-  <h2>{% trans "Simple plans" %}</h2>
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">04 / {% trans "Pricing" %}</p>
+      <h2>{% trans "Simple plans" %}</h2>
+    </div>
+    <p><a class="site-more" href="{% url 'public:pricing' %}">{% trans "Compare every plan" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+  </div>
   <div class="plan-grid">
     {% for plan in plans %}
       <div class="plan-card{% if plan.is_featured %} plan-featured{% endif %}">
@@ -55,7 +89,17 @@
       </div>
     {% endfor %}
   </div>
-  <p><a href="{% url 'public:pricing' %}">{% trans "Compare every plan" %}</a></p>
 </section>
 {% endif %}
+
+<section class="section">
+  <div class="cta-band">
+    <h2>{% trans "Ready when" %} <span class="hero-accent">{% trans "your hospital is." %}</span></h2>
+    <p class="muted">{% trans "Try every department free, or let us walk you through it." %}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'public:signup' %}">{% trans "Start a free trial" %} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

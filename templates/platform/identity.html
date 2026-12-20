@@ -10,7 +10,7 @@
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
         {% for field in form %}
-          {% if field.name in "site_name site_short_name tagline" %}
+          {% if field.name in "site_name site_short_name tagline palette" %}
           <div class="form-row">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}

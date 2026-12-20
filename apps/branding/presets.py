@@ -78,6 +78,20 @@ BUILTIN_PRESETS = {
         primary_subtle="#e0e7ff",
         sidebar_bg="#1e1b4b",
     ),
+    "studio-violet": _preset(
+        label="Studio Violet",
+        primary="#7c3aed",
+        primary_hover="#6d28d9",
+        primary_subtle="#ede9fe",
+        accent="#a78bfa",
+        sidebar_bg="#0c0a14",
+        dark_body_bg="#050505",
+        dark_surface_bg="#0e0e12",
+        dark_surface_alt_bg="#16161c",
+        dark_border_color="#1f1f27",
+        dark_sidebar_bg="#050505",
+        dark_topbar_bg="#0e0e12",
+    ),
     "emerald-care": _preset(
         label="Emerald Care",
         # #059669 gave white text only 3.77:1 on buttons; this reaches 5.48:1.

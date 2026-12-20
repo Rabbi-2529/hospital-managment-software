@@ -490,7 +490,7 @@ class PlatformIdentityForm(forms.ModelForm):
 
     class Meta:
         model = PlatformIdentity
-        fields = ["site_name", "site_short_name", "tagline", "logo", "logo_dark", "icon"]
+        fields = ["site_name", "site_short_name", "tagline", "palette", "logo", "logo_dark", "icon"]
         widgets = {
             "logo": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
             "logo_dark": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
@@ -503,6 +503,11 @@ class PlatformIdentityForm(forms.ModelForm):
         for name in self.LOGOS:
             self.fields[name].widget.attrs["class"] = "form-control"
             self.fields[f"remove_{name}"].widget.attrs["class"] = "form-check-input"
+        # A form sent without a colour keeps the one in use rather than failing.
+        self.fields["palette"].required = False
+
+    def clean_palette(self):
+        return self.cleaned_data.get("palette") or self.instance.palette
 
     def logo_rows(self):
         """Each logo with its current picture and its remove box, for the template."""

@@ -18,6 +18,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.branding import presets
 from apps.core import uploads
 from apps.core.models import TenantOwnedModel, TimeStampedModel
 
@@ -206,6 +207,16 @@ class PlatformIdentity(models.Model):
         _("short name"), max_length=30, blank=True, help_text=_("For narrow places such as the menu.")
     )
     tagline = models.CharField(_("tagline"), max_length=160, blank=True)
+    palette = models.CharField(
+        _("colours"),
+        max_length=40,
+        choices=presets.builtin_choices(),
+        default="studio-violet",
+        help_text=_(
+            "The colours of the console, the sign-in page and the public website. "
+            "Each hospital keeps its own colours."
+        ),
+    )
     logo = models.ImageField(
         _("logo"),
         upload_to="platform/branding/",

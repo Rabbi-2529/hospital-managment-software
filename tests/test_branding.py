@@ -81,10 +81,22 @@ class TestBuiltinPalettes:
 
 
 class TestResolution:
-    def test_no_tenant_falls_back_to_the_platform_identity(self):
+    def test_no_tenant_falls_back_to_the_platform_identity(self, db):
         resolved = resolve_branding(tenant=None, user=None)
         assert resolved.site.site_name == "Hospital Management System"
-        assert resolved.theme == default_tokens()
+        assert resolved.theme["primary"] == presets.BUILTIN_PRESETS["studio-violet"]["primary"]
+
+    def test_the_platform_owner_chooses_the_colours_of_pages_with_no_hospital(self, db, client, tenant_a):
+        """The console, the sign-in page and the public site follow the console's choice;
+        a hospital keeps its own."""
+        from apps.platform.models import PlatformIdentity
+
+        PlatformIdentity.objects.create(palette="crimson")
+        crimson = presets.BUILTIN_PRESETS["crimson"]["primary"]
+        assert resolve_branding(tenant=None).theme["primary"] == crimson
+        assert crimson in client.get(reverse("accounts:login")).content.decode()
+        assert crimson in client.get(reverse("public:home")).content.decode()
+        assert resolve_branding(tenant=tenant_a).theme["primary"] != crimson
 
     def test_identity_is_created_on_first_use_and_named_after_the_hospital(self, tenant_a):
         identity = get_site_identity(tenant_a)

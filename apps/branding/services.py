@@ -32,6 +32,7 @@ class FallbackIdentity:
     logo_dark = None
     logo_icon = None
     favicon = None
+    palette = ""
     login_bg = None
     print_header = None
     address: str = ""
@@ -114,12 +115,15 @@ def platform_identity():
 
     found = PlatformIdentity.current()
     if found is None:
-        return FallbackIdentity(
+        identity = FallbackIdentity(
             site_name=getattr(settings, "PLATFORM_SITE_NAME", "Hospital Management System")
         )
+        identity.palette = PlatformIdentity._meta.get_field("palette").default
+        return identity
     identity = FallbackIdentity(
         site_name=found.site_name, site_short_name=found.site_short_name, tagline=found.tagline
     )
+    identity.palette = found.palette
     identity.logo_light = found.logo or None
     identity.logo_icon = found.icon or found.logo or None
     identity.logo_dark = found.logo_dark or found.logo or None
@@ -140,11 +144,15 @@ def resolve_branding(tenant=None, user=None):
         identity = platform_identity()
 
     if setting is None:
+        # No hospital: the console, the sign-in page and the public site, in the colours the
+        # platform owner chose for this installation.
+        key = getattr(identity, "palette", "") or presets.DEFAULT_PRESET_KEY
+        data = presets.BUILTIN_PRESETS.get(key) or presets.BUILTIN_PRESETS[presets.DEFAULT_PRESET_KEY]
         return Branding(
             site=identity,
-            theme=default_tokens(),
+            theme={k: v for k, v in data.items() if k != "label"},
             mode=ThemeMode.LIGHT,
-            active_label=presets.BUILTIN_PRESETS[presets.DEFAULT_PRESET_KEY]["label"],
+            active_label=data["label"],
         )
 
     tokens = setting.tokens()
