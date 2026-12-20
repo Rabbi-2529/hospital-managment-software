@@ -229,6 +229,7 @@ TENANCY_EXEMPT_MODELS = {
     "platform.Announcement",
     # The system's own name and logo, shown before any hospital is known.
     "platform.PlatformIdentity",
+    "platform.AppDownload",
     # Signup and demo requests exist before any hospital does.
     "public.SignupRequest",
     "public.DemoRequest",

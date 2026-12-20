@@ -7,6 +7,8 @@ app_name = "platform"
 urlpatterns = [
     path("", views.ConsoleHome.as_view(), name="home"),
     path("system/", views.PlatformIdentityView.as_view(), name="identity"),
+    path("apps/", views.AppDownloadsView.as_view(), name="apps"),
+    path("apps/<slug:kind>/", views.AppDownloadEditView.as_view(), name="app_edit"),
     path("licence/", views.LicenceView.as_view(), name="licence"),
     path("charts/", views.chart_data, name="chart_data"),
     # hospitals

@@ -40,6 +40,12 @@ MENU = [
         "url": "core:guide",
     },
     {
+        "label": N_("Get the app"),
+        "icon": "list",
+        "key": "get_app",
+        "url": "core:get_app",
+    },
+    {
         "label": N_("Administration"),
         "icon": "users",
         "children": [
@@ -1064,7 +1070,7 @@ def build_menu(user):
 #: the top with no heading. A section of MENU left out of here still shows, under
 #: "More", so a new page is never lost; a test says so.
 MENU_GROUPS = [
-    {"title": "", "sections": ("Dashboard", "Reports", "Help & guide")},
+    {"title": "", "sections": ("Dashboard", "Reports", "Help & guide", "Get the app")},
     {"title": N_("Patients"), "sections": ("Patients", "Appointments", "Consultations")},
     {
         "title": N_("Clinical"),
@@ -1092,6 +1098,7 @@ ICONS = {
     "Dashboard": "bi-speedometer2",
     "Reports": "bi-bar-chart-line",
     "Help & guide": "bi-question-circle",
+    "Get the app": "bi-phone",
     "Patients": "bi-people",
     "Appointments": "bi-calendar2-check",
     "Consultations": "bi-clipboard2-pulse",

@@ -28,6 +28,7 @@
   {% endif %}
 
   {% if user.tenant_id %}
+  <a class="btn btn-secondary btn-sm topbar-app" href="{% url 'core:get_app' %}" title="{% trans 'Get the app' %}"><i class="bi bi-phone" aria-hidden="true"></i><span class="topbar-app-label">{% trans "Get the app" %}</span></a>
   <div class="dropdown">
     <button class="icon-btn bell" data-bs-toggle="dropdown" type="button" aria-label="{% blocktrans with n=bell.count %}Notices, {{ n }} unread{% endblocktrans %}">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>

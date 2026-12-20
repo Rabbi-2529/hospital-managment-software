@@ -1,5 +1,17 @@
 # Changelog
 
+## Get the app (2026-12-20)
+
+- **Get the app** in every hospital's top bar and menu, for the administrator and every member
+  of staff: install the system from the browser, download the Android app or the computer
+  app, the server address to type into an app, and the patient portal's address and the
+  patient app to give to patients.
+- **Settings -> Apps to download** in the console: upload each app (staff Android, Windows,
+  macOS, Linux, patient Android) or give a link to one too big to upload. A file is checked
+  to be the kind its name says; a new build replaces and deletes the old one. On the server,
+  `manage.py app_downloads put staff_windows Setup.exe --app-version 1.0` puts a big installer
+  in place without the upload limit.
+
 ## PostgreSQL fixes and demo records in every menu (2026-12-20)
 
 - **Fixed:** on PostgreSQL, taking the next number (MRN, bills, receipts, admissions...) failed

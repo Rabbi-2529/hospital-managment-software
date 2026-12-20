@@ -35,6 +35,7 @@ from apps.tenants.services import SlugUnavailable, provision_hospital
 from . import metrics
 from .forms import (
     AnnouncementForm,
+    AppDownloadForm,
     ChangePlanForm,
     DomainForm,
     ExtendForm,
@@ -55,6 +56,8 @@ from .middleware import SESSION_LOG_KEY, SESSION_TENANT_KEY
 from .mixins import ConsoleBypassMixin, PlatformPermissionMixin, PlatformStaffMixin
 from .models import (
     Announcement,
+    AppDownload,
+    AppKind,
     ImpersonationSession,
     PlatformIdentity,
     SupportTicket,
@@ -1020,4 +1023,46 @@ class PlatformIdentityView(PlatformPermissionMixin, UpdateView):
         form.instance.updated_by = self.request.user
         response = super().form_valid(form)
         messages.success(self.request, _("Saved. The sign-in page and this console now use it."))
+        return response
+
+
+class AppDownloadsView(PlatformPermissionMixin, TemplateView):
+    """The apps every hospital's people can download from **Get the app**."""
+
+    template_name = "platform/app_downloads.html"
+    permission_required = "platform.change_appdownload"
+    page_title = "Apps to download"
+    active_menu = "platform_apps"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        rows = {row.kind: row for row in AppDownload.objects.all()}
+        context["apps"] = [
+            {"kind": kind, "label": label, "row": rows.get(kind)} for kind, label in AppKind.choices
+        ]
+        return context
+
+
+class AppDownloadEditView(PlatformPermissionMixin, UpdateView):
+    template_name = "platform/app_download_form.html"
+    permission_required = "platform.change_appdownload"
+    form_class = AppDownloadForm
+    active_menu = "platform_apps"
+    success_url = reverse_lazy("platform:apps")
+
+    def get_object(self, queryset=None):
+        kind = self.kwargs["kind"]
+        if kind not in AppKind.values:
+            raise Http404
+        return AppDownload.objects.filter(kind=kind).first() or AppDownload(kind=kind)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = self.object.get_kind_display()
+        return context
+
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, _("Saved. Every hospital's Get the app page offers it now."))
         return response

@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="app-server">
+  <span>{% trans "When an app asks for the server, type:" %}</span>
+  <code>{{ server }}</code>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title"><i class="bi bi-lightning-charge" aria-hidden="true"></i> {% trans "Install it from this browser" %}</h2></div>
+    <div class="card-body app-download">
+      <p class="muted">{% trans "The quickest way, on a phone or a computer: no file to download and nothing to update. It opens in its own window with its own icon." %}</p>
+      <button class="btn btn-primary" type="button" data-install-app hidden><i class="bi bi-download" aria-hidden="true"></i> {% trans "Install the app" %}</button>
+      <p class="badge badge-success" data-installed hidden>{% trans "You are using the installed app." %}</p>
+      <ol class="app-steps" data-install-steps>
+        <li>{% trans "Chrome or Edge on a computer: the install icon at the right of the address bar." %}</li>
+        <li>{% trans "Chrome on Android: the menu (three dots), then Install app or Add to Home screen." %}</li>
+        <li>{% trans "Safari on iPhone or iPad: Share, then Add to Home Screen." %}</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title"><i class="bi bi-android2" aria-hidden="true"></i> {% trans "Android phone or tablet" %}</h2></div>
+    <div class="card-body app-download">
+      {% if android %}
+        <a class="btn btn-primary" href="{{ android.url }}" download><i class="bi bi-download" aria-hidden="true"></i> {% trans "Download for Android" %}</a>
+        <small class="muted">{% if android.version %}{% blocktrans with v=android.version %}Version {{ v }}{% endblocktrans %}{% endif %}{% if android.size_mb %} &middot; {{ android.size_mb }} MB{% endif %}{% if android.note %} &middot; {{ android.note }}{% endif %}</small>
+        <ol class="app-steps">
+          <li>{% trans "Open the downloaded file on the phone." %}</li>
+          <li>{% trans "If the phone asks, allow installing apps from this browser." %}</li>
+          <li>{% trans "Open Hospital, type the server above, and sign in as usual." %}</li>
+        </ol>
+      {% else %}
+        <p class="muted">{% trans "No Android app has been put up yet. Install it from the browser instead: it works the same." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title"><i class="bi bi-laptop" aria-hidden="true"></i> {% trans "Computer" %}</h2></div>
+    <div class="card-body app-download">
+      {% for label, app in computers %}
+        <a class="btn btn-primary" href="{{ app.url }}"{% if app.file %} download{% else %} rel="noopener" target="_blank"{% endif %}><i class="bi bi-download" aria-hidden="true"></i> {% blocktrans with os=label %}Download for {{ os }}{% endblocktrans %}</a>
+        <small class="muted">{% if app.version %}{% blocktrans with v=app.version %}Version {{ v }}{% endblocktrans %}{% endif %}{% if app.size_mb %} &middot; {{ app.size_mb }} MB{% endif %}{% if app.note %} &middot; {{ app.note }}{% endif %}</small>
+      {% empty %}
+        <p class="muted">{% trans "No computer app has been put up yet. Install it from Chrome or Edge instead: it works the same." %}</p>
+      {% endfor %}
+      {% if computers %}<p class="muted small">{% trans "Run the installer, open Hospital, type the server above and sign in. Printing works as it does in the browser." %}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title"><i class="bi bi-person-heart" aria-hidden="true"></i> {% trans "For patients" %}</h2></div>
+    <div class="card-body app-download">
+      <p class="muted">{% trans "Patients see their reports, bills and appointments in their own app. Give them this address, or put it on a poster at reception:" %}</p>
+      {% if portal %}<code class="app-link">{{ portal }}</code>{% endif %}
+      {% if patient_android %}
+        <a class="btn btn-secondary" href="{{ patient_android.url }}" download><i class="bi bi-download" aria-hidden="true"></i> {% trans "Patient app for Android" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

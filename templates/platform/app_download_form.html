@@ -1,0 +1,39 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{{ object.get_kind_display }}</h2></div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-row">
+        <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+        {% if object.file %}
+          <div class="identity-current">
+            <span>{{ object.file.name|cut:"platform/apps/" }}{% if object.size_mb %} &middot; {{ object.size_mb }} MB{% endif %}</span>
+            {% if form.remove_file %}<label class="form-check">{{ form.remove_file }} {{ form.remove_file.label }}</label>{% endif %}
+          </div>
+        {% endif %}
+        {{ form.file }}
+        {% for error in form.file.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+      {% for field in form %}
+        {% if field.name in "link version note" %}
+        <div class="form-row">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        <a class="btn btn-secondary" href="{% url 'platform:apps' %}">{% trans "Back" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

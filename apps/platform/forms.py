@@ -15,7 +15,16 @@ from apps.subscriptions.features import MODULES, module_choices
 from apps.subscriptions.models import BillingPeriod, InvoiceStatus, PaymentMethod, Plan
 from apps.tenants.models import Tenant, TenantDomain
 
-from .models import Announcement, AnnouncementLevel, PlatformIdentity, SupportTicket, TicketStatus
+from .models import (
+    APP_FILES,
+    APP_MAX_MB,
+    Announcement,
+    AnnouncementLevel,
+    AppDownload,
+    PlatformIdentity,
+    SupportTicket,
+    TicketStatus,
+)
 
 TEXT = {"class": "form-control"}
 SELECT = {"class": "form-select"}
@@ -510,3 +519,67 @@ class PlatformIdentityForm(forms.ModelForm):
         if commit:
             identity.save()
         return identity
+
+
+class AppDownloadForm(forms.ModelForm):
+    """One app: a file to upload, or a link for one too big for the upload limit."""
+
+    remove_file = forms.BooleanField(label=_("Remove this file"), required=False)
+
+    class Meta:
+        model = AppDownload
+        fields = ["file", "link", "version", "note"]
+        widgets = {"file": forms.FileInput()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)
+        self.fields["file"].widget.attrs["class"] = "form-control"
+        self.fields["file"].widget.attrs["accept"] = ",".join(APP_FILES[self.instance.kind])
+        self.fields["remove_file"].widget.attrs["class"] = "form-check-input"
+        self.old_file = self.instance.file.name if self.instance.file else ""
+        if not self.instance.file:
+            del self.fields["remove_file"]
+
+    def clean_file(self):
+        upload = self.cleaned_data.get("file")
+        if not upload or "file" not in self.files:
+            return upload
+        allowed = APP_FILES[self.instance.kind]
+        name = upload.name.lower()
+        ending = next((end for end in allowed if name.endswith(end)), None)
+        if ending is None:
+            raise forms.ValidationError(
+                _("This app has to be one of: %(kinds)s.") % {"kinds": ", ".join(allowed)}
+            )
+        if upload.size > APP_MAX_MB * 1024 * 1024:
+            raise forms.ValidationError(
+                _("Bigger than %(mb)s MB: put it somewhere else and give the link instead.")
+                % {"mb": APP_MAX_MB}
+            )
+        start = allowed[ending]
+        if start is not None:
+            upload.seek(0)
+            head = upload.read(len(start))
+            upload.seek(0)
+            if head != start:
+                raise forms.ValidationError(_("The file is not the kind its name says."))
+        return upload
+
+    def clean(self):
+        data = super().clean()
+        keeps_file = bool(self.instance.file) and not data.get("remove_file")
+        if not ("file" in self.files or keeps_file or data.get("link")):
+            if data.get("version") or data.get("note"):
+                raise forms.ValidationError(_("Upload the app or give a link to it."))
+        return data
+
+    def save(self, commit=True):
+        row = super().save(commit=False)
+        if self.cleaned_data.get("remove_file") and "file" not in self.files:
+            row.file = None
+        if commit:
+            row.save()
+            if self.old_file and self.old_file != (row.file.name if row.file else ""):
+                row.file.storage.delete(self.old_file)  # an old build nobody can reach any more
+        return row

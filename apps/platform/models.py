@@ -253,3 +253,73 @@ class PlatformIdentity(models.Model):
             found = cls.objects.order_by("pk").first() or False
             cache.set(cls.CACHE_KEY, found, 300)
         return found or None
+
+
+class AppKind(models.TextChoices):
+    """The apps a hospital's people can download, in the order the download page shows them."""
+
+    STAFF_ANDROID = "staff_android", _("Staff app for Android")
+    STAFF_WINDOWS = "staff_windows", _("Staff app for Windows")
+    STAFF_MAC = "staff_mac", _("Staff app for macOS")
+    STAFF_LINUX = "staff_linux", _("Staff app for Linux")
+    PATIENT_ANDROID = "patient_android", _("Patient app for Android")
+
+
+#: What each kind of app may be, and how its first bytes start (None: no fixed start).
+APP_FILES = {
+    AppKind.STAFF_ANDROID: {".apk": b"PK\x03\x04"},
+    AppKind.PATIENT_ANDROID: {".apk": b"PK\x03\x04"},
+    AppKind.STAFF_WINDOWS: {".exe": b"MZ", ".msi": b"\xd0\xcf\x11\xe0"},
+    AppKind.STAFF_MAC: {".dmg": None, ".zip": b"PK\x03\x04"},
+    AppKind.STAFF_LINUX: {".appimage": b"\x7fELF", ".deb": b"!<arch>"},
+}
+APP_MAX_MB = 400
+
+
+def app_file_path(instance, filename):
+    return f"platform/apps/{filename}"
+
+
+class AppDownload(models.Model):
+    """One app file every hospital's staff can download from **Get the app**: uploaded here by
+    the platform's owner, or a link to where it is kept when it is too big to upload."""
+
+    kind = models.CharField(_("app"), max_length=20, choices=AppKind.choices, unique=True)
+    file = models.FileField(_("file"), upload_to=app_file_path, max_length=200, blank=True)
+    link = models.URLField(
+        _("or a link to it"),
+        max_length=500,
+        blank=True,
+        help_text=_("Where it can be downloaded instead, for a file too big to upload here."),
+    )
+    version = models.CharField(_("version"), max_length=30, blank=True)
+    note = models.CharField(_("note"), max_length=200, blank=True, help_text=_("Shown under the button."))
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = _("app to download")
+        verbose_name_plural = _("apps to download")
+
+    def __str__(self):
+        return self.get_kind_display()
+
+    @property
+    def url(self):
+        if self.file:
+            return self.file.url
+        return self.link
+
+    @property
+    def size_mb(self):
+        try:
+            return round(self.file.size / (1024 * 1024), 1) if self.file else None
+        except OSError:
+            return None
+
+    @classmethod
+    def offered(cls):
+        """{kind: row} for every app there is something to download for."""
+        return {row.kind: row for row in cls.objects.all() if row.file or row.link}

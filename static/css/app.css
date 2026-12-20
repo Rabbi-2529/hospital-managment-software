@@ -1507,7 +1507,7 @@ form:has(details:not([open])) .coming-back { display: none; }
 .portal-doctor p { margin: 0 0 .5rem; }
 .portal-face { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
 .portal-days { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; }
-.portal-days a { display: grid; justify-items: center; flex: 0 0 auto; min-width: 58px; padding: .4rem .5rem; border: 1px solid var(--border-color); border-radius: var(--radius, 8px); color: var(--text-primary); text-decoration: none; font-size: .78rem; }
+.portal-days a { display: grid; justify-items: center; flex: 0 0 auto; min-width: 58px; padding: .4rem .5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); text-decoration: none; font-size: .78rem; }
 .portal-days a strong { font-size: 1.1rem; }
 .portal-days a[aria-current] { border-color: var(--primary); background: var(--primary-subtle); font-weight: 600; }
 .portal-day { font-size: 1rem; margin: 1rem 0 .75rem; }
@@ -2151,3 +2151,21 @@ div.dt-container .dt-paging .dt-paging-button.disabled .page-link { color: var(-
    above narrow it further. The public site's header had no limit of its own. */
 img.brand-logo { width: auto; height: auto; max-height: 56px; max-width: 220px; object-fit: contain; }
 .site-brand .brand-logo { display: block; max-height: 44px; max-width: 200px; }
+
+/* ------------------------------------------------------------------ get the app */
+.app-server {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem;
+  padding: .75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--surface-bg);
+}
+.app-server code, .app-link {
+  font-size: 1rem; font-weight: 600; color: var(--primary); word-break: break-all;
+}
+.app-download { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+.app-download [hidden], .topbar-app[hidden] { display: none !important; }
+.app-steps { margin: 0; padding-left: 1.2rem; color: var(--text-muted); }
+.app-steps li { margin-bottom: .25rem; }
+.topbar-app { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  .topbar-app-label { display: none; }
+}

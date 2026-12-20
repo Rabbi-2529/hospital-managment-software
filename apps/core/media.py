@@ -37,7 +37,11 @@ def _owner_slug(path):
 
 
 #: The system's own logo (the console's "System name & logo"): on the sign-in page, so open to all.
-PLATFORM_OPEN = "platform/branding/"
+#: The apps (the console's "Apps to download"): staff download them, and patients are sent the
+#: patient app's link. Nothing in an app is secret; every one asks for the server and a sign-in.
+PLATFORM_OPEN = ("platform/branding/", "platform/apps/")
+#: So a phone offers to install the Android app instead of only saving a file.
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")
 
 
 def may_have(request, path):

@@ -116,6 +116,41 @@ def server_error(request):
     return render(request, "errors/500.html", status=500)
 
 
+class GetAppView(DashboardMixin, TemplateView):
+    """The apps, for everybody signed in to a hospital: what the platform's owner has put up in
+    the console's Apps to download, and installing the site itself from the browser, which
+    needs nothing put up at all."""
+
+    template_name = "core/get_app.html"
+    page_title = _("Get the app")
+    page_subtitle = _("The hospital system on your phone or computer, with its own icon.")
+    active_menu = "get_app"
+
+    def get_context_data(self, **kwargs):
+        from django.urls import reverse
+
+        from apps.platform.models import AppDownload, AppKind
+
+        context = super().get_context_data(**kwargs)
+        offered = AppDownload.offered()
+        context["android"] = offered.get(AppKind.STAFF_ANDROID)
+        context["computers"] = [
+            (label, offered[kind])
+            for kind, label in (
+                (AppKind.STAFF_WINDOWS, "Windows"),
+                (AppKind.STAFF_MAC, "macOS"),
+                (AppKind.STAFF_LINUX, "Linux"),
+            )
+            if kind in offered
+        ]
+        context["patient_android"] = offered.get(AppKind.PATIENT_ANDROID)
+        context["server"] = self.request.build_absolute_uri("/").rstrip("/")
+        tenant = getattr(self.request, "tenant", None)
+        if tenant is not None:
+            context["portal"] = self.request.build_absolute_uri(reverse("portal:home", args=[tenant.slug]))
+        return context
+
+
 class GuideView(DashboardMixin, TemplateView):
     """How to run the system, for everybody signed in, written for the hospital's administrator.
 

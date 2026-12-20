@@ -258,10 +258,10 @@ class TestNavigation:
     def test_the_menu_only_shows_what_the_user_may_open(self, user_a, grant):
         from apps.core.navigation import build_menu
 
-        # The dashboard and the Help & guide are for everyone; nothing else without a permission.
+        # The dashboard, the Help & guide and Get the app are for everyone; nothing else without a permission.
         assert all(
-            section.get("key") in {"dashboard", "guide"} for section in build_menu(user_a)
-        ), "a member of staff with no permissions should see nothing but the dashboard and the guide"
+            section.get("key") in {"dashboard", "guide", "get_app"} for section in build_menu(user_a)
+        ), "a member of staff with no permissions should see nothing but the dashboard, guide and apps"
         grant(user_a, "accounts.view_user")
         labels = [child["key"] for section in build_menu(user_a) for child in section.get("children", [])]
         assert "users" in labels

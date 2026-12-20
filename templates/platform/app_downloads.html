@@ -1,0 +1,32 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "What hospitals can download" %}</h2></div>
+  <div class="card-body">
+    <p class="muted">{% trans "Every hospital's admin and staff see these on their Get the app page. Upload a build, or give a link to one too big to upload here (desktop installers are usually 80 to 120 MB)." %}</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% trans "App" %}</th><th>{% trans "Offered" %}</th><th>{% trans "Version" %}</th><th>{% trans "Changed" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for app in apps %}
+          <tr>
+            <td><strong>{{ app.label }}</strong></td>
+            <td>
+              {% if app.row.file %}<span class="badge badge-success">{% trans "File" %}</span> {{ app.row.file.name|cut:"platform/apps/" }}{% if app.row.size_mb %} &middot; {{ app.row.size_mb }} MB{% endif %}
+              {% elif app.row.link %}<span class="badge badge-info">{% trans "Link" %}</span> <a href="{{ app.row.link }}" rel="noopener" target="_blank">{{ app.row.link|truncatechars:50 }}</a>
+              {% else %}<span class="muted">{% trans "Not offered yet" %}</span>{% endif %}
+            </td>
+            <td>{{ app.row.version|default:"" }}</td>
+            <td>{% if app.row %}{{ app.row.updated_at|date:"j M Y" }}{% endif %}</td>
+            <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'platform:app_edit' kind=app.kind %}">{% if app.row.url %}{% trans "Change" %}{% else %}{% trans "Add" %}{% endif %}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">{% trans "A file too big for the page can also be put in place on the server:" %} <code>manage.py app_downloads put staff_windows Hospital-Setup.exe --app-version 1.0</code></p>
+  </div>
+</div>
+{% endblock %}

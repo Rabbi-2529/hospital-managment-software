@@ -769,6 +769,38 @@
     months.value = total % 12;
   }
 
+  /* "Install the app" on the Get the app page: the browser offers it only when it can, and
+     only once the page has asked for it, so the button stays hidden until then. */
+  let installOffer = null;
+  function showInstall() {
+    const installed = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    document.querySelectorAll("[data-installed]").forEach(function (el) { el.hidden = !installed; });
+    document.querySelectorAll("[data-install-app]").forEach(function (button) {
+      button.hidden = installed || !installOffer;
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    installOffer = event;
+    showInstall();
+  });
+  window.addEventListener("appinstalled", function () {
+    installOffer = null;
+    showInstall();
+  });
+  function initInstall() {
+    showInstall();
+    document.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-install-app]");
+      if (!button || !installOffer) return;
+      installOffer.prompt();
+      installOffer.userChoice.finally(function () {
+        installOffer = null;
+        showInstall();
+      });
+    });
+  }
+
   function initServiceWorker() {
     const url = document.body.dataset.swUrl;
     if (!url || !("serviceWorker" in navigator)) return;
@@ -791,6 +823,7 @@
         });
     }
     initShell();
+    initInstall();
     initBranchSwitch();
     initPalette();
     initToasts();

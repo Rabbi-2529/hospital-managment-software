@@ -96,6 +96,13 @@ CONSOLE_MENU = [
                 "url": "platform:identity",
                 "perm": "platform.change_platformidentity",
             },
+            {
+                "label": "Apps to download",
+                "key": "platform_apps",
+                "icon": "bi-phone",
+                "url": "platform:apps",
+                "perm": "platform.change_appdownload",
+            },
         ],
     },
 ]
