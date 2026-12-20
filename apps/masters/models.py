@@ -1031,12 +1031,14 @@ class DocumentSeries(TenantOwnedModel):
         with tenant_context(tenant):
             series = None
             if branch is not None:
-                series = cls.objects.select_for_update().filter(branch=branch, key=key).first()
+                series = cls.objects.select_for_update(of=("self",)).filter(branch=branch, key=key).first()
             if series is None:
-                series = cls.objects.select_for_update().filter(branch__isnull=True, key=key).first()
+                series = (
+                    cls.objects.select_for_update(of=("self",)).filter(branch__isnull=True, key=key).first()
+                )
             if series is None:
                 created = cls.objects.create(tenant=tenant, branch=None, key=key, **cls.DEFAULTS.get(key, {}))
-                series = cls.objects.select_for_update().get(pk=created.pk)
+                series = cls.objects.select_for_update(of=("self",)).get(pk=created.pk)
             return series._take(today)
 
     def _take(self, today):

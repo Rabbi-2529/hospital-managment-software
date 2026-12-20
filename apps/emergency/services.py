@@ -278,7 +278,7 @@ def save_case(visit, *, actor=None, **fields):
     """Write or add to the case. After signing only the police part can change."""
     with tenant_context(visit.tenant):
         visit = _lock(visit)
-        case = MedicoLegalCase.objects.select_for_update().filter(visit=visit).first()
+        case = MedicoLegalCase.objects.select_for_update(of=("self",)).filter(visit=visit).first()
         if case is None:
             case = MedicoLegalCase(tenant=visit.tenant, visit=visit)
         allowed = MedicoLegalCase.POLICE
@@ -303,7 +303,7 @@ def save_case(visit, *, actor=None, **fields):
 @transaction.atomic
 def sign_case(case, *, doctor, actor=None):
     with tenant_context(case.tenant):
-        case = MedicoLegalCase.objects.select_for_update().get(pk=case.pk)
+        case = MedicoLegalCase.objects.select_for_update(of=("self",)).get(pk=case.pk)
         if case.is_signed:
             raise EmergencyError(_("It is already signed."))
         if doctor is None:

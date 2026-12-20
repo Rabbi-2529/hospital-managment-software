@@ -72,7 +72,7 @@ def move(store, item, quantity, *, kind, unit_cost=None, department=None, refere
     if not quantity:
         raise InventoryError(_("Enter how many."))
     level, _made = ItemLevel.objects.get_or_create(tenant=store.tenant, store=store, item=item)
-    level = ItemLevel.objects.select_for_update().get(pk=level.pk)
+    level = ItemLevel.objects.select_for_update(of=("self",)).get(pk=level.pk)
     if level.quantity + quantity < 0:
         raise InventoryError(
             _("Only %(left)d of %(item)s in %(store)s.")
@@ -175,7 +175,7 @@ def receive(store, lines, *, supplier=None, challan_no="", note="", actor=None):
 
 
 def _lock(requisition):
-    return Requisition.objects.select_for_update().get(pk=requisition.pk)
+    return Requisition.objects.select_for_update(of=("self",)).get(pk=requisition.pk)
 
 
 @transaction.atomic
@@ -364,7 +364,7 @@ def start_count(store, *, category=None, note="", actor=None):
 
 
 def _open_count(count):
-    count = StockCount.objects.select_for_update().get(pk=count.pk)
+    count = StockCount.objects.select_for_update(of=("self",)).get(pk=count.pk)
     if count.status != CountStatus.OPEN:
         raise InventoryError(_("That count is closed."))
     return count

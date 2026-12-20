@@ -173,7 +173,7 @@ def why_not_today(donor, *, weight, haemoglobin, on=None):
 @transaction.atomic
 def take_donation(donor, *, branch, weight, haemoglobin, actor=None, **details):
     with tenant_context(donor.tenant):
-        donor = Donor.objects.select_for_update().get(pk=donor.pk)
+        donor = Donor.objects.select_for_update(of=("self",)).get(pk=donor.pk)
         taken_at = details.setdefault("taken_at", timezone.now())
         if taken_at > timezone.now():
             raise BloodBankError(_("That is in the future."))
@@ -207,7 +207,9 @@ def take_donation(donor, *, branch, weight, haemoglobin, actor=None, **details):
 
 
 def _lock_donation(donation):
-    return Donation.objects.select_for_update().select_related("donor", "branch").get(pk=donation.pk)
+    return (
+        Donation.objects.select_for_update(of=("self",)).select_related("donor", "branch").get(pk=donation.pk)
+    )
 
 
 @transaction.atomic
@@ -334,7 +336,7 @@ def receive_unit(unit, *, branch, actor=None):
 
 
 def _lock_unit(unit):
-    return BloodUnit.objects.select_for_update().select_related("component").get(pk=unit.pk)
+    return BloodUnit.objects.select_for_update(of=("self",)).select_related("component").get(pk=unit.pk)
 
 
 @transaction.atomic
@@ -447,7 +449,11 @@ def ask(*, patient, branch, component, units, reason, actor=None, admission=None
 
 
 def _lock_request(request):
-    row = BloodRequest.objects.select_for_update().select_related("component", "patient").get(pk=request.pk)
+    row = (
+        BloodRequest.objects.select_for_update(of=("self",))
+        .select_related("component", "patient")
+        .get(pk=request.pk)
+    )
     if row.status != RequestStatus.WAITING:
         raise BloodBankError(_("That request is closed."))
     return row
@@ -627,7 +633,7 @@ def bring_back(issue, *, reason, kept_cold=False, actor=None):
     if not _text(reason):
         raise BloodBankError(_("Say why."))
     with tenant_context(issue.tenant):
-        issue = BloodIssue.objects.select_for_update().select_related("request").get(pk=issue.pk)
+        issue = BloodIssue.objects.select_for_update(of=("self",)).select_related("request").get(pk=issue.pk)
         if issue.returned_at:
             raise BloodBankError(_("It was brought back already."))
         if issue.reaction_at:
@@ -659,7 +665,7 @@ def report_reaction(issue, *, reaction, actor=None):
     if not _text(reaction):
         raise BloodBankError(_("Write what happened."))
     with tenant_context(issue.tenant):
-        issue = BloodIssue.objects.select_for_update().get(pk=issue.pk)
+        issue = BloodIssue.objects.select_for_update(of=("self",)).get(pk=issue.pk)
         if issue.returned_at:
             raise BloodBankError(_("That unit was brought back unused."))
         issue.reaction, issue.reaction_at = _text(reaction, 250), timezone.now()

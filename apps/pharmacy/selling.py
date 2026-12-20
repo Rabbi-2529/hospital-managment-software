@@ -92,7 +92,7 @@ def sell(
     tenant = store.tenant
     with tenant_context(tenant):
         if customer is not None:
-            customer = Customer.objects.select_for_update().get(pk=customer.pk)
+            customer = Customer.objects.select_for_update(of=("self",)).get(pk=customer.pk)
             if not customer.is_active:
                 raise PharmacyError(_("%(name)s's account is closed.") % {"name": customer.name})
             customer_name = customer_name or customer.name
@@ -257,7 +257,7 @@ def _leave_on_account(sale, customer, due):
 
 
 def _close_quotation(quotation, sale):
-    quotation = Quotation.objects.select_for_update().get(pk=quotation.pk)
+    quotation = Quotation.objects.select_for_update(of=("self",)).get(pk=quotation.pk)
     if quotation.sale_id:
         raise PharmacyError(_("Quotation %(number)s was sold already.") % {"number": quotation.number})
     if quotation.is_expired:
@@ -498,7 +498,7 @@ def take_back(sale, lines, *, reason, mode=None, actor=None):
 
 def _back_to_customer(sale, back, value, earlier):
     """What comes back off a customer's sale: their account first, points as points."""
-    customer = Customer.objects.select_for_update().get(pk=sale.customer_id)
+    customer = Customer.objects.select_for_update(of=("self",)).get(pk=sale.customer_id)
     if sale.due:
         back.to_account = min(value, money(sale.due - sum(r.to_account for r in earlier)))
     if sale.total:

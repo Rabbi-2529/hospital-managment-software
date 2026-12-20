@@ -185,7 +185,7 @@ def keep_counts(count, counted):
 @transaction.atomic
 def post_count(count, *, actor=None):
     """Move each counted batch by what was found or missing. Lines nobody counted stay as they are."""
-    count = StockCount.objects.select_for_update().get(pk=count.pk)
+    count = StockCount.objects.select_for_update(of=("self",)).get(pk=count.pk)
     if count.status != CountStatus.COUNTING:
         raise PharmacyError(_("That count is closed."))
     lines = [line for line in count.lines.select_related("batch") if line.counted is not None]
@@ -262,7 +262,7 @@ def ask(*, wanted_at, asked_of, lines, note="", actor=None):
 
 
 def _open(request):
-    request = TransferRequest.objects.select_for_update().get(pk=request.pk)
+    request = TransferRequest.objects.select_for_update(of=("self",)).get(pk=request.pk)
     if request.status != RequestStatus.OPEN:
         raise PharmacyError(_("%(number)s has been answered already.") % {"number": request.number})
     return request

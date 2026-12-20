@@ -163,7 +163,7 @@ WRONG_CODE = _("That code is wrong, or too old. Ask for a new one.")
 def _use_code(token, code, purpose):
     with transaction.atomic():
         row = (
-            PortalCode.objects.select_for_update()
+            PortalCode.objects.select_for_update(of=("self",))
             .filter(token=token, purpose=purpose, used_at__isnull=True, expires_at__gt=timezone.now())
             .first()
         )

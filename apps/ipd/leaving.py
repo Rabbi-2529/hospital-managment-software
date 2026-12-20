@@ -164,7 +164,7 @@ def sign_summary(admission, *, doctor, actor=None):
     if doctor is None:
         raise IpdError(_("Only a doctor can sign a discharge summary."))
     with tenant_context(admission.tenant):
-        summary = DischargeSummary.objects.select_for_update().filter(admission=admission).first()
+        summary = DischargeSummary.objects.select_for_update(of=("self",)).filter(admission=admission).first()
         if summary is None:
             raise IpdError(_("Write the summary before signing it."))
         if summary.is_signed:

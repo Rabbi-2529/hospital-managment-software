@@ -506,7 +506,7 @@ def _closed(employee, day):
 def settle_overtime(row, *, minutes, actor=None):
     """Agree to pay for some of it, all of it or none of it."""
     with tenant_context(row.tenant):
-        row = Attendance.objects.select_for_update().select_related("employee").get(pk=row.pk)
+        row = Attendance.objects.select_for_update(of=("self",)).select_related("employee").get(pk=row.pk)
         refuse_own(row.employee, actor)
         _refuse_closed(row.employee, row.on_date)
         if not 0 <= minutes <= row.extra_minutes:

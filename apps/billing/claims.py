@@ -30,7 +30,7 @@ from .models import (
 
 
 def _lock(claim):
-    return Claim.objects.select_for_update().get(pk=claim.pk)
+    return Claim.objects.select_for_update(of=("self",)).get(pk=claim.pk)
 
 
 def _log(claim, note="", actor=None):
@@ -293,7 +293,9 @@ def settle(payer, amounts, *, mode, reference="", received_on=None, note="", act
             note=(note or "").strip()[:200],
             entered_by=actor,
         )
-        claims = {c.pk: c for c in Claim.objects.select_for_update().filter(payer=payer, pk__in=amounts)}
+        claims = {
+            c.pk: c for c in Claim.objects.select_for_update(of=("self",)).filter(payer=payer, pk__in=amounts)
+        }
         for pk, amount in amounts.items():
             claim = claims.get(pk)
             if claim is None or claim.status not in (ClaimStatus.SUBMITTED, ClaimStatus.QUERIED):

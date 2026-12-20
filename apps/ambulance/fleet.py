@@ -122,7 +122,7 @@ def _check_plan(trip):
 
 
 def _lock(trip):
-    return Trip.objects.select_for_update().get(pk=trip.pk)
+    return Trip.objects.select_for_update(of=("self",)).get(pk=trip.pk)
 
 
 @transaction.atomic
@@ -131,7 +131,7 @@ def send(trip, *, ambulance, driver, km_out=None, attendant="", actor=None):
         trip = _lock(trip)
         if trip.status != TripStatus.BOOKED:
             raise FleetError(_("That trip has already left, or was cancelled."))
-        ambulance = Ambulance.objects.select_for_update().get(pk=ambulance.pk)
+        ambulance = Ambulance.objects.select_for_update(of=("self",)).get(pk=ambulance.pk)
         now = timezone.now()
         stopped = why_not(ambulance, start=now, minutes=trip.minutes, trip=trip)
         if stopped:
@@ -188,7 +188,7 @@ def finish(trip, *, km_in, waiting_minutes=0, charge=None, charge_note="", patie
         km, waiting = km_in - trip.km_out, waiting_minutes or 0
         if km > LONGEST_TRIP_KM:
             raise FleetError(_("That is %(km)s km. Check the odometer.") % {"km": km})
-        ambulance = Ambulance.objects.select_for_update().get(pk=trip.ambulance_id)
+        ambulance = Ambulance.objects.select_for_update(of=("self",)).get(pk=trip.ambulance_id)
         expected = work_out(ambulance, km, waiting)
         if charge is not None and money(charge) != expected and not _text(charge_note):
             raise FleetError(
@@ -236,7 +236,7 @@ def cancel(trip, *, reason, actor=None):
 @transaction.atomic
 def add_fuel(ambulance, *, odometer, filled_on, actor=None, **details):
     with tenant_context(ambulance.tenant):
-        ambulance = Ambulance.objects.select_for_update().get(pk=ambulance.pk)
+        ambulance = Ambulance.objects.select_for_update(of=("self",)).get(pk=ambulance.pk)
         if filled_on > timezone.localdate():
             raise FleetError(_("That is in the future."))
         before = ambulance.fuel.filter(filled_on__lte=filled_on).order_by("-odometer").first()
@@ -272,7 +272,7 @@ def off_the_road(ambulance, *, actor=None, **details):
 @transaction.atomic
 def back_on_the_road(ambulance, *, finished_on, done, cost=0, next_on=None, next_km=None):
     with tenant_context(ambulance.tenant):
-        row = ambulance.upkeep.select_for_update().filter(finished_on__isnull=True).first()
+        row = ambulance.upkeep.select_for_update(of=("self",)).filter(finished_on__isnull=True).first()
         if row is None:
             raise FleetError(_("It is not off the road."))
         if not row.started_on <= finished_on <= timezone.localdate():

@@ -55,7 +55,7 @@ def move(store, batch, quantity, *, kind, reference="", note="", actor=None):
     if not quantity:
         raise PharmacyError(_("Enter how many."))
     level, _made = StockLevel.objects.get_or_create(tenant=store.tenant, store=store, batch=batch)
-    level = StockLevel.objects.select_for_update().get(pk=level.pk)
+    level = StockLevel.objects.select_for_update(of=("self",)).get(pk=level.pk)
     if level.quantity + quantity < 0:
         raise PharmacyError(
             _("Only %(left)d of %(batch)s left in %(store)s.")
@@ -196,7 +196,7 @@ def recount(store, batch, *, counted, note="", actor=None):
     if not (note or "").strip():
         raise PharmacyError(_("Say why the count was different."))
     with tenant_context(store.tenant):
-        level = StockLevel.objects.select_for_update().filter(store=store, batch=batch).first()
+        level = StockLevel.objects.select_for_update(of=("self",)).filter(store=store, batch=batch).first()
         difference = counted - (level.quantity if level else 0)
         if not difference:
             raise PharmacyError(_("That is what the shelf already says."))

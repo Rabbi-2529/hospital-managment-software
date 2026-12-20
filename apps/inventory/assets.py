@@ -146,7 +146,7 @@ def register_asset(asset, *, actor=None):
 
 
 def _held(asset):
-    asset = Asset.objects.select_for_update().get(pk=asset.pk)
+    asset = Asset.objects.select_for_update(of=("self",)).get(pk=asset.pk)
     if asset.status == AssetStatus.GONE:
         raise InventoryError(_("That has been disposed of."))
     return asset
@@ -229,7 +229,7 @@ def finish_job(job, *, work_done, done_by_name, cost=0, next_due_on=None, actor=
         raise InventoryError(_("The next service has to be in the future."))
     with tenant_context(job.tenant):
         asset = _held(job.asset)
-        job = MaintenanceJob.objects.select_for_update().get(pk=job.pk)
+        job = MaintenanceJob.objects.select_for_update(of=("self",)).get(pk=job.pk)
         if job.done_at:
             raise InventoryError(_("That job is already finished."))
         job.done_at, job.closed_by = timezone.now(), actor

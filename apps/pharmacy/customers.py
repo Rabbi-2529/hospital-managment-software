@@ -74,7 +74,7 @@ def collect(customer, *, store, amount, mode, reference="", note="", actor=None)
     if mode.needs_reference and not reference:
         raise PharmacyError(_("%(mode)s needs a transaction number.") % {"mode": mode})
     with tenant_context(customer.tenant):
-        customer = Customer.objects.select_for_update().get(pk=customer.pk)
+        customer = Customer.objects.select_for_update(of=("self",)).get(pk=customer.pk)
         owed = customer.balance
         if amount > owed:
             raise PharmacyError(_("%(name)s owes %(owed)s.") % {"name": customer.name, "owed": owed})

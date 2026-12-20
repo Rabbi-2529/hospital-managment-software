@@ -46,7 +46,7 @@ SHARED_KEYS = ("lab:", "img:", "ot:", "otitem:", "rx:", "rxback:")
 
 
 def lock_bill(bill):
-    return Bill.objects.select_for_update().get(pk=bill.pk)
+    return Bill.objects.select_for_update(of=("self",)).get(pk=bill.pk)
 
 
 def _require_draft(bill):

@@ -90,7 +90,7 @@ def book(
         # The lock. Everything below counts rows this query covers, so holding it
         # until the insert is what makes the capacity check mean anything.
         list(
-            Appointment.objects.select_for_update()
+            Appointment.objects.select_for_update(of=("self",))
             .filter(doctor=doctor, start_at__date=day)
             .values_list("pk", flat=True)
         )
@@ -169,7 +169,7 @@ def reschedule(appointment, *, start_at, actor=None, reason=""):
     with tenant_context(appointment.tenant):
         day = timezone.localtime(start_at).date()
         list(
-            Appointment.objects.select_for_update()
+            Appointment.objects.select_for_update(of=("self",))
             .filter(doctor=appointment.doctor, start_at__date=day)
             .values_list("pk", flat=True)
         )
@@ -233,7 +233,7 @@ def check_in(appointment, *, actor=None):
     with tenant_context(appointment.tenant):
         day = appointment.day
         taken = (
-            Appointment.objects.select_for_update()
+            Appointment.objects.select_for_update(of=("self",))
             .filter(doctor=appointment.doctor, branch=appointment.branch, start_at__date=day)
             .aggregate(highest=Max("token_no"))["highest"]
             or 0

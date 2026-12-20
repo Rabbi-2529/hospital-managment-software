@@ -211,7 +211,7 @@ def refresh(token):
     tenant = _hospital_in(token, REFRESH)
     seen = digest(token)
     with tenant_context(tenant):
-        rows = ApiSession.objects.select_for_update()
+        rows = ApiSession.objects.select_for_update(of=("self",))
         session = rows.filter(digest=seen).first()
         if session is None:
             # Used before. Either the app lost our answer or somebody copied the token.

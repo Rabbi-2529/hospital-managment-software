@@ -149,7 +149,7 @@ def schedule(study, *, when, machine=None, actor=None):
             raise RadiologyError(_("That time has already passed."))
 
         if machine is not None:
-            machine = Machine.objects.select_for_update().get(pk=machine.pk)
+            machine = Machine.objects.select_for_update(of=("self",)).get(pk=machine.pk)
             if machine.modality_id != study.procedure.modality_id:
                 raise RadiologyError(
                     _("%(machine)s does not do %(modality)s.")

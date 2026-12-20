@@ -199,7 +199,7 @@ def book(surgery, *, theatre, starts_at, minutes=None, team=(), actor=None):
     the same hour find out about each other.
     """
     with tenant_context(surgery.tenant):
-        theatre = Theatre.objects.select_for_update().get(pk=theatre.pk)
+        theatre = Theatre.objects.select_for_update(of=("self",)).get(pk=theatre.pk)
         surgery = _lock(surgery)
         if surgery.status not in (SurgeryStatus.REQUESTED, SurgeryStatus.BOOKED):
             raise TheatreError(_("That operation is %(state)s.") % {"state": surgery.get_status_display()})
@@ -470,7 +470,7 @@ def put_item_back(item, *, quantity, actor=None):
 @transaction.atomic
 def save_note(surgery, *, actor=None, **fields):
     with tenant_context(surgery.tenant):
-        note = OperationNote.objects.select_for_update().filter(surgery=surgery).first()
+        note = OperationNote.objects.select_for_update(of=("self",)).filter(surgery=surgery).first()
         if note is None:
             raise TheatreError(_("The note is written after the operation."))
         if note.is_signed:
@@ -486,7 +486,7 @@ def save_note(surgery, *, actor=None, **fields):
 def sign_note(surgery, *, doctor, actor=None):
     """Lock it, and put the orders where the ward will see them."""
     with tenant_context(surgery.tenant):
-        note = OperationNote.objects.select_for_update().filter(surgery=surgery).first()
+        note = OperationNote.objects.select_for_update(of=("self",)).filter(surgery=surgery).first()
         if note is None:
             raise TheatreError(_("The note is written after the operation."))
         if note.is_signed:

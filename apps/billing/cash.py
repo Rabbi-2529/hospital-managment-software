@@ -65,7 +65,7 @@ def move_cash(shift, *, amount, reason, actor=None):
     if not (reason or "").strip():
         raise BillingError(_("Say what it is for."))
     with tenant_context(shift.tenant):
-        shift = CashShift.objects.select_for_update().get(pk=shift.pk)
+        shift = CashShift.objects.select_for_update(of=("self",)).get(pk=shift.pk)
         if not shift.is_open:
             raise BillingError(_("That counter is closed."))
         amount = money(amount)
@@ -137,7 +137,7 @@ def shift_figures(shift):
 def close_shift(shift, *, counted, note="", handed_to="", actor=None):
     """Count the drawer. A difference is allowed; a difference without a reason is not."""
     with tenant_context(shift.tenant):
-        shift = CashShift.objects.select_for_update().get(pk=shift.pk)
+        shift = CashShift.objects.select_for_update(of=("self",)).get(pk=shift.pk)
         if not shift.is_open:
             raise BillingError(_("That counter is already closed."))
         shift.closed_at = timezone.now()
@@ -158,7 +158,7 @@ def close_shift(shift, *, counted, note="", handed_to="", actor=None):
 def check_shift(shift, *, actor):
     """Somebody else has looked at the count and has the money."""
     with tenant_context(shift.tenant):
-        shift = CashShift.objects.select_for_update().get(pk=shift.pk)
+        shift = CashShift.objects.select_for_update(of=("self",)).get(pk=shift.pk)
         if shift.is_open or shift.checked_at:
             raise BillingError(_("That counter is still open, or was checked already."))
         if shift.user_id == actor.pk:
@@ -388,7 +388,7 @@ def ask_refund(*, bill=None, deposit=None, amount, reason, actor=None):
         if bill is not None:
             bill = ledger.refresh(ledger.lock_bill(bill))
         else:
-            deposit = Receipt.objects.select_for_update().get(pk=deposit.pk)
+            deposit = Receipt.objects.select_for_update(of=("self",)).get(pk=deposit.pk)
         amount, most = money(amount), refundable(bill=bill, deposit=deposit)
         if amount <= 0 or amount > most:
             raise BillingError(_("No more than %(most)s can go back.") % {"most": max(most, money(0))})
@@ -410,7 +410,7 @@ def ask_refund(*, bill=None, deposit=None, amount, reason, actor=None):
 @transaction.atomic
 def decide_refund(refund, *, approve, note="", actor):
     with tenant_context(refund.tenant):
-        refund = Refund.objects.select_for_update().get(pk=refund.pk)
+        refund = Refund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
         if refund.status != RefundStatus.ASKED:
             raise BillingError(_("That has already been decided."))
         if refund.asked_by_id == actor.pk:
@@ -428,7 +428,7 @@ def decide_refund(refund, *, approve, note="", actor):
 def pay_refund(refund, *, mode, reference="", paid_to="", actor=None):
     """Hand the money over. It comes out of the drawer of whoever pays it."""
     with tenant_context(refund.tenant):
-        refund = Refund.objects.select_for_update().get(pk=refund.pk)
+        refund = Refund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
         if refund.status != RefundStatus.APPROVED:
             raise BillingError(_("That refund has not been approved, or was paid already."))
         shift = _need_shift(actor)

@@ -116,7 +116,7 @@ def ask_for_loan(employee, *, kind, amount, instalment, first_month, reason, act
 
 
 def _lock_loan(loan, status):
-    loan = Loan.objects.select_for_update().get(pk=loan.pk)
+    loan = Loan.objects.select_for_update(of=("self",)).get(pk=loan.pk)
     if loan.status != status:
         raise HrError(_("That loan has moved on since this page was opened."))
     return loan
@@ -181,7 +181,7 @@ def repay(loan, *, amount, paid_on=None, note="", actor=None, payslip=None):
 
 
 def _lock_run(run, *statuses):
-    run = PayrollRun.objects.select_for_update().get(pk=run.pk)
+    run = PayrollRun.objects.select_for_update(of=("self",)).get(pk=run.pk)
     if run.status not in statuses:
         raise HrError(_("That payroll is %(state)s.") % {"state": run.get_status_display().lower()})
     return run

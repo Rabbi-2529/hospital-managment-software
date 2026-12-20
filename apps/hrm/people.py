@@ -309,7 +309,7 @@ def apply_for_leave(
     employee, *, leave_type, from_date, to_date=None, is_half_day=False, reason="", actor=None
 ):
     with tenant_context(employee.tenant):
-        employee = Employee.objects.select_for_update().get(pk=employee.pk)
+        employee = Employee.objects.select_for_update(of=("self",)).get(pk=employee.pk)
         to_date = from_date if is_half_day else to_date or from_date
         if to_date < from_date:
             raise HrError(_("It ends before it starts."))
@@ -414,7 +414,7 @@ def decide_leave(application, *, approve, note="", actor=None):
 @transaction.atomic
 def cancel_leave(application, *, reason="", actor=None):
     with tenant_context(application.tenant):
-        application = LeaveApplication.objects.select_for_update().get(pk=application.pk)
+        application = LeaveApplication.objects.select_for_update(of=("self",)).get(pk=application.pk)
         if application.status not in (LeaveStatus.ASKED, LeaveStatus.APPROVED):
             raise HrError(_("That leave is not standing."))
         if application.status == LeaveStatus.APPROVED:
