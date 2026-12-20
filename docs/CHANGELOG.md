@@ -12,6 +12,9 @@
   Apps section with a tile each for the web application, Android, iPhone and iPad, and Windows,
   macOS and Linux: each with its logo, name and a line on what it is. Downloads stay on the
   hospital's own Get the app page.
+- **Big app builds upload from the console:** nginx takes up to 400 MB on the Apps to download
+  page (30 MB everywhere else), so a desktop installer no longer stops with "413 Request Entity
+  Too Large". `install.sh` adds this to a server's existing nginx site on its next update.
 
 ## Get the app (2026-12-20)
 

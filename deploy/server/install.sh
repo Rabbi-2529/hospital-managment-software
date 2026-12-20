@@ -206,6 +206,38 @@ server {
 NGINX
     sudo ln -sfn "$site" /etc/nginx/sites-enabled/$SITE
 fi
+# Sites written before app builds could be uploaded in the console take 30 MB at most, too
+# little for a desktop installer. Give them the bigger limit for that one page, once.
+if ! sudo grep -q "location /platform/apps/" "$site"; then
+    echo "   Letting the console take app builds up to 400 MB"
+    block=$(mktemp)
+    cat > "$block" <<'BLOCK'
+    # App builds put up in the console (Settings -> Apps to download) are far bigger than any
+    # other upload: a desktop installer is 80 to 120 MB. Only this page takes them.
+    location /platform/apps/ {
+        client_max_body_size 400m;
+        proxy_pass http://hms_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+        proxy_redirect off;
+    }
+
+BLOCK
+    sudo cp "$site" "/var/backups/hms/nginx-$SITE-$(date +%Y%m%d-%H%M%S)"
+    sudo awk -v f="$block" 'BEGIN { while ((getline l < f) > 0) b = b l "\n" }
+        /^    location \/ \{/ && !done { printf "%s", b; done = 1 } { print }' "$site" > "$block.site"
+    if grep -q "location /platform/apps/" "$block.site" && sudo cp "$block.site" "$site" && sudo nginx -t -q 2>/dev/null; then
+        :
+    else
+        sudo cp "$(ls -1t /var/backups/hms/nginx-$SITE-* | head -1)" "$site"
+        echo "   Could not add it; the site is as it was. Uploads over 30 MB still need a link."
+    fi
+    rm -f "$block" "$block.site"
+fi
 sudo cp "$ROOT/app/deploy/logrotate/hms" /etc/logrotate.d/hms
 sudo nginx -t -q || stop "nginx does not accept the new site; nothing was reloaded. Send the message above."
 sudo systemctl reload nginx
