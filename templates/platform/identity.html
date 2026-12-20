@@ -1,0 +1,61 @@
+{% extends "platform/base.html" %}
+{% load i18n branding_tags %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Name and logo" %}</h2></div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          {% if field.name in "site_name site_short_name tagline" %}
+          <div class="form-row">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% for row in form.logo_rows %}
+          <div class="form-row">
+            <label for="{{ row.field.id_for_label }}">{{ row.field.label }}</label>
+            {% if row.current %}
+              <div class="identity-current">
+                <img src="{{ row.current.url }}" alt="">
+                <label class="form-check">{{ row.remove }} {{ row.remove.label }}</label>
+              </div>
+            {% endif %}
+            {{ row.field }}
+            {% if row.field.help_text %}<small class="muted">{{ row.field.help_text }}</small>{% endif %}
+            {% for error in row.field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "How it looks" %}</h2></div>
+    <div class="card-body">
+      <p class="muted">{% trans "Each hospital's own Branding still shows inside that hospital. This is what everyone sees before signing in, and what the console shows." %}</p>
+      <div class="identity-preview">
+        <div class="identity-preview-signin">
+          {% site_logo variant="light" css_class="brand-logo" %}
+          <strong>{{ brand.site_name }}</strong>
+          {% if brand.tagline %}<small class="muted">{{ brand.tagline }}</small>{% endif %}
+        </div>
+        <div class="identity-preview-menu">
+          {% site_logo variant="dark" css_class="brand-logo" %}
+          <span class="brand-text">{{ brand.short_name }}<small>{% trans "Platform console" %}</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

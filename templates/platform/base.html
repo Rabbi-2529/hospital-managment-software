@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n branding_tags %}
 {% comment %}
   The console's own shell. It does not reuse dashboard/base.html because that one is
   built around a hospital -- its sidebar, branding and subscription banner all assume a
@@ -12,20 +12,28 @@
 <div class="app-shell is-console">
   <aside class="app-sidebar">
     <div class="sidebar-brand">
-      <span class="brand-wordmark">HMS</span>
-      <span class="brand-text">{% trans "Platform console" %}<small>{% trans "Running the service" %}</small></span>
+      {% site_logo variant="dark" css_class="brand-logo" %}
+      <span class="brand-text">{{ brand.short_name }}<small>{% trans "Platform console" %}</small></span>
     </div>
 
     <nav class="sidebar-nav" aria-label="{% trans 'Console navigation' %}">
       {% for item in console_menu %}
-        {% if item.children %}
-          <div class="sidebar-section-label">{{ item.label }}</div>
-          {% for child in item.children %}
-            <a class="nav-item{% if child.is_active %} is-active{% endif %}" href="{{ child.resolved_url }}">{{ child.label }}</a>
-          {% endfor %}
-        {% else %}
-          <a class="nav-item{% if item.is_active %} is-active{% endif %}" href="{{ item.resolved_url }}">{{ item.label }}</a>
-        {% endif %}
+        <div class="nav-group">
+          {% if item.children %}
+            <div class="sidebar-section-label">{{ item.label }}</div>
+            {% for child in item.children %}
+              <a class="nav-item{% if child.is_active %} is-active{% endif %}" href="{{ child.resolved_url }}" title="{{ child.label }}"{% if child.is_active %} aria-current="page"{% endif %}>
+                <i class="bi {{ child.icon }} nav-icon" aria-hidden="true"></i>
+                <span class="nav-label">{{ child.label }}</span>
+              </a>
+            {% endfor %}
+          {% else %}
+            <a class="nav-item{% if item.is_active %} is-active{% endif %}" href="{{ item.resolved_url }}" title="{{ item.label }}"{% if item.is_active %} aria-current="page"{% endif %}>
+              <i class="bi {{ item.icon }} nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">{{ item.label }}</span>
+            </a>
+          {% endif %}
+        </div>
       {% endfor %}
     </nav>
   </aside>

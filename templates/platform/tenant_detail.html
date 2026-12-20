@@ -40,6 +40,9 @@
             <a class="btn btn-danger-ghost" href="{% url 'platform:tenant_suspend' tenant.pk %}">{% trans "Suspend" %}</a>
           {% endif %}
         {% endif %}
+        {% if perms.accounts.change_user %}
+          <a class="btn btn-ghost" href="{% url 'platform:tenant_password' tenant.pk %}">{% trans "Set a sign-in password" %}</a>
+        {% endif %}
         {% if perms.subscriptions.add_platforminvoice %}
           <a class="btn btn-ghost" href="{% url 'platform:tenant_invoice' tenant.pk %}">{% trans "New invoice" %}</a>
         {% endif %}

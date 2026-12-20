@@ -108,6 +108,24 @@ def get_theme_setting(tenant, create=True):
     return setting
 
 
+def platform_identity():
+    """The system's own name and logo, set in the console, for pages with no hospital."""
+    from apps.platform.models import PlatformIdentity
+
+    found = PlatformIdentity.current()
+    if found is None:
+        return FallbackIdentity(
+            site_name=getattr(settings, "PLATFORM_SITE_NAME", "Hospital Management System")
+        )
+    identity = FallbackIdentity(
+        site_name=found.site_name, site_short_name=found.site_short_name, tagline=found.tagline
+    )
+    identity.logo_light = found.logo or None
+    identity.logo_icon = found.logo or None
+    identity.logo_dark = found.logo_dark or found.logo or None
+    return identity
+
+
 def resolve_branding(tenant=None, user=None):
     """What the page should look like for this request.
 
@@ -118,9 +136,7 @@ def resolve_branding(tenant=None, user=None):
     setting = get_theme_setting(tenant)
 
     if identity is None:
-        identity = FallbackIdentity(
-            site_name=getattr(settings, "PLATFORM_SITE_NAME", "Hospital Management System")
-        )
+        identity = platform_identity()
 
     if setting is None:
         return Branding(

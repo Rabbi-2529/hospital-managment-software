@@ -12,10 +12,13 @@ Tenancy, deliberately mixed:
   at your patient records should be something you can audit.
 """
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import uploads
 from apps.core.models import TenantOwnedModel, TimeStampedModel
 
 
@@ -190,3 +193,53 @@ class ImpersonationSession(TenantOwnedModel):
     @property
     def duration(self):
         return (self.ended_at or timezone.now()) - self.started_at
+
+
+class PlatformIdentity(models.Model):
+    """The system's own name and logo: the sign-in page, the console, every page before a hospital
+    is known. One row; a hospital's own Branding still wins inside that hospital."""
+
+    CACHE_KEY = "platform:identity"
+
+    site_name = models.CharField(_("system name"), max_length=120, default="Hospital Management System")
+    site_short_name = models.CharField(
+        _("short name"), max_length=30, blank=True, help_text=_("For narrow places such as the menu.")
+    )
+    tagline = models.CharField(_("tagline"), max_length=160, blank=True)
+    logo = models.ImageField(
+        _("logo"),
+        upload_to="platform/branding/",
+        validators=[uploads.check_image],
+        blank=True,
+        help_text=_("Shown on the sign-in page. PNG, JPG or WebP, ideally wide, on a clear background."),
+    )
+    logo_dark = models.ImageField(
+        _("logo for dark backgrounds"),
+        upload_to="platform/branding/",
+        validators=[uploads.check_image],
+        blank=True,
+        help_text=_("Shown on the dark menu of the console. Leave empty to use the logo above."),
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = _("system name and logo")
+        verbose_name_plural = _("system name and logo")
+
+    def __str__(self):
+        return self.site_name
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        cache.delete(self.CACHE_KEY)
+
+    @classmethod
+    def current(cls):
+        found = cache.get(cls.CACHE_KEY)
+        if found is None:
+            found = cls.objects.order_by("pk").first() or False
+            cache.set(cls.CACHE_KEY, found, 300)
+        return found or None

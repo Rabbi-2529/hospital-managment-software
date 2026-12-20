@@ -6,6 +6,7 @@ app_name = "platform"
 
 urlpatterns = [
     path("", views.ConsoleHome.as_view(), name="home"),
+    path("system/", views.PlatformIdentityView.as_view(), name="identity"),
     path("licence/", views.LicenceView.as_view(), name="licence"),
     path("charts/", views.chart_data, name="chart_data"),
     # hospitals
@@ -18,6 +19,7 @@ urlpatterns = [
     path("hospitals/<int:pk>/reactivate/", views.TenantReactivateView.as_view(), name="tenant_reactivate"),
     path("hospitals/<int:pk>/plan/", views.TenantPlanView.as_view(), name="tenant_plan"),
     path("hospitals/<int:pk>/extend/", views.TenantExtendView.as_view(), name="tenant_extend"),
+    path("hospitals/<int:pk>/password/", views.TenantPasswordView.as_view(), name="tenant_password"),
     path("hospitals/<int:pk>/modules/", views.TenantFeaturesView.as_view(), name="tenant_features"),
     path("hospitals/<int:pk>/cancel/", views.tenant_cancel, name="tenant_cancel"),
     path("hospitals/<int:pk>/domains/", views.tenant_add_domain, name="tenant_add_domain"),

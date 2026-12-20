@@ -227,6 +227,8 @@ TENANCY_EXEMPT_MODELS = {
     # Platform-wide announcements, written by the platform team and shown to many
     # hospitals at once; targeting is an explicit M2M, not row ownership.
     "platform.Announcement",
+    # The system's own name and logo, shown before any hospital is known.
+    "platform.PlatformIdentity",
     # Signup and demo requests exist before any hospital does.
     "public.SignupRequest",
     "public.DemoRequest",

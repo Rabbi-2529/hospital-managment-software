@@ -7,25 +7,28 @@ permissions, and the console has no hospital.
 from django.urls import NoReverseMatch, reverse
 
 CONSOLE_MENU = [
-    {"label": "Overview", "key": "platform_home", "url": "platform:home"},
+    {"label": "Overview", "key": "platform_home", "icon": "bi-speedometer2", "url": "platform:home"},
     {
         "label": "Customers",
         "children": [
             {
                 "label": "Hospitals",
                 "key": "platform_tenants",
+                "icon": "bi-hospital",
                 "url": "platform:tenant_list",
                 "perm": "tenants.view_tenant",
             },
             {
                 "label": "Usage against plan",
                 "key": "platform_usage",
+                "icon": "bi-bar-chart-line",
                 "url": "platform:usage",
                 "perm": "tenants.view_tenant",
             },
             {
                 "label": "Signups & demos",
                 "key": "platform_signups",
+                "icon": "bi-person-plus",
                 "url": "platform:signup_list",
                 "perm": "public.view_signuprequest",
             },
@@ -37,12 +40,14 @@ CONSOLE_MENU = [
             {
                 "label": "Plans",
                 "key": "platform_plans",
+                "icon": "bi-tags",
                 "url": "platform:plan_list",
                 "perm": "subscriptions.view_plan",
             },
             {
                 "label": "Invoices",
                 "key": "platform_invoices",
+                "icon": "bi-receipt",
                 "url": "platform:invoice_list",
                 "perm": "subscriptions.view_platforminvoice",
             },
@@ -54,26 +59,42 @@ CONSOLE_MENU = [
             {
                 "label": "Support inbox",
                 "key": "platform_tickets",
+                "icon": "bi-life-preserver",
                 "url": "platform:ticket_list",
                 "perm": "platform.view_supportticket",
             },
             {
                 "label": "Announcements",
                 "key": "platform_announcements",
+                "icon": "bi-megaphone",
                 "url": "platform:announcement_list",
                 "perm": "platform.view_announcement",
             },
             {
                 "label": "View-as log",
                 "key": "platform_audit",
+                "icon": "bi-eye",
                 "url": "platform:impersonation_log",
                 "perm": "platform.view_impersonationsession",
             },
             {
                 "label": "Licence",
                 "key": "platform_licence",
+                "icon": "bi-key",
                 "url": "platform:licence",
                 "perm": "licensing.view_installedlicence",
+            },
+        ],
+    },
+    {
+        "label": "Settings",
+        "children": [
+            {
+                "label": "System name & logo",
+                "key": "platform_identity",
+                "icon": "bi-palette",
+                "url": "platform:identity",
+                "perm": "platform.change_platformidentity",
             },
         ],
     },

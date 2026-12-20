@@ -6,6 +6,7 @@ inside `bypass_tenant()`. Reads are wrapped at the point of the query; writes go
 why the change happened.
 """
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
@@ -42,7 +43,9 @@ from .forms import (
     InvoiceForm,
     PaymentForm,
     PlanForm,
+    PlatformIdentityForm,
     ReactivateForm,
+    SetPasswordForm,
     SuspendForm,
     TenantForm,
     TicketAssignForm,
@@ -50,7 +53,14 @@ from .forms import (
 )
 from .middleware import SESSION_LOG_KEY, SESSION_TENANT_KEY
 from .mixins import ConsoleBypassMixin, PlatformPermissionMixin, PlatformStaffMixin
-from .models import Announcement, ImpersonationSession, SupportTicket, TicketMessage, TicketStatus
+from .models import (
+    Announcement,
+    ImpersonationSession,
+    PlatformIdentity,
+    SupportTicket,
+    TicketMessage,
+    TicketStatus,
+)
 from .tables import PlatformDataTableView
 
 
@@ -227,6 +237,7 @@ class TenantCreateView(PlatformPermissionMixin, FormView):
                 name=data["name"],
                 slug=data["slug"],
                 admin_email=data["email"],
+                admin_password=data.get("admin_password") or None,
                 phone=data.get("phone", ""),
                 address=data.get("address", ""),
                 plan=data.get("plan"),
@@ -236,11 +247,13 @@ class TenantCreateView(PlatformPermissionMixin, FormView):
             form.add_error(None, str(exc))
             return self.form_invalid(form)
 
-        messages.success(
-            self.request,
-            _("%(name)s is ready. Send %(email)s a password-reset link to let them in.")
-            % {"name": tenant.name, "email": admin.email},
-        )
+        if data.get("admin_password"):
+            note = _("%(name)s is ready. Its administrator signs in as %(email)s with the password you set.")
+        else:
+            note = _(
+                "%(name)s is ready. Send %(email)s a password-reset link, or use Set a sign-in password."
+            )
+        messages.success(self.request, note % {"name": tenant.name, "email": admin.email})
         return redirect("platform:tenant_detail", pk=tenant.pk)
 
 
@@ -268,6 +281,7 @@ class _TenantActionView(PlatformPermissionMixin, FormView):
     permission_required = "tenants.change_tenant"
     template_name = "platform/tenant_action.html"
     action_title = ""
+    active_menu = "platform_tenants"
 
     def dispatch(self, request, *args, **kwargs):
         self.tenant = get_object_or_404(Tenant, pk=kwargs["pk"])
@@ -337,6 +351,29 @@ class TenantExtendView(_TenantActionView):
             note=form.cleaned_data.get("note", ""),
         )
         messages.success(self.request, _("Paid until %s.") % self.tenant.paid_until.strftime("%d %b %Y"))
+        return redirect(self.get_success_url())
+
+
+class TenantPasswordView(_TenantActionView):
+    """Set a hospital account's password, for when email cannot carry a reset link."""
+
+    form_class = SetPasswordForm
+    permission_required = "accounts.change_user"
+    action_title = "Set a sign-in password"
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "tenant": self.tenant}
+
+    def form_valid(self, form):
+        user = form.cleaned_data["user"]
+        with tenant_context(self.tenant):
+            user.set_password(form.cleaned_data["password"])
+            user.save(update_fields=["password"])
+        messages.success(
+            self.request,
+            _("%(email)s can now sign in with the new password. Tell them yourself; nothing was sent.")
+            % {"email": user.email},
+        )
         return redirect(self.get_success_url())
 
 
@@ -962,3 +999,25 @@ class LicenceView(PlatformPermissionMixin, FormView):
             % {"name": licence.licensee, "date": licence.expires.strftime("%d %b %Y")},
         )
         return redirect("platform:licence")
+
+
+class PlatformIdentityView(PlatformPermissionMixin, UpdateView):
+    """The system's own name and logo, on the sign-in page and the console."""
+
+    template_name = "platform/identity.html"
+    permission_required = "platform.change_platformidentity"
+    form_class = PlatformIdentityForm
+    page_title = "System name & logo"
+    active_menu = "platform_identity"
+    success_url = reverse_lazy("platform:identity")
+
+    def get_object(self, queryset=None):
+        return PlatformIdentity.objects.order_by("pk").first() or PlatformIdentity(
+            site_name=getattr(settings, "PLATFORM_SITE_NAME", "Hospital Management System")
+        )
+
+    def form_valid(self, form):
+        form.instance.updated_by = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, _("Saved. The sign-in page and this console now use it."))
+        return response

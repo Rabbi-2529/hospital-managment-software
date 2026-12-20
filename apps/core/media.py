@@ -36,7 +36,13 @@ def _owner_slug(path):
     return None, ""
 
 
+#: The system's own logo (the console's "System name & logo"): on the sign-in page, so open to all.
+PLATFORM_OPEN = "platform/branding/"
+
+
 def may_have(request, path):
+    if path.startswith(PLATFORM_OPEN):
+        return True
     slug, kind = _owner_slug(path)
     if slug is None:
         return False

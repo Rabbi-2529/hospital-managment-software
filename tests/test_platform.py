@@ -59,6 +59,7 @@ CONSOLE_PAGES = [
     "platform:usage",
     "platform:signup_list",
     "platform:licence",
+    "platform:identity",
 ]
 
 

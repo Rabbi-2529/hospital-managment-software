@@ -1,5 +1,17 @@
 # Changelog
 
+## Console: passwords, system name and logo, a clearer menu (2026-12-20)
+
+- **New hospital** takes the first administrator's password, and every hospital's page has
+  **Set a sign-in password** for any of its accounts, so nobody waits for a reset email on a
+  server whose email is not set up yet. Only platform staff with `accounts.change_user` see it.
+- **Settings -> System name & logo** in the console: the system's own name, short name, tagline
+  and logo (and one for dark backgrounds). The sign-in page, the console and every page before a
+  hospital is known use them; inside a hospital its own Branding still wins. The logo is served
+  to everyone, since it is on the sign-in page.
+- The console's menu has icons, like the hospital menu, and keeps **Hospitals** highlighted on a
+  hospital's action pages.
+
 ## A server of our own: hms.iglweb.com (2026-12-20)
 
 - `deploy/server/hms-iglweb.sh` installs or updates the system on an Ubuntu 24.04 server that

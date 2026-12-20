@@ -7,6 +7,7 @@ no trail of who extended it or why.
 """
 
 from django import forms
+from django.contrib.auth import get_user_model, password_validation
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -14,7 +15,7 @@ from apps.subscriptions.features import MODULES, module_choices
 from apps.subscriptions.models import BillingPeriod, InvoiceStatus, PaymentMethod, Plan
 from apps.tenants.models import Tenant, TenantDomain
 
-from .models import Announcement, AnnouncementLevel, SupportTicket, TicketStatus
+from .models import Announcement, AnnouncementLevel, PlatformIdentity, SupportTicket, TicketStatus
 
 TEXT = {"class": "form-control"}
 SELECT = {"class": "form-select"}
@@ -111,6 +112,78 @@ class TenantForm(forms.ModelForm):
             # Changing a slug moves the media folder and breaks every stored file path.
             self.fields["slug"].disabled = True
             self.fields["slug"].help_text = _("Fixed once the hospital exists.")
+        else:
+            # The first administrator signs in with the contact email. A password set here lets
+            # them in at once; without one they need a reset link, which needs working email.
+            self.fields["admin_password"] = forms.CharField(
+                label=_("Administrator's password"),
+                required=False,
+                strip=False,
+                widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "new-password"}),
+                help_text=_(
+                    "For signing in with the contact email. Leave empty to send a reset link instead."
+                ),
+            )
+            self.fields["admin_password2"] = forms.CharField(
+                label=_("Password again"),
+                required=False,
+                strip=False,
+                widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "new-password"}),
+            )
+
+    def clean(self):
+        data = super().clean()
+        if "admin_password" in self.fields:
+            _check_passwords(self, data, "admin_password", "admin_password2")
+        return data
+
+
+def _check_passwords(form, data, first, second, user=None):
+    one, two = data.get(first), data.get(second)
+    if not one and not two:
+        return
+    if one != two:
+        form.add_error(second, _("The two passwords are not the same."))
+        return
+    try:
+        password_validation.validate_password(one, user)
+    except forms.ValidationError as error:
+        form.add_error(first, error)
+
+
+class _StaffChoice(forms.ModelChoiceField):
+    def label_from_instance(self, user):
+        return f"{user.full_name} ({user.email})" if user.full_name else user.email
+
+
+class SetPasswordForm(forms.Form):
+    """A hospital's sign-in password set from the console, for when email cannot send a reset link."""
+
+    user = _StaffChoice(label=_("Account"), queryset=None, widget=forms.Select(attrs=SELECT))
+    password = forms.CharField(
+        label=_("New password"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "new-password"}),
+        help_text=_("Tell it to the person yourself. They can change it under My profile."),
+    )
+    password2 = forms.CharField(
+        label=_("Password again"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "new-password"}),
+    )
+
+    def __init__(self, *args, tenant, **kwargs):
+        super().__init__(*args, **kwargs)
+        staff = get_user_model().objects.filter(tenant=tenant, is_active=True).order_by("email")
+        self.fields["user"].queryset = staff
+        first_admin = staff.filter(roles__name="Hospital Admin").order_by("date_joined", "pk").first()
+        if first_admin:
+            self.fields["user"].initial = first_admin.pk
+
+    def clean(self):
+        data = super().clean()
+        _check_passwords(self, data, "password", "password2", data.get("user"))
+        return data
 
 
 class SuspendForm(forms.Form):
@@ -397,3 +470,41 @@ class DomainForm(forms.ModelForm):
         if existing.exists():
             raise forms.ValidationError(_("Another hospital already uses that hostname."))
         return host
+
+
+class PlatformIdentityForm(forms.ModelForm):
+    LOGOS = ("logo", "logo_dark")
+
+    remove_logo = forms.BooleanField(label=_("Remove this logo"), required=False)
+    remove_logo_dark = forms.BooleanField(label=_("Remove this logo"), required=False)
+
+    class Meta:
+        model = PlatformIdentity
+        fields = ["site_name", "site_short_name", "tagline", "logo", "logo_dark"]
+        widgets = {
+            "logo": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+            "logo_dark": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)
+        for name in self.LOGOS:
+            self.fields[name].widget.attrs["class"] = "form-control"
+            self.fields[f"remove_{name}"].widget.attrs["class"] = "form-check-input"
+
+    def logo_rows(self):
+        """Each logo with its current picture and its remove box, for the template."""
+        return [
+            {"field": self[name], "remove": self[f"remove_{name}"], "current": getattr(self.instance, name)}
+            for name in self.LOGOS
+        ]
+
+    def save(self, commit=True):
+        identity = super().save(commit=False)
+        for name in self.LOGOS:
+            if self.cleaned_data.get(f"remove_{name}") and name not in self.files:
+                setattr(identity, name, None)
+        if commit:
+            identity.save()
+        return identity
