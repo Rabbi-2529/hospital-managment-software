@@ -108,3 +108,10 @@ def test_the_server_command_puts_a_big_installer_in_place(db, tmp_path, capsys):
         call_command("app_downloads", "put", "staff_android", str(wrong))
     call_command("app_downloads", "remove", "staff_windows")
     assert not AppDownload.objects.get(kind=AppKind.STAFF_WINDOWS).url
+
+
+def test_the_public_website_shows_the_apps_without_download_buttons(client, db):
+    AppDownload.objects.create(kind=AppKind.STAFF_ANDROID, link="https://example.com/hospital.apk")
+    page = client.get(reverse("public:home")).content.decode()
+    assert "bi-android2" in page and "Web application" in page and "Android app" in page
+    assert "example.com/hospital.apk" not in page and "Download" not in page

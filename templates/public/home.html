@@ -17,6 +17,14 @@
       <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
     </div>
     <p class="muted small">{% trans "No card needed. Your hospital is ready in a couple of minutes." %}</p>
+    <ul class="works-on" aria-label="{% trans 'Works on' %}">
+      <li class="works-on-label">{% trans "Works on" %}</li>
+      <li><i class="bi bi-globe2" aria-hidden="true"></i> {% trans "Web" %}</li>
+      <li><i class="bi bi-android2" aria-hidden="true"></i> Android</li>
+      <li><i class="bi bi-apple" aria-hidden="true"></i> iPhone &amp; iPad</li>
+      <li><i class="bi bi-windows" aria-hidden="true"></i> Windows</li>
+      <li><i class="bi bi-ubuntu" aria-hidden="true"></i> Linux</li>
+    </ul>
     <dl class="hero-stats">
       <div><dt>{{ modules|length }}</dt><dd>{% trans "Departments in one system" %}</dd></div>
       <div><dt>2</dt><dd>{% trans "Languages: English and Bangla" %}</dd></div>
@@ -60,9 +68,41 @@
   </div>
 </section>
 
+<section class="section" id="apps">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">03 / {% trans "Apps" %}</p>
+      <h2>{% trans "On every screen your staff use." %}</h2>
+    </div>
+    <p class="muted">{% trans "The same hospital, the same records and the same sign-in, in the browser, on Android, on iPhone and on the computer." %}</p>
+  </div>
+  <div class="app-grid">
+    <div class="app-tile">
+      <span class="app-tile-icon app-tile-web"><i class="bi bi-globe2" aria-hidden="true"></i></span>
+      <h3>{% trans "Web application" %}</h3>
+      <p class="muted">{% trans "Any browser, nothing to install. Add it to the home screen or the desktop and it opens like an app." %}</p>
+    </div>
+    <div class="app-tile">
+      <span class="app-tile-icon app-tile-android"><i class="bi bi-android2" aria-hidden="true"></i></span>
+      <h3>{% trans "Android app" %}</h3>
+      <p class="muted">{% trans "For staff and for patients, on Android phones and tablets." %}</p>
+    </div>
+    <div class="app-tile">
+      <span class="app-tile-icon"><i class="bi bi-apple" aria-hidden="true"></i></span>
+      <h3>iPhone &amp; iPad</h3>
+      <p class="muted">{% trans "Open the web app in Safari, then Share and Add to Home Screen: its own icon, full screen." %}</p>
+    </div>
+    <div class="app-tile">
+      <span class="app-tile-icon app-tile-trio"><i class="bi bi-windows" aria-hidden="true"></i><i class="bi bi-apple" aria-hidden="true"></i><i class="bi bi-ubuntu" aria-hidden="true"></i></span>
+      <h3>{% trans "Windows, macOS and Linux" %}</h3>
+      <p class="muted">{% trans "A desktop app in its own window, with printing as in the browser." %}</p>
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <div class="brand-band">
-    <p class="eyebrow">03 / {% trans "Your brand" %}</p>
+    <p class="eyebrow">04 / {% trans "Your brand" %}</p>
     <h2>{% trans "It looks like your hospital, not like our software" %}</h2>
     <p class="lead">
       {% trans "Your logo, your name and your colours drive every screen, every chart and every printed report. Change a palette and the whole system follows -- no developer, no wait." %}
@@ -74,7 +114,7 @@
 <section class="section">
   <div class="section-head">
     <div>
-      <p class="eyebrow">04 / {% trans "Pricing" %}</p>
+      <p class="eyebrow">05 / {% trans "Pricing" %}</p>
       <h2>{% trans "Simple plans" %}</h2>
     </div>
     <p><a class="site-more" href="{% url 'public:pricing' %}">{% trans "Compare every plan" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>

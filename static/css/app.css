@@ -604,6 +604,8 @@ table.dataTable > thead > tr > th.dt-orderable-desc:hover { background: var(--bo
   --site-line-strong: rgba(255, 255, 255, .16);
   --site-text: rgb(250, 250, 250);
   --site-muted: rgb(161, 161, 170);
+  --android-green: rgb(61, 220, 132);
+  --web-blue: rgb(56, 189, 248);
   /* The accent is the platform's palette (console -> System name and logo -> Colours). */
   --site-accent: var(--primary);
   --site-accent-hover: var(--primary-hover);
@@ -751,6 +753,35 @@ table.dataTable > thead > tr > th.dt-orderable-desc:hover { background: var(--bo
 .brand-band .lead { max-width: 44rem; margin: 0; }
 .cta-band { text-align: center; }
 .cta-band .hero-actions { justify-content: center; margin: 2rem 0 0; }
+
+/* Where it runs: a row of platform logos under the hero buttons, and a tile per app. */
+.works-on {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem;
+  list-style: none; padding: 0; margin: 1.75rem 0 0; color: var(--site-text); font-weight: 500;
+}
+.works-on li { display: inline-flex; align-items: center; gap: .45rem; }
+.works-on .bi { font-size: 1.2rem; color: var(--site-accent-soft); }
+.works-on-label {
+  font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--site-muted);
+}
+.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.app-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .6rem;
+  padding: 1.75rem; border-radius: 1.25rem;
+  background: var(--site-panel); border: 1px solid var(--site-line);
+}
+.app-tile h3 { margin: .4rem 0 0; }
+.app-tile p { margin: 0 0 .5rem; font-size: .93rem; line-height: 1.6; }
+.app-tile-icon {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  min-width: 3.25rem; height: 3.25rem; padding: 0 .8rem; border-radius: 1rem;
+  font-size: 1.6rem; color: var(--site-text);
+  background: color-mix(in srgb, var(--site-accent) 28%, var(--site-panel-2));
+}
+/* Android's own green and the web's blue: the platforms' marks, not the site's colour. */
+.app-tile-android { color: var(--android-green); background: color-mix(in srgb, var(--android-green) 16%, var(--site-panel-2)); }
+.app-tile-web { color: var(--web-blue); background: color-mix(in srgb, var(--web-blue) 16%, var(--site-panel-2)); }
+.app-tile-trio { font-size: 1.25rem; }
 
 .tick-list { list-style: none; padding: 0; display: grid; gap: .75rem; }
 .tick-list li { padding-left: 1.6rem; position: relative; color: var(--text-muted); }

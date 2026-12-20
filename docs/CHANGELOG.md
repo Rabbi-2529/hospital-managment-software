@@ -8,6 +8,10 @@
   that belongs to no hospital: the console, the sign-in page and the public website. Each server
   chooses its own; each hospital keeps its own colours. New palette: **Studio Violet**, the
   default.
+- **Apps on the website:** a "Works on" row of platform logos under the main buttons, and an
+  Apps section with a tile each for the web application, Android, iPhone and iPad, and Windows,
+  macOS and Linux: each with its logo, name and a line on what it is. Downloads stay on the
+  hospital's own Get the app page.
 
 ## Get the app (2026-12-20)
 
