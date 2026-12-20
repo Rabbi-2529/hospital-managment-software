@@ -220,7 +220,12 @@ fi
 say "Checking it answers"
 sleep 3
 if curl -fsS -o /dev/null -H "Host: $DOMAIN" -H "X-Forwarded-Proto: https" "http://127.0.0.1:$PORT/healthz"; then
-    echo "   The system is up at https://$DOMAIN"
+    if sudo test -d "/etc/letsencrypt/live/$DOMAIN"; then
+        echo "   The system is up at https://$DOMAIN"
+    else
+        echo "   The system is up at http://$DOMAIN, but has no HTTPS certificate yet (see above)."
+        echo "   Until it has one, https://$DOMAIN may show another site on this server."
+    fi
 else
     echo "   It did not answer yet. Look at: sudo journalctl -u hms-web -n 50"
 fi
