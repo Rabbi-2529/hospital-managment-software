@@ -69,6 +69,12 @@ CONSOLE_MENU = [
                 "url": "platform:impersonation_log",
                 "perm": "platform.view_impersonationsession",
             },
+            {
+                "label": "Licence",
+                "key": "platform_licence",
+                "url": "platform:licence",
+                "perm": "licensing.view_installedlicence",
+            },
         ],
     },
 ]

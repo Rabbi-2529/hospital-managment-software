@@ -1,0 +1,6 @@
+node_modules/
+# Made by clients/tools/prepare.mjs from clients/shared/start.
+mobile/*/www/
+desktop/start/
+desktop/dist/
+builds/

@@ -148,6 +148,13 @@ class Branch(SoftDeleteMixin, TenantOwnedModel):
     def __str__(self):
         return self.name
 
+    def clean(self):
+        super().clean()
+        if self._state.adding:
+            from apps.licensing.state import validate_room
+
+            validate_room("branches")
+
     def save(self, *args, **kwargs):
         self.code = (self.code or "").strip().upper()
         super().save(*args, **kwargs)

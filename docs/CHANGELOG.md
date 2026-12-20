@@ -1,5 +1,55 @@
 # Changelog
 
+## A server of our own: hms.iglweb.com (2026-12-20)
+
+- `deploy/server/hms-iglweb.sh` installs or updates the system on an Ubuntu 24.04 server that
+  already runs other sites behind nginx: its own user, database (`hms_app`), Redis database (5),
+  port (8031) and nginx site, a Let's Encrypt certificate, and the licence key. It stops instead
+  of changing anything another site uses.
+- **Fixed:** on a systemd install, uploads were saved inside the code folder while nginx looked
+  for them in `/srv/hms/media`, so they never showed, and a new release would have lost them.
+  `MEDIA_ROOT` and `STATIC_ROOT` can now be set, and the script puts both outside the code.
+
+## Help & guide in the app (2026-12-20)
+
+- **Help & guide** in every hospital's menu (`/guide/`): ten chapters written for the hospital's
+  administrator, from first sign-in and setting up the hospital to a patient's visit, money,
+  pharmacy, payroll, reports, the apps and what to do when something is not right. Each step
+  says where it is in the menu and links there when the reader may open it. English and Bangla;
+  prints cleanly. The content is `apps/core/guide.py`.
+
+## Licence keys (2026-12-20)
+
+- **Every copy needs a licence key** (`apps/licensing`). Keys are signed (Ed25519) by the vendor
+  and checked offline against `apps/licensing/vendor.pub`. A key carries the licensee, expiry,
+  modules, and limits on hospitals, branches and staff accounts.
+- **Without a key in force the copy is read-only**, through the same doors as an expired
+  subscription: pages, the API and the portal. Records always open and print. After expiry a
+  key keeps working for `LICENCE_GRACE_DAYS` (14) with a warning.
+- Modules outside the key are gone for every hospital; adding past a limit is refused with a
+  reason. Creating a hospital needs a key in force.
+- Console page **Operations → Licence**: what is in force, used against allowed, install a key,
+  keys installed before. Commands: `licence_keypair`, `issue_licence`, `install_licence`.
+- **Upgrading a running copy:** it becomes read-only until a key is installed. Issue one and set
+  `LICENCE_KEY` (or run `install_licence`) as part of the upgrade, or set `LICENCE_REQUIRED=false`.
+- Development and tests run without a licence (`LICENCE_REQUIRED` off).
+
+## Apps for phones and computers (2026-12-20)
+
+- **Installable from the browser.** Two manifests and icons: the staff app (scope `/`) and the
+  patient app (the portal, scope `/portal/`). A service worker keeps the stylesheet, scripts,
+  icons and a "no connection" page; it never keeps a page or an answer from the server.
+- **Android and iPhone** (`clients/mobile`, Capacitor 7): *Hospital* for staff and *My Hospital*
+  for patients. A first page finds and remembers the server (`/.well-known/hms-app.json`);
+  Print, downloads into Downloads, the back button, the camera and a hospital network's own
+  `http://` server work. English and Bangla.
+- **Desktop** (`clients/desktop`, Electron): *Hospital* for Windows, macOS and Linux, with
+  printing, the camera, a window per receipt, and outside links in the computer's browser.
+- **Builds on GitHub** for all of them (`.github/workflows/apps.yml`), unsigned.
+- **Use another server** on the sign-in page, shown only inside the apps.
+- Not done: store signing and listings, push notifications, saving a CSV on an iPhone.
+  Capacitor 7 because this computer has Node 20; Capacitor 9 needs Node 24.
+
 ## Nightly jobs on the scheduler (2026-12-19)
 
 - Celery beat now runs the inpatient charges (00:15), closes leavers' sign-ins (00:20) and puts

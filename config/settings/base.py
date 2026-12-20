@@ -48,6 +48,7 @@ LOCAL_APPS = [
     "apps.branding",
     "apps.accounts",
     "apps.platform",
+    "apps.licensing",
     "apps.public",
     "apps.masters",
     "apps.catalog",
@@ -193,6 +194,12 @@ CSP_EXTRA_SOURCES = env.list("CSP_EXTRA_SOURCES", default=[])
 #: catalogue is on file. A plan's own `trial_days` wins whenever there is one.
 SIGNUP_TRIAL_DAYS = env.int("SIGNUP_TRIAL_DAYS", default=14)
 
+# Licence keys (apps/licensing). Every copy needs one in force to record anything; a key
+# is installed from the console (Licence) or given here. LICENCE_KEY wins over an installed one.
+LICENCE_REQUIRED = env.bool("LICENCE_REQUIRED", default=True)
+LICENCE_KEY = env.str("LICENCE_KEY", default="")
+LICENCE_GRACE_DAYS = env.int("LICENCE_GRACE_DAYS", default=14)
+
 #: How appointment reminders leave the building. Empty sends them the way every other message
 #: goes, through the gateways the hospital has set up, and says so on the reminder when there
 #: is none. Name a class with a `send(reminder)` method to do something else.
@@ -201,6 +208,8 @@ REMINDER_BACKEND = env("REMINDER_BACKEND", default="")
 TENANCY_EXEMPT_MODELS = {
     "tenants.Tenant",  # the tenant itself
     "accounts.User",  # carries the tenant FK; platform staff have none
+    # The copy's licence key: one for the whole installation, every hospital on it.
+    "licensing.InstalledLicence",
     # Records sign-in attempts for platform staff (no hospital) and for addresses that
     # match no user at all, so it cannot require a tenant. Hospital-facing views must
     # call LoginActivity.for_tenant(); tests/test_tenant_coverage.py enforces that.
@@ -246,10 +255,12 @@ FORMAT_MODULE_PATH = ["config.formats"]
 
 # --------------------------------------------------------------------------- static & media
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+# Outside the code on a server (/srv/hms/staticfiles), so a new release does not lose them.
+STATIC_ROOT = Path(env.str("STATIC_ROOT", default=str(BASE_DIR / "staticfiles")))
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# Uploads live outside the code too (/srv/hms/media, where nginx sends them from).
+MEDIA_ROOT = Path(env.str("MEDIA_ROOT", default=str(BASE_DIR / "media")))
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},

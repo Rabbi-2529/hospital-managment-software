@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HMS VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 17:00+0600\n"
+"POT-Creation-Date: 2026-12-20 11:02+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: bn\n"
@@ -123,7 +123,7 @@ msgid "Salaries"
 msgstr "বেতন"
 
 #: apps/accounting/chart.py:51 apps/billing/views.py:1223
-#: apps/core/navigation.py:604
+#: apps/core/navigation.py:610
 msgid "Doctors' commission"
 msgstr "ডাক্তারদের কমিশন"
 
@@ -261,7 +261,7 @@ msgstr "তারিখ"
 
 #: apps/accounting/forms.py:117 apps/accounting/reports.py:117
 #: apps/accounting/reports.py:149 apps/accounting/reports.py:193
-#: apps/accounting/reports.py:232 apps/core/navigation.py:949
+#: apps/accounting/reports.py:232 apps/core/navigation.py:955
 #: templates/accounting/chart.html:14 templates/accounting/entry.html:13
 #: templates/accounting/journal.html:16
 #: templates/accounting/journal_form.html:13
@@ -336,13 +336,13 @@ msgstr "মালিকানা স্বত্ব"
 #: apps/inventory/models.py:72 apps/inventory/models.py:94
 #: apps/inventory/models.py:115 apps/inventory/models.py:516
 #: apps/lab/models.py:68 apps/lab/models.py:102 apps/lab/models.py:178
-#: apps/lab/models.py:358 apps/masters/models.py:120 apps/masters/models.py:173
-#: apps/masters/models.py:211 apps/masters/models.py:235
-#: apps/masters/models.py:313 apps/masters/models.py:360
-#: apps/masters/models.py:412 apps/masters/models.py:546
-#: apps/masters/models.py:579 apps/masters/models.py:615
-#: apps/masters/models.py:647 apps/masters/models.py:673
-#: apps/masters/models.py:746 apps/masters/models.py:1116
+#: apps/lab/models.py:358 apps/masters/models.py:120 apps/masters/models.py:180
+#: apps/masters/models.py:218 apps/masters/models.py:242
+#: apps/masters/models.py:320 apps/masters/models.py:367
+#: apps/masters/models.py:419 apps/masters/models.py:553
+#: apps/masters/models.py:586 apps/masters/models.py:622
+#: apps/masters/models.py:654 apps/masters/models.py:680
+#: apps/masters/models.py:753 apps/masters/models.py:1123
 #: apps/pharmacy/models.py:93 apps/radiology/models.py:31
 #: apps/radiology/models.py:83 apps/staff/models.py:92
 msgid "code"
@@ -356,14 +356,14 @@ msgstr "কোড"
 #: apps/inventory/models.py:114 apps/inventory/models.py:515
 #: apps/ipd/models.py:688 apps/lab/models.py:67 apps/lab/models.py:101
 #: apps/lab/models.py:177 apps/lab/models.py:357 apps/masters/models.py:118
-#: apps/masters/models.py:172 apps/masters/models.py:210
-#: apps/masters/models.py:234 apps/masters/models.py:273
-#: apps/masters/models.py:312 apps/masters/models.py:331
-#: apps/masters/models.py:359 apps/masters/models.py:387
-#: apps/masters/models.py:411 apps/masters/models.py:487
-#: apps/masters/models.py:505 apps/masters/models.py:578
-#: apps/masters/models.py:614 apps/masters/models.py:646
-#: apps/masters/models.py:672 apps/masters/models.py:745
+#: apps/masters/models.py:179 apps/masters/models.py:217
+#: apps/masters/models.py:241 apps/masters/models.py:280
+#: apps/masters/models.py:319 apps/masters/models.py:338
+#: apps/masters/models.py:366 apps/masters/models.py:394
+#: apps/masters/models.py:418 apps/masters/models.py:494
+#: apps/masters/models.py:512 apps/masters/models.py:585
+#: apps/masters/models.py:621 apps/masters/models.py:653
+#: apps/masters/models.py:679 apps/masters/models.py:752
 #: apps/patients/models.py:264 apps/pharmacy/models.py:92
 #: apps/pharmacy/models.py:147 apps/pharmacy/models.py:857
 #: apps/pharmacy/models.py:966 apps/portal/models.py:88
@@ -378,9 +378,9 @@ msgstr "নাম"
 msgid "type"
 msgstr "ধরন"
 
-#: apps/accounting/models.py:56 apps/accounts/models.py:108
+#: apps/accounting/models.py:56 apps/accounts/models.py:118
 #: apps/billing/models.py:253 apps/billing/models.py:310 apps/ipd/models.py:337
-#: apps/lab/models.py:363 apps/masters/models.py:429 apps/staff/models.py:93
+#: apps/lab/models.py:363 apps/masters/models.py:436 apps/staff/models.py:93
 #: apps/subscriptions/models.py:56
 msgid "description"
 msgstr "বিবরণ"
@@ -394,16 +394,16 @@ msgstr "বিবরণ"
 #: apps/inventory/models.py:128 apps/inventory/models.py:534
 #: apps/ipd/models.py:690 apps/lab/models.py:74 apps/lab/models.py:139
 #: apps/lab/models.py:200 apps/lab/models.py:283 apps/lab/models.py:364
-#: apps/masters/models.py:136 apps/masters/models.py:186
-#: apps/masters/models.py:215 apps/masters/models.py:239
-#: apps/masters/models.py:314 apps/masters/models.py:335
-#: apps/masters/models.py:365 apps/masters/models.py:389
-#: apps/masters/models.py:430 apps/masters/models.py:458
-#: apps/masters/models.py:489 apps/masters/models.py:517
-#: apps/masters/models.py:555 apps/masters/models.py:586
-#: apps/masters/models.py:629 apps/masters/models.py:649
-#: apps/masters/models.py:686 apps/masters/models.py:750
-#: apps/masters/models.py:803 apps/masters/models.py:1174
+#: apps/masters/models.py:136 apps/masters/models.py:193
+#: apps/masters/models.py:222 apps/masters/models.py:246
+#: apps/masters/models.py:321 apps/masters/models.py:342
+#: apps/masters/models.py:372 apps/masters/models.py:396
+#: apps/masters/models.py:437 apps/masters/models.py:465
+#: apps/masters/models.py:496 apps/masters/models.py:524
+#: apps/masters/models.py:562 apps/masters/models.py:593
+#: apps/masters/models.py:636 apps/masters/models.py:656
+#: apps/masters/models.py:693 apps/masters/models.py:757
+#: apps/masters/models.py:810 apps/masters/models.py:1181
 #: apps/notifications/models.py:111 apps/pharmacy/models.py:131
 #: apps/pharmacy/models.py:155 apps/pharmacy/models.py:894
 #: apps/pharmacy/models.py:987 apps/portal/models.py:93
@@ -423,7 +423,7 @@ msgstr "হিসাব"
 #: apps/accounting/models.py:197 apps/ambulance/models.py:222
 #: apps/billing/models.py:254 apps/bloodbank/models.py:195
 #: apps/hrm/models.py:337 apps/hrm/models.py:826 apps/ipd/models.py:338
-#: apps/masters/models.py:274 apps/staff/models.py:404
+#: apps/masters/models.py:281 apps/staff/models.py:404
 msgid "date"
 msgstr "তারিখ"
 
@@ -465,7 +465,7 @@ msgstr "ক্রেডিট"
 #: apps/inventory/models.py:449 apps/inventory/models.py:600
 #: apps/inventory/models.py:644 apps/inventory/models.py:670
 #: apps/ipd/models.py:415 apps/ipd/models.py:481 apps/lab/models.py:199
-#: apps/lab/models.py:665 apps/masters/models.py:280
+#: apps/lab/models.py:665 apps/masters/models.py:287
 #: apps/patients/models.py:356 apps/patients/models.py:392
 #: apps/pharmacy/models.py:292 apps/pharmacy/models.py:397
 #: apps/pharmacy/models.py:466 apps/pharmacy/models.py:564
@@ -488,8 +488,8 @@ msgstr "জাবেদার লাইন"
 #: apps/bloodbank/models.py:232 apps/emr/models.py:101 apps/emr/models.py:758
 #: apps/hrm/models.py:252 apps/hrm/models.py:289 apps/hrm/models.py:511
 #: apps/hrm/models.py:659 apps/hrm/models.py:807 apps/ipd/models.py:326
-#: apps/masters/models.py:175 apps/masters/models.py:580
-#: apps/masters/models.py:616 apps/masters/models.py:648
+#: apps/masters/models.py:182 apps/masters/models.py:587
+#: apps/masters/models.py:623 apps/masters/models.py:655
 #: apps/patients/models.py:282 apps/patients/models.py:387
 #: apps/radiology/models.py:441
 msgid "kind"
@@ -893,12 +893,12 @@ msgid "Refund"
 msgstr "টাকা ফেরত"
 
 #: apps/accounting/views.py:26 apps/billing/reports.py:202
-#: apps/masters/models.py:863 templates/billing/print/credit_note.html:6
+#: apps/masters/models.py:870 templates/billing/print/credit_note.html:6
 msgid "Credit note"
 msgstr "ক্রেডিট নোট"
 
 #: apps/accounting/views.py:27 apps/billing/reports.py:205
-#: apps/core/navigation.py:410 apps/pharmacy/views_shop.py:449
+#: apps/core/navigation.py:416 apps/pharmacy/views_shop.py:449
 #: templates/billing/_totals.html:10 templates/billing/bill.html:144
 #: templates/billing/claim.html:31
 msgid "Written off"
@@ -912,7 +912,7 @@ msgstr "বিমা কোম্পানির পরিশোধ"
 msgid "Commission paid"
 msgstr "কমিশন প্রদান"
 
-#: apps/accounting/views.py:30 apps/masters/models.py:849
+#: apps/accounting/views.py:30 apps/masters/models.py:856
 msgid "Pharmacy sale"
 msgstr "ফার্মেসি বিক্রি"
 
@@ -954,7 +954,7 @@ msgid "Loan paid back"
 msgstr "ঋণ পরিশোধ"
 
 #: apps/accounting/views.py:42 apps/accounting/views.py:339
-#: apps/accounting/views.py:362 apps/core/navigation.py:818
+#: apps/accounting/views.py:362 apps/core/navigation.py:824
 msgid "Money moved"
 msgstr "টাকা স্থানান্তর"
 
@@ -966,12 +966,12 @@ msgstr "ওষুধের স্টক, দিনের"
 msgid "Storeroom, the day"
 msgstr "স্টোররুম, দিনের"
 
-#: apps/accounting/views.py:57 apps/core/navigation.py:802
+#: apps/accounting/views.py:57 apps/core/navigation.py:808
 #: apps/subscriptions/features.py:24
 msgid "Accounts"
 msgstr "হিসাব"
 
-#: apps/accounting/views.py:63 apps/core/navigation.py:806
+#: apps/accounting/views.py:63 apps/core/navigation.py:812
 msgid "The books today"
 msgstr "আজকের হিসাব"
 
@@ -981,7 +981,7 @@ msgid "The books are made afresh from %(n)s documents."
 msgstr "%(n)sটি কাগজ থেকে হিসাবের খাতা নতুন করে তৈরি হলো।"
 
 #: apps/accounting/views.py:110 apps/accounting/views.py:170
-#: apps/core/navigation.py:830
+#: apps/core/navigation.py:836
 msgid "Chart of accounts"
 msgstr "হিসাবের তালিকা"
 
@@ -1030,7 +1030,7 @@ msgid "Change a heading"
 msgstr "খাত বদলান"
 
 #: apps/accounting/views.py:194 apps/accounting/views.py:225
-#: apps/accounting/views.py:237 apps/core/navigation.py:824
+#: apps/accounting/views.py:237 apps/core/navigation.py:830
 msgid "Journal"
 msgstr "জাবেদা"
 
@@ -1045,7 +1045,7 @@ msgid "%(number)s is saved."
 msgstr "%(number)s সংরক্ষিত হয়েছে।"
 
 #: apps/accounting/views.py:271 apps/accounting/views.py:302
-#: apps/core/navigation.py:812
+#: apps/core/navigation.py:818
 msgid "Expenses and income"
 msgstr "খরচ ও আয়"
 
@@ -1067,7 +1067,8 @@ msgstr "টাকা স্থানান্তর"
 msgid "Personal info"
 msgstr "ব্যক্তিগত তথ্য"
 
-#: apps/accounts/admin.py:17 templates/platform/impersonation_log.html:13
+#: apps/accounts/admin.py:17 apps/core/webapp.py:59
+#: templates/platform/impersonation_log.html:13
 #: templates/platform/invoice_detail.html:13
 #: templates/platform/invoice_list.html:29
 #: templates/platform/signup_list.html:10
@@ -1147,7 +1148,7 @@ msgstr "পুরো নাম"
 
 #: apps/accounts/models.py:28 apps/ambulance/models.py:34
 #: apps/bloodbank/models.py:132 apps/branding/models.py:83
-#: apps/hrm/models.py:107 apps/masters/models.py:129 apps/masters/models.py:618
+#: apps/hrm/models.py:107 apps/masters/models.py:129 apps/masters/models.py:625
 #: apps/patients/models.py:266 apps/pharmacy/models.py:149
 #: apps/pharmacy/models.py:608 apps/pharmacy/models.py:858
 #: apps/pharmacy/models.py:1015 apps/portal/models.py:90
@@ -1156,7 +1157,7 @@ msgid "phone"
 msgstr "ফোন"
 
 #: apps/accounts/models.py:36 apps/core/models.py:88 apps/public/models.py:78
-#: apps/tenants/models.py:89 apps/tenants/models.py:203
+#: apps/tenants/models.py:89 apps/tenants/models.py:212
 msgid "hospital"
 msgstr "হাসপাতাল"
 
@@ -1184,7 +1185,7 @@ msgstr "ভাষা"
 msgid "date joined"
 msgstr "যোগদানের তারিখ"
 
-#: apps/accounts/models.py:50 apps/accounts/models.py:121
+#: apps/accounts/models.py:50 apps/accounts/models.py:131
 msgid "roles"
 msgstr "রোল"
 
@@ -1196,7 +1197,7 @@ msgstr "থিম মোড"
 msgid "preferred palette"
 msgstr "পছন্দের প্যালেট"
 
-#: apps/accounts/models.py:70 apps/accounts/models.py:134
+#: apps/accounts/models.py:70 apps/accounts/models.py:144
 msgid "user"
 msgstr "ব্যবহারকারী"
 
@@ -1212,115 +1213,115 @@ msgstr "প্ল্যাটফর্ম কর্মী কোনো হাস
 msgid "Hospital staff must belong to a hospital."
 msgstr "হাসপাতালের কর্মীকে অবশ্যই একটি হাসপাতালের হতে হবে।"
 
-#: apps/accounts/models.py:107 apps/accounts/models.py:120
+#: apps/accounts/models.py:117 apps/accounts/models.py:130
 msgid "role"
 msgstr "রোল"
 
-#: apps/accounts/models.py:110
+#: apps/accounts/models.py:120
 msgid "system role"
 msgstr "সিস্টেম রোল"
 
-#: apps/accounts/models.py:112
+#: apps/accounts/models.py:122
 msgid "Seeded with the hospital. Can be edited but not deleted."
 msgstr "হাসপাতালের সাথে তৈরি হয়। সম্পাদনা করা যায়, মোছা যায় না।"
 
-#: apps/accounts/models.py:115
+#: apps/accounts/models.py:125
 msgid "permissions"
 msgstr "অনুমতি"
 
-#: apps/accounts/models.py:136
+#: apps/accounts/models.py:146
 msgid "employee code"
 msgstr "কর্মী কোড"
 
-#: apps/accounts/models.py:138 apps/patients/models.py:151
+#: apps/accounts/models.py:148 apps/patients/models.py:151
 #: apps/staff/models.py:209
 msgid "photo"
 msgstr "ছবি"
 
-#: apps/accounts/models.py:140 apps/hrm/models.py:757
-#: apps/masters/models.py:221 apps/staff/models.py:152
+#: apps/accounts/models.py:150 apps/hrm/models.py:757
+#: apps/masters/models.py:228 apps/staff/models.py:152
 msgid "designation"
 msgstr "পদবি"
 
-#: apps/accounts/models.py:141 apps/bloodbank/models.py:123
+#: apps/accounts/models.py:151 apps/bloodbank/models.py:123
 #: apps/hrm/models.py:105 apps/patients/models.py:120
 msgid "gender"
 msgstr "লিঙ্গ"
 
-#: apps/accounts/models.py:142 apps/bloodbank/models.py:124
+#: apps/accounts/models.py:152 apps/bloodbank/models.py:124
 #: apps/hrm/models.py:106 apps/patients/models.py:121
 msgid "date of birth"
 msgstr "জন্ম তারিখ"
 
-#: apps/accounts/models.py:143
+#: apps/accounts/models.py:153
 msgid "joining date"
 msgstr "যোগদানের তারিখ"
 
-#: apps/accounts/models.py:144 apps/api/models.py:115
+#: apps/accounts/models.py:154 apps/api/models.py:115
 #: apps/bloodbank/models.py:134 apps/branding/models.py:80
-#: apps/masters/models.py:131 apps/masters/models.py:620
+#: apps/masters/models.py:131 apps/masters/models.py:627
 #: apps/patients/models.py:138 apps/patients/models.py:267
 #: apps/pharmacy/models.py:151 apps/pharmacy/models.py:859
 #: apps/tenants/models.py:56
 msgid "address"
 msgstr "ঠিকানা"
 
-#: apps/accounts/models.py:145
+#: apps/accounts/models.py:155
 msgid "emergency contact"
 msgstr "জরুরি যোগাযোগ"
 
-#: apps/accounts/models.py:146
+#: apps/accounts/models.py:156
 msgid "emergency phone"
 msgstr "জরুরি ফোন"
 
-#: apps/accounts/models.py:147 apps/patients/models.py:174
+#: apps/accounts/models.py:157 apps/patients/models.py:174
 #: apps/patients/models.py:322
 msgid "notes"
 msgstr "নোট"
 
-#: apps/accounts/models.py:150
+#: apps/accounts/models.py:160
 msgid "staff profile"
 msgstr "কর্মী প্রোফাইল"
 
-#: apps/accounts/models.py:151
+#: apps/accounts/models.py:161
 msgid "staff profiles"
 msgstr "কর্মী প্রোফাইল"
 
-#: apps/accounts/models.py:174 apps/api/desk.py:124
+#: apps/accounts/models.py:184 apps/api/desk.py:124
 #: templates/api/session.html:11
 msgid "Signed in"
 msgstr "সাইন ইন করেছেন"
 
-#: apps/accounts/models.py:175 apps/appointments/models.py:228
+#: apps/accounts/models.py:185 apps/appointments/models.py:228
 #: apps/notifications/models.py:131 apps/notifications/views.py:108
 msgid "Failed"
 msgstr "ব্যর্থ"
 
-#: apps/accounts/models.py:176
+#: apps/accounts/models.py:186
 msgid "Blocked"
 msgstr "আটকানো"
 
-#: apps/accounts/models.py:184 apps/branding/models.py:85
-#: apps/hrm/models.py:108 apps/masters/models.py:130 apps/masters/models.py:619
+#: apps/accounts/models.py:194 apps/branding/models.py:85
+#: apps/hrm/models.py:108 apps/masters/models.py:130 apps/masters/models.py:626
 #: apps/patients/models.py:136 apps/pharmacy/models.py:150
 #: apps/portal/models.py:91 apps/public/models.py:79
 msgid "email"
 msgstr "ইমেইল"
 
-#: apps/accounts/models.py:185 apps/lab/models.py:692
+#: apps/accounts/models.py:195 apps/lab/models.py:692
 msgid "result"
 msgstr "ফলাফল"
 
-#: apps/accounts/models.py:186 apps/audit/models.py:32
+#: apps/accounts/models.py:196 apps/audit/models.py:32
 #: apps/platform/models.py:175 apps/public/models.py:54
 msgid "IP address"
 msgstr "আইপি ঠিকানা"
 
-#: apps/accounts/models.py:187 apps/platform/models.py:176
+#: apps/accounts/models.py:197 apps/platform/models.py:176
 msgid "browser"
 msgstr "ব্রাউজার"
 
-#: apps/accounts/models.py:191 apps/accounts/models.py:192
+#: apps/accounts/models.py:201 apps/accounts/models.py:202
 msgid "login activity"
 msgstr "লগইন কার্যকলাপ"
 
@@ -1337,8 +1338,9 @@ msgstr "আপনার পাসওয়ার্ড বদলানো হয
 msgid "No role"
 msgstr "কোনো রোল নেই"
 
-#: apps/accounts/views.py:93 apps/subscriptions/states.py:25
-#: apps/subscriptions/states.py:34 templates/lab/catalogue.html:25
+#: apps/accounts/views.py:93 apps/licensing/state.py:65
+#: apps/subscriptions/states.py:25 apps/subscriptions/states.py:34
+#: templates/lab/catalogue.html:25
 msgid "Active"
 msgstr "সক্রিয়"
 
@@ -1421,7 +1423,7 @@ msgid "Status"
 msgstr "অবস্থা"
 
 #: apps/accounts/views.py:119 apps/accounts/views.py:122
-#: apps/core/navigation.py:41
+#: apps/core/navigation.py:47
 msgid "Staff & users"
 msgstr "কর্মী ও ব্যবহারকারী"
 
@@ -1431,7 +1433,7 @@ msgstr "যাঁরা এই হাসপাতালে সাইন ইন �
 
 #: apps/accounts/views.py:122 apps/accounts/views.py:217
 #: apps/accounts/views.py:272 apps/accounts/views.py:355 apps/audit/views.py:79
-#: apps/core/navigation.py:37 apps/core/navigation.py:1072
+#: apps/core/navigation.py:43 apps/core/navigation.py:1078
 msgid "Administration"
 msgstr "প্রশাসন"
 
@@ -1462,14 +1464,14 @@ msgid "Description"
 msgstr "বিবরণ"
 
 #: apps/accounts/views.py:200 apps/accounts/views.py:473
-#: apps/core/navigation.py:732 apps/hrm/search.py:21 apps/hrm/views.py:154
+#: apps/core/navigation.py:738 apps/hrm/search.py:21 apps/hrm/views.py:154
 #: apps/hrm/views.py:167 apps/hrm/views.py:196 apps/reports/kit.py:112
 #: templates/accounts/role_list.html:16
 #: templates/platform/tenant_detail.html:22
 msgid "Staff"
 msgstr "কর্মী"
 
-#: apps/accounts/views.py:214 apps/core/navigation.py:47
+#: apps/accounts/views.py:214 apps/core/navigation.py:53
 msgid "Roles & permissions"
 msgstr "রোল ও অনুমতি"
 
@@ -1549,7 +1551,7 @@ msgid "Browser"
 msgstr "ব্রাউজার"
 
 #: apps/accounts/views.py:352 apps/accounts/views.py:355
-#: apps/core/navigation.py:53
+#: apps/core/navigation.py:59
 msgid "Login activity"
 msgstr "লগইন কার্যকলাপ"
 
@@ -1700,7 +1702,7 @@ msgstr "রওনা হওয়া পর্যন্ত অপেক্ষা
 
 #: apps/ambulance/forms.py:70 apps/ambulance/timeline_sources.py:22
 #: apps/ambulance/views.py:42 apps/ambulance/views.py:137
-#: apps/billing/models.py:86 apps/core/navigation.py:504
+#: apps/billing/models.py:86 apps/core/navigation.py:510
 #: apps/emergency/models.py:54 apps/ipd/models.py:305
 #: apps/subscriptions/features.py:21 templates/ambulance/print/trip.html:11
 #: templates/ambulance/trip.html:21
@@ -1896,7 +1898,7 @@ msgstr "লাইসেন্সের মেয়াদ"
 msgid "driver"
 msgstr "চালক"
 
-#: apps/ambulance/models.py:52
+#: apps/ambulance/models.py:52 apps/licensing/apps.py:8
 msgid "Licence"
 msgstr "লাইসেন্স"
 
@@ -2014,9 +2016,9 @@ msgstr "বুক করা"
 
 #: apps/ambulance/models.py:125 apps/ambulance/views.py:166
 #: templates/ambulance/print/trip.html:15 templates/ambulance/trip.html:25
-#: templates/emergency/death.html:13 templates/ipd/death_form.html:18
-#: templates/ipd/summary_form.html:35 templates/radiology/report_form.html:46
-#: templates/theatre/book.html:13
+#: templates/core/change_server.html:20 templates/emergency/death.html:13
+#: templates/ipd/death_form.html:18 templates/ipd/summary_form.html:35
+#: templates/radiology/report_form.html:46 templates/theatre/book.html:13
 msgid "Back"
 msgstr "পেছনে"
 
@@ -2068,7 +2070,7 @@ msgstr "আনুমানিক সময় (মিনিট)"
 #: apps/emr/models.py:129 apps/emr/models.py:706 apps/hrm/models.py:435
 #: apps/hrm/models.py:665 apps/hrm/models.py:722 apps/inventory/models.py:315
 #: apps/inventory/models.py:447 apps/ipd/models.py:111 apps/ipd/models.py:614
-#: apps/lab/models.py:459 apps/masters/models.py:457
+#: apps/lab/models.py:459 apps/masters/models.py:464
 #: apps/pharmacy/models.py:321 apps/pharmacy/models.py:562
 #: apps/platform/models.py:101 apps/public/models.py:48
 #: apps/radiology/models.py:231 apps/subscriptions/models.py:187
@@ -2206,11 +2208,11 @@ msgstr "অ্যাম্বুলেন্স ট্রিপ"
 msgid "By ambulance"
 msgstr "অ্যাম্বুলেন্সে"
 
-#: apps/ambulance/views.py:49 apps/core/navigation.py:508
+#: apps/ambulance/views.py:49 apps/core/navigation.py:514
 msgid "Ambulances now"
 msgstr "এখন অ্যাম্বুলেন্স"
 
-#: apps/ambulance/views.py:75 apps/core/navigation.py:520
+#: apps/ambulance/views.py:75 apps/core/navigation.py:526
 msgid "Ambulance calendar"
 msgstr "অ্যাম্বুলেন্স ক্যালেন্ডার"
 
@@ -2304,7 +2306,7 @@ msgid "Book an ambulance"
 msgstr "অ্যাম্বুলেন্স বুক করুন"
 
 #: apps/ambulance/views.py:175 apps/ambulance/views.py:198
-#: apps/ambulance/views.py:215 apps/core/navigation.py:514
+#: apps/ambulance/views.py:215 apps/core/navigation.py:520
 #: templates/ambulance/report.html:9
 msgid "Trips"
 msgstr "ট্রিপ"
@@ -2345,7 +2347,7 @@ msgid "Cancelled."
 msgstr "বাতিল হয়েছে।"
 
 #: apps/ambulance/views.py:287 apps/ambulance/views.py:297
-#: apps/core/navigation.py:526 templates/ambulance/home.html:14
+#: apps/core/navigation.py:532 templates/ambulance/home.html:14
 msgid "Vehicles"
 msgstr "গাড়ি"
 
@@ -2398,11 +2400,11 @@ msgstr "ওখানে কিছু নেই।"
 msgid "That is not allowed."
 msgstr "এটির অনুমতি নেই।"
 
-#: apps/api/desk.py:20 apps/api/desk.py:69 apps/core/navigation.py:884
+#: apps/api/desk.py:20 apps/api/desk.py:69 apps/core/navigation.py:890
 msgid "API keys"
 msgstr "API কী"
 
-#: apps/api/desk.py:26 apps/api/desk.py:178 apps/core/navigation.py:896
+#: apps/api/desk.py:26 apps/api/desk.py:178 apps/core/navigation.py:902
 msgid "Webhooks"
 msgstr "ওয়েবহুক"
 
@@ -2483,7 +2485,7 @@ msgstr "কে"
 msgid "App"
 msgstr "অ্যাপ"
 
-#: apps/api/desk.py:137 apps/api/desk.py:145 apps/core/navigation.py:890
+#: apps/api/desk.py:137 apps/api/desk.py:145 apps/core/navigation.py:896
 msgid "Apps signed in"
 msgstr "সাইন-ইন করা অ্যাপ"
 
@@ -2672,7 +2674,7 @@ msgid "app"
 msgstr "অ্যাপ"
 
 #: apps/api/models.py:93 apps/appointments/models.py:108
-#: apps/masters/models.py:237 apps/theatre/models.py:225
+#: apps/masters/models.py:244 apps/theatre/models.py:225
 msgid "ends"
 msgstr "শেষ"
 
@@ -2940,7 +2942,8 @@ msgstr "এটি প্রথম দিনের আগে।"
 #: templates/pharmacy/invoice_detail.html:18
 #: templates/pharmacy/receipt_detail.html:18
 #: templates/pharmacy/request_detail.html:11
-#: templates/pharmacy/written_off.html:14 templates/radiology/detail.html:141
+#: templates/pharmacy/written_off.html:14 templates/platform/licence.html:23
+#: templates/radiology/detail.html:141
 msgid "Note"
 msgstr "নোট"
 
@@ -3001,7 +3004,7 @@ msgid "Follow-up"
 msgstr "ফলো-আপ"
 
 #: apps/appointments/models.py:71 apps/billing/charges.py:149
-#: apps/billing/models.py:77 apps/core/navigation.py:199
+#: apps/billing/models.py:77 apps/core/navigation.py:205
 #: apps/emergency/search.py:27 apps/emergency/timeline_sources.py:23
 #: apps/emergency/views.py:26 apps/emergency/views.py:41
 #: apps/emergency/views.py:152 apps/emr/forms.py:211 apps/emr/models.py:63
@@ -3009,7 +3012,7 @@ msgstr "ফলো-আপ"
 msgid "Emergency"
 msgstr "জরুরি"
 
-#: apps/appointments/models.py:107 apps/masters/models.py:236
+#: apps/appointments/models.py:107 apps/masters/models.py:243
 #: apps/theatre/models.py:224
 msgid "starts"
 msgstr "শুরু"
@@ -3133,8 +3136,8 @@ msgstr "অপেক্ষা তালিকা"
 #: apps/appointments/search.py:29 apps/appointments/timeline_sources.py:37
 #: apps/appointments/views.py:80 apps/appointments/views.py:120
 #: apps/appointments/views.py:142 apps/appointments/views.py:587
-#: apps/core/navigation.py:91 apps/portal/views.py:465
-#: templates/appointments/calendar.html:11 templates/portal/base.html:17
+#: apps/core/navigation.py:97 apps/portal/views.py:465
+#: templates/appointments/calendar.html:11 templates/portal/base.html:18
 #: templates/staff/doctor_form.html:41
 msgid "Appointments"
 msgstr "অ্যাপয়েন্টমেন্ট"
@@ -3217,9 +3220,9 @@ msgstr "%(doctor)s এর সাথে %(kind)s"
 msgid "Appointment"
 msgstr "অ্যাপয়েন্টমেন্ট"
 
-#: apps/appointments/views.py:140 apps/core/navigation.py:107
-#: apps/portal/views.py:347 templates/appointments/calendar.html:5
-#: templates/portal/home.html:4
+#: apps/appointments/views.py:140 apps/core/navigation.py:113
+#: apps/core/webapp.py:81 apps/portal/views.py:347
+#: templates/appointments/calendar.html:5 templates/portal/home.html:4
 msgid "Book an appointment"
 msgstr "অ্যাপয়েন্টমেন্ট বুক করুন"
 
@@ -3302,7 +3305,7 @@ msgstr "কেউ অপেক্ষায় নেই।"
 msgid "Token %(token)s: %(patient)s."
 msgstr "টোকেন %(token)s: %(patient)s।"
 
-#: apps/appointments/views.py:347 apps/core/navigation.py:95
+#: apps/appointments/views.py:347 apps/core/navigation.py:101
 msgid "OPD queue"
 msgstr "OPD সারি"
 
@@ -3349,7 +3352,7 @@ msgstr "শব্দ বন্ধ"
 msgid "Appointment calendar"
 msgstr "অ্যাপয়েন্টমেন্ট ক্যালেন্ডার"
 
-#: apps/appointments/views.py:601 apps/core/navigation.py:119
+#: apps/appointments/views.py:601 apps/core/navigation.py:125
 msgid "Waiting list"
 msgstr "অপেক্ষা তালিকা"
 
@@ -3456,7 +3459,7 @@ msgstr "কী হয়েছে"
 msgid "What"
 msgstr "কী"
 
-#: apps/audit/views.py:85 apps/audit/views.py:106 apps/core/navigation.py:59
+#: apps/audit/views.py:85 apps/audit/views.py:106 apps/core/navigation.py:65
 msgid "Audit trail"
 msgstr "অডিট ট্রেইল"
 
@@ -3929,7 +3932,7 @@ msgstr "এখন ড্রয়ারে নগদ"
 msgid "Count it."
 msgstr "গুনে দেখুন।"
 
-#: apps/billing/forms.py:187 apps/core/navigation.py:313
+#: apps/billing/forms.py:187 apps/core/navigation.py:319
 #: apps/pharmacy/views.py:180 templates/billing/_people.html:3
 #: templates/billing/print/shift.html:8 templates/billing/shift_list.html:14
 msgid "Counter"
@@ -4164,7 +4167,7 @@ msgstr "নার্সিং"
 msgid "Doctor's visit"
 msgstr "ডাক্তারের ভিজিট"
 
-#: apps/billing/models.py:81 apps/core/navigation.py:151 apps/emr/views.py:414
+#: apps/billing/models.py:81 apps/core/navigation.py:157 apps/emr/views.py:414
 #: apps/ipd/models.py:300 apps/lab/timeline_sources.py:32
 #: apps/lab/timeline_sources.py:45 apps/lab/views.py:283 apps/lab/views.py:419
 #: apps/lab/views.py:797 apps/subscriptions/features.py:15
@@ -4172,7 +4175,7 @@ msgstr "ডাক্তারের ভিজিট"
 msgid "Laboratory"
 msgstr "ল্যাবরেটরি"
 
-#: apps/billing/models.py:82 apps/core/navigation.py:175 apps/emr/views.py:415
+#: apps/billing/models.py:82 apps/core/navigation.py:181 apps/emr/views.py:415
 #: apps/ipd/models.py:301 apps/patients/models.py:77
 #: apps/radiology/search.py:26 apps/radiology/timeline_sources.py:30
 #: apps/radiology/views.py:131 apps/radiology/views.py:240
@@ -4181,13 +4184,13 @@ msgstr "ল্যাবরেটরি"
 msgid "Imaging"
 msgstr "ইমেজিং"
 
-#: apps/billing/models.py:83 apps/ipd/models.py:302 apps/masters/models.py:853
+#: apps/billing/models.py:83 apps/ipd/models.py:302 apps/masters/models.py:860
 #: templates/theatre/diary.html:46 templates/theatre/list.html:16
 #: templates/theatre/print/note.html:12
 msgid "Operation"
 msgstr "অপারেশন"
 
-#: apps/billing/models.py:84 apps/core/navigation.py:422 apps/ipd/models.py:303
+#: apps/billing/models.py:84 apps/core/navigation.py:428 apps/ipd/models.py:303
 #: apps/ipd/views.py:313 apps/pharmacy/views.py:697
 #: templates/pharmacy/queue.html:10 templates/pharmacy/sale_detail.html:38
 msgid "Medicines"
@@ -4221,7 +4224,7 @@ msgstr "তৈরি হচ্ছে"
 #: apps/bloodbank/views.py:492 apps/bloodbank/views.py:674
 #: apps/reports/library.py:775 templates/billing/bill.html:27
 #: templates/bloodbank/issue.html:13 templates/platform/invoice_detail.html:18
-#: templates/platform/invoice_list.html:30
+#: templates/platform/invoice_list.html:30 templates/platform/licence.html:21
 #: templates/subscriptions/invoice_detail.html:18
 msgid "Issued"
 msgstr "ইস্যু হয়েছে"
@@ -4277,7 +4280,7 @@ msgid "discount"
 msgstr "ছাড়"
 
 #: apps/billing/models.py:154 apps/billing/models.py:270
-#: apps/masters/models.py:523 apps/subscriptions/models.py:183
+#: apps/masters/models.py:530 apps/subscriptions/models.py:183
 msgid "tax"
 msgstr "কর"
 
@@ -4341,7 +4344,7 @@ msgid "quantity"
 msgstr "পরিমাণ"
 
 #: apps/billing/models.py:259 apps/ipd/models.py:342 apps/lab/models.py:586
-#: apps/masters/models.py:724 apps/pharmacy/models.py:714
+#: apps/masters/models.py:731 apps/pharmacy/models.py:714
 #: apps/radiology/models.py:237 apps/subscriptions/models.py:59
 #: apps/theatre/models.py:243 apps/theatre/models.py:356
 msgid "price"
@@ -4698,16 +4701,16 @@ msgid "Over 90"
 msgstr "৯০ এর বেশি"
 
 #: apps/billing/search.py:51 apps/billing/views.py:395
-#: apps/core/navigation.py:550 apps/portal/views.py:585
+#: apps/core/navigation.py:556 apps/portal/views.py:585
 #: apps/reports/library.py:575 apps/reports/library.py:706
 #: apps/reports/library.py:738 apps/reports/shop.py:85 apps/reports/shop.py:206
 #: templates/billing/_collections.html:3 templates/billing/account.html:51
-#: templates/portal/base.html:19 templates/portal/bills.html:4
+#: templates/portal/base.html:20 templates/portal/bills.html:4
 msgid "Bills"
 msgstr "বিল"
 
 #: apps/billing/search.py:53 apps/billing/views.py:647
-#: apps/core/navigation.py:556 templates/portal/bills.html:5
+#: apps/core/navigation.py:562 templates/portal/bills.html:5
 msgid "Receipts"
 msgstr "রসিদ"
 
@@ -4722,7 +4725,7 @@ msgid "Bill %(number)s"
 msgstr "বিল %(number)s"
 
 #: apps/billing/timeline_sources.py:22 apps/billing/views.py:141
-#: apps/billing/views.py:214 apps/core/navigation.py:540
+#: apps/billing/views.py:214 apps/core/navigation.py:546
 #: templates/billing/print/bill.html:28
 #: templates/billing/print/credit_note.html:13
 #: templates/branding/_preview_pane.html:16 templates/ipd/print/bill.html:26
@@ -4830,7 +4833,7 @@ msgstr "কেটে দেওয়া"
 msgid "Struck out."
 msgstr "কেটে দেওয়া হয়েছে।"
 
-#: apps/billing/views.py:720 apps/core/navigation.py:574
+#: apps/billing/views.py:720 apps/core/navigation.py:580
 #: templates/billing/account.html:116
 msgid "Refunds"
 msgstr "ফেরত দেওয়া টাকা"
@@ -4848,14 +4851,14 @@ msgstr "প্রত্যাখ্যাত।"
 msgid "Paid out."
 msgstr "দেওয়া হয়েছে।"
 
-#: apps/billing/views.py:795 apps/core/navigation.py:580
+#: apps/billing/views.py:795 apps/core/navigation.py:586
 #: apps/reports/library.py:578 templates/billing/_totals.html:8
 #: templates/billing/collections.html:16
 #: templates/billing/print/collections.html:11
 msgid "Credit notes"
 msgstr "ক্রেডিট নোট"
 
-#: apps/billing/views.py:847 apps/core/navigation.py:568
+#: apps/billing/views.py:847 apps/core/navigation.py:574
 #: apps/reports/library.py:789
 msgid "Insurance claims"
 msgstr "বীমা দাবি"
@@ -4869,7 +4872,7 @@ msgstr "বীমা দাবি"
 #: apps/hrm/views.py:654 apps/hrm/views_pay.py:96 apps/inventory/views.py:258
 #: apps/inventory/views.py:670 apps/inventory/views.py:842
 #: apps/inventory/views.py:1058 apps/lab/views.py:138
-#: apps/pharmacy/views.py:589 apps/platform/views.py:257
+#: apps/pharmacy/views.py:589 apps/platform/views.py:260
 #: apps/portal/views.py:714 apps/theatre/views.py:407
 msgid "Saved."
 msgstr "সংরক্ষিত হয়েছে।"
@@ -4917,13 +4920,13 @@ msgstr "আপনার কাউন্টার খোলা হয়েছে
 
 #: apps/billing/views.py:1086 apps/pharmacy/models.py:1048
 #: apps/platform/models.py:82 templates/billing/collections.html:27
-#: templates/billing/shift.html:9 templates/dashboard/index.html:23
-#: templates/hrm/employee.html:55 templates/hrm/employee.html:56
-#: templates/inventory/_requests.html:8 templates/inventory/count_list.html:31
-#: templates/ipd/_tab_leaving.html:88 templates/partials/_js_text.html:23
-#: templates/patients/form.html:24 templates/pharmacy/_requests.html:8
-#: templates/pharmacy/counts.html:25 templates/pharmacy/home.html:75
-#: templates/pharmacy/invoice_list.html:18
+#: templates/billing/shift.html:9 templates/core/guide.html:33
+#: templates/dashboard/index.html:23 templates/hrm/employee.html:55
+#: templates/hrm/employee.html:56 templates/inventory/_requests.html:8
+#: templates/inventory/count_list.html:31 templates/ipd/_tab_leaving.html:88
+#: templates/partials/_js_text.html:23 templates/patients/form.html:24
+#: templates/pharmacy/_requests.html:8 templates/pharmacy/counts.html:25
+#: templates/pharmacy/home.html:75 templates/pharmacy/invoice_list.html:18
 #: templates/pharmacy/order_list.html:19 templates/pharmacy/order_list.html:33
 #: templates/pharmacy/register.html:23 templates/pharmacy/transfer_list.html:16
 #: templates/portal/people.html:4 templates/reports/home.html:26
@@ -4965,11 +4968,11 @@ msgstr "যাচাই হয়েছে।"
 msgid "That is somebody else's counter."
 msgstr "এটি অন্য কারও কাউন্টার।"
 
-#: apps/billing/views.py:1188 apps/core/navigation.py:598
+#: apps/billing/views.py:1188 apps/core/navigation.py:604
 msgid "Daily collection"
 msgstr "দৈনিক আদায়"
 
-#: apps/billing/views.py:1208 apps/core/navigation.py:562
+#: apps/billing/views.py:1208 apps/core/navigation.py:568
 msgid "Who owes us"
 msgstr "কার কাছে পাওনা"
 
@@ -4978,7 +4981,7 @@ msgstr "কার কাছে পাওনা"
 msgid "%(n)s: %(amount)s paid."
 msgstr "%(n)s: %(amount)s দেওয়া হয়েছে।"
 
-#: apps/billing/views.py:1301 apps/core/navigation.py:610 apps/lab/forms.py:102
+#: apps/billing/views.py:1301 apps/core/navigation.py:616 apps/lab/forms.py:102
 #: templates/lab/catalogue.html:34
 msgid "Packages"
 msgstr "প্যাকেজ"
@@ -5092,10 +5095,10 @@ msgid "That unit is not in the fridge."
 msgstr "ওই ইউনিট ফ্রিজে নেই।"
 
 #: apps/bloodbank/bank.py:358 apps/bloodbank/models.py:409
-#: apps/bloodbank/views.py:491 apps/pharmacy/models.py:1048
-#: apps/subscriptions/states.py:36 templates/pharmacy/alerts.html:41
-#: templates/pharmacy/expiry.html:14 templates/pharmacy/expiry.html:19
-#: templates/pharmacy/stock_card.html:47
+#: apps/bloodbank/views.py:491 apps/licensing/state.py:68
+#: apps/pharmacy/models.py:1048 apps/subscriptions/states.py:36
+#: templates/pharmacy/alerts.html:41 templates/pharmacy/expiry.html:14
+#: templates/pharmacy/expiry.html:19 templates/pharmacy/stock_card.html:47
 msgid "Expired"
 msgstr "মেয়াদোত্তীর্ণ"
 
@@ -5707,23 +5710,23 @@ msgstr "প্রতিক্রিয়া"
 
 #: apps/bloodbank/search.py:38 apps/bloodbank/views.py:179
 #: apps/bloodbank/views.py:198 apps/bloodbank/views.py:208
-#: apps/bloodbank/views.py:217 apps/core/navigation.py:484
+#: apps/bloodbank/views.py:217 apps/core/navigation.py:490
 msgid "Donors"
 msgstr "দাতা"
 
 #: apps/bloodbank/search.py:44 apps/bloodbank/views.py:562
 #: apps/bloodbank/views.py:572 apps/bloodbank/views.py:589
-#: apps/core/navigation.py:466
+#: apps/core/navigation.py:472
 msgid "Blood requests"
 msgstr "রক্তের অনুরোধ"
 
 #: apps/bloodbank/timeline_sources.py:16 apps/bloodbank/views.py:695
-#: apps/bloodbank/views.py:722 apps/core/navigation.py:478
+#: apps/bloodbank/views.py:722 apps/core/navigation.py:484
 msgid "Blood issued"
 msgstr "দেওয়া রক্ত"
 
 #: apps/bloodbank/views.py:59 apps/bloodbank/views.py:80
-#: apps/core/navigation.py:456 apps/subscriptions/features.py:20
+#: apps/core/navigation.py:462 apps/subscriptions/features.py:20
 msgid "Blood bank"
 msgstr "ব্লাড ব্যাংক"
 
@@ -5808,7 +5811,7 @@ msgstr "ব্যাগ"
 
 #: apps/bloodbank/views.py:279 apps/bloodbank/views.py:288
 #: apps/bloodbank/views.py:302 apps/bloodbank/views.py:311
-#: apps/core/navigation.py:496
+#: apps/core/navigation.py:502
 msgid "Donation camps"
 msgstr "রক্তদান ক্যাম্প"
 
@@ -5841,7 +5844,7 @@ msgid "Camp"
 msgstr "ক্যাম্প"
 
 #: apps/bloodbank/views.py:362 apps/bloodbank/views.py:375
-#: apps/core/navigation.py:490 templates/bloodbank/donor.html:35
+#: apps/core/navigation.py:496 templates/bloodbank/donor.html:35
 msgid "Donations"
 msgstr "রক্তদান"
 
@@ -5888,7 +5891,7 @@ msgid "Use before the end of"
 msgstr "যেদিনের শেষের আগে ব্যবহার করুন"
 
 #: apps/bloodbank/views.py:482 apps/bloodbank/views.py:501
-#: apps/bloodbank/views.py:511 apps/core/navigation.py:472
+#: apps/bloodbank/views.py:511 apps/core/navigation.py:478
 msgid "Blood stock"
 msgstr "রক্তের স্টক"
 
@@ -5938,7 +5941,7 @@ msgstr "চাওয়া"
 #: templates/ipd/_tab_charts.html:13 templates/pharmacy/controlled.html:11
 #: templates/pharmacy/day_book.html:44 templates/pharmacy/print/order.html:12
 #: templates/pharmacy/stock_card.html:58 templates/pharmacy/written_off.html:14
-#: templates/theatre/detail.html:121
+#: templates/platform/licence.html:82 templates/theatre/detail.html:121
 msgid "By"
 msgstr "যিনি করেছেন"
 
@@ -6183,7 +6186,7 @@ msgid "cloned from"
 msgstr "যেটি থেকে কপি"
 
 #: apps/branding/models.py:119 apps/emr/models.py:421
-#: apps/tenants/models.py:206 templates/platform/tenant_detail.html:168
+#: apps/tenants/models.py:215 templates/platform/tenant_detail.html:168
 msgid "primary"
 msgstr "প্রাইমারি"
 
@@ -6380,7 +6383,7 @@ msgid "theme settings"
 msgstr "থিম সেটিং"
 
 #: apps/branding/views.py:27 apps/branding/views.py:30
-#: apps/core/navigation.py:965
+#: apps/core/navigation.py:971
 msgid "Branding"
 msgstr "ব্র্যান্ডিং"
 
@@ -6390,7 +6393,7 @@ msgstr "আপনার হাসপাতালের নাম, লোগো �
 
 #: apps/branding/views.py:30 apps/branding/views.py:50
 #: apps/branding/views.py:80 apps/branding/views.py:109
-#: apps/core/navigation.py:961
+#: apps/core/navigation.py:967
 msgid "Settings"
 msgstr "সেটিংস"
 
@@ -6399,7 +6402,7 @@ msgid "Branding updated. It is live now."
 msgstr "ব্র্যান্ডিং হালনাগাদ হয়েছে। এখনই চালু।"
 
 #: apps/branding/views.py:47 apps/branding/views.py:50
-#: apps/core/navigation.py:971 templates/accounts/profile.html:26
+#: apps/core/navigation.py:977 templates/accounts/profile.html:26
 #: templates/branding/identity.html:5 templates/partials/_topbar.html:63
 msgid "Appearance"
 msgstr "চেহারা"
@@ -6413,7 +6416,7 @@ msgid "Appearance saved."
 msgstr "চেহারা সংরক্ষিত হয়েছে।"
 
 #: apps/branding/views.py:77 apps/branding/views.py:80
-#: apps/branding/views.py:109 apps/core/navigation.py:977
+#: apps/branding/views.py:109 apps/core/navigation.py:983
 #: templates/branding/appearance.html:5
 msgid "Palette library"
 msgstr "প্যালেট লাইব্রেরি"
@@ -6476,7 +6479,7 @@ msgstr "'%(name)s' এ কপি হয়েছে। ইচ্ছেমতো 
 msgid "'%(name)s' is now live."
 msgstr "'%(name)s' এখন চালু।"
 
-#: apps/catalog/models.py:20 apps/masters/models.py:1102
+#: apps/catalog/models.py:20 apps/masters/models.py:1109
 msgid "brand name"
 msgstr "ব্র্যান্ডের নাম"
 
@@ -6484,11 +6487,11 @@ msgstr "ব্র্যান্ডের নাম"
 msgid "generic"
 msgstr "জেনেরিক"
 
-#: apps/catalog/models.py:23 apps/masters/models.py:1105
+#: apps/catalog/models.py:23 apps/masters/models.py:1112
 msgid "strength"
 msgstr "শক্তি (স্ট্রেংথ)"
 
-#: apps/catalog/models.py:24 apps/masters/models.py:1107
+#: apps/catalog/models.py:24 apps/masters/models.py:1114
 msgid "form"
 msgstr "ধরন"
 
@@ -6496,7 +6499,7 @@ msgstr "ধরন"
 msgid "form as registered"
 msgstr "নিবন্ধিত রূপ"
 
-#: apps/catalog/models.py:27 apps/masters/models.py:1115
+#: apps/catalog/models.py:27 apps/masters/models.py:1122
 msgid "manufacturer"
 msgstr "প্রস্তুতকারক"
 
@@ -6592,11 +6595,307 @@ msgid "Female"
 msgstr "নারী"
 
 #: apps/core/choices.py:28 apps/emergency/models.py:214 apps/hrm/models.py:276
-#: apps/lab/models.py:61 apps/masters/models.py:69 apps/masters/models.py:1066
+#: apps/lab/models.py:61 apps/masters/models.py:69 apps/masters/models.py:1073
 #: apps/patients/models.py:64 apps/patients/models.py:81
 #: apps/reports/library.py:214 apps/staff/models.py:70
 msgid "Other"
 msgstr "অন্যান্য"
+
+#: apps/core/guide.py:14
+msgid "Start here"
+msgstr "এখান থেকে শুরু"
+
+#: apps/core/guide.py:16
+msgid "Everything the hospital does is in the menu on the left. It shows only what your role allows and your hospital's plan includes, so two people can see different menus."
+msgstr "হাসপাতালের সব কাজ বাঁ দিকের মেনুতে আছে। আপনার ভূমিকা যা অনুমতি দেয় এবং হাসপাতালের প্ল্যানে যা আছে, মেনু শুধু সেটুকুই দেখায়, তাই দুজনের মেনু আলাদা হতে পারে।"
+
+#: apps/core/guide.py:22
+msgid "Sign in with your email address and password. Choose English or বাংলা at the top of any page."
+msgstr "আপনার ইমেইল ঠিকানা ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। যেকোনো পাতার ওপরে English বা বাংলা বেছে নিন।"
+
+#: apps/core/guide.py:28
+msgid "The dashboard shows today's figures for the parts you look after. If you are on the staff list, it also has your Check in button for the shift."
+msgstr "ড্যাশবোর্ডে আপনার দেখাশোনার অংশগুলোর আজকের হিসাব থাকে। আপনি কর্মী তালিকায় থাকলে সেখানে শিফটের চেক ইন বোতামও পাবেন।"
+
+#: apps/core/guide.py:35
+msgid "The search box at the top finds patients, bills, appointments and other records by name, phone or number."
+msgstr "ওপরের সার্চ বক্সে নাম, ফোন বা নম্বর দিয়ে রোগী, বিল, অ্যাপয়েন্টমেন্ট ও অন্যান্য রেকর্ড খুঁজে পাবেন।"
+
+#: apps/core/guide.py:42
+msgid "Your name at the top right opens My profile: your photo, password, language and light or dark theme."
+msgstr "ওপরে ডান দিকে আপনার নামে ক্লিক করলে আমার প্রোফাইল খোলে: ছবি, পাসওয়ার্ড, ভাষা এবং হালকা বা গাঢ় থিম।"
+
+#: apps/core/guide.py:49
+msgid "For safety you are signed out after 30 minutes without use. After 8 wrong passwords the account waits 15 minutes before it can try again."
+msgstr "নিরাপত্তার জন্য ৩০ মিনিট ব্যবহার না করলে আপনাকে সাইন আউট করা হয়। ৮ বার ভুল পাসওয়ার্ড দিলে আবার চেষ্টার আগে ১৫ মিনিট অপেক্ষা করতে হয়।"
+
+#: apps/core/guide.py:59
+msgid "Set up your hospital (once)"
+msgstr "আপনার হাসপাতাল সাজান (একবারই)"
+
+#: apps/core/guide.py:61
+msgid "Do these in order before the first patient. Most lists are already filled with common entries: change them to match your hospital rather than starting from nothing."
+msgstr "প্রথম রোগীর আগে এগুলো ক্রমানুসারে করুন। বেশির ভাগ তালিকায় সাধারণ এন্ট্রি আগে থেকেই আছে: শূন্য থেকে শুরু না করে সেগুলো আপনার হাসপাতালের মতো করে বদলে নিন।"
+
+#: apps/core/guide.py:67
+msgid "Branding: your hospital's name, logo, address and phone. They appear on every printed bill, receipt and report."
+msgstr "ব্র্যান্ডিং: হাসপাতালের নাম, লোগো, ঠিকানা ও ফোন। এগুলো প্রতিটি ছাপানো বিল, রসিদ ও রিপোর্টে থাকে।"
+
+#: apps/core/guide.py:73
+msgid "Appearance: the colours of the system and whether it opens in light or dark."
+msgstr "চেহারা: সিস্টেমের রং, এবং এটি হালকা না গাঢ় থিমে খুলবে।"
+
+#: apps/core/guide.py:78
+msgid "Branches: one for each building patients walk into. Every bill and admission belongs to a branch."
+msgstr "শাখা: রোগীরা যে প্রতিটি ভবনে আসেন তার জন্য একটি করে। প্রতিটি বিল ও ভর্তি কোনো না কোনো শাখার।"
+
+#: apps/core/guide.py:83
+msgid "Departments: medicine, surgery, gynaecology and so on, in each branch."
+msgstr "বিভাগ: প্রতিটি শাখায় মেডিসিন, সার্জারি, গাইনি ইত্যাদি।"
+
+#: apps/core/guide.py:86
+msgid "Services & prices: what you charge for, and the price. A branch can have its own price for the same service."
+msgstr "সেবা ও মূল্য: কোন সেবার জন্য কত টাকা নেন। একই সেবার জন্য কোনো শাখা নিজস্ব দাম রাখতে পারে।"
+
+#: apps/core/guide.py:92
+msgid "Wards & beds: wards, rooms and beds, with the daily charge for each kind of bed."
+msgstr "ওয়ার্ড ও বেড: ওয়ার্ড, কক্ষ ও বেড, প্রতিটি ধরনের বেডের দৈনিক ভাড়াসহ।"
+
+#: apps/core/guide.py:97
+msgid "Doctors: add each doctor with their department, consultation fee and the days and hours they see patients."
+msgstr "ডাক্তার: প্রত্যেক ডাক্তারকে তাঁর বিভাগ, পরামর্শ ফি এবং রোগী দেখার দিন ও সময়সহ যোগ করুন।"
+
+#: apps/core/guide.py:102
+msgid "Test catalogue: the lab tests you do, their price and normal ranges."
+msgstr "টেস্ট তালিকা: আপনার ল্যাবে যে পরীক্ষাগুলো হয়, সেগুলোর দাম ও স্বাভাবিক মাত্রা।"
+
+#: apps/core/guide.py:105
+msgid "Medicines and suppliers: pick your medicines from the catalogue, add suppliers, then enter the opening stock with batch numbers and expiry dates."
+msgstr "ওষুধ ও সরবরাহকারী: তালিকা থেকে আপনার ওষুধগুলো বেছে নিন, সরবরাহকারী যোগ করুন, তারপর ব্যাচ নম্বর ও মেয়াদসহ শুরুর মজুত লিখুন।"
+
+#: apps/core/guide.py:111
+msgid "Insurers and employers: companies whose patients you bill instead of the patient."
+msgstr "বীমা ও নিয়োগকারী প্রতিষ্ঠান: যেসব প্রতিষ্ঠানের রোগীর বিল রোগীকে না দিয়ে প্রতিষ্ঠানকে দেন।"
+
+#: apps/core/guide.py:116
+msgid "Document numbering: how bill, receipt and patient numbers look. Set it once; do not change it after you start."
+msgstr "নথির নম্বর: বিল, রসিদ ও রোগী নম্বর দেখতে কেমন হবে। একবার ঠিক করুন; কাজ শুরুর পর আর বদলাবেন না।"
+
+#: apps/core/guide.py:126
+msgid "Staff, roles and who can do what"
+msgstr "কর্মী, ভূমিকা এবং কে কী করতে পারেন"
+
+#: apps/core/guide.py:128
+msgid "Each person signs in with their own account. What they can do comes from their role. Never share an account: the audit trail records who did everything."
+msgstr "প্রত্যেকে নিজের অ্যাকাউন্টে সাইন ইন করেন। কে কী করতে পারবেন তা তাঁর ভূমিকা ঠিক করে। কখনো অ্যাকাউন্ট ভাগাভাগি করবেন না: অডিট ট্রেইলে লেখা থাকে কে কী করেছেন।"
+
+#: apps/core/guide.py:134
+msgid "Staff & users → Add staff member: name, email, role and a first password. Ask them to change it in My profile when they first sign in."
+msgstr "কর্মী ও ব্যবহারকারী → কর্মী যোগ করুন: নাম, ইমেইল, ভূমিকা ও প্রথম পাসওয়ার্ড। প্রথমবার সাইন ইন করে আমার প্রোফাইল থেকে পাসওয়ার্ড বদলাতে বলুন।"
+
+#: apps/core/guide.py:141
+msgid "Roles & permissions: the standard roles (doctor, nurse, receptionist, cashier, pharmacist and others) are ready. To change one, copy it, adjust the ticks, and give people the copy."
+msgstr "ভূমিকা ও অনুমতি: সাধারণ ভূমিকাগুলো (ডাক্তার, নার্স, রিসেপশনিস্ট, ক্যাশিয়ার, ফার্মাসিস্ট ইত্যাদি) তৈরি আছে। কোনোটি বদলাতে চাইলে সেটির কপি করুন, টিকগুলো ঠিক করুন, এবং কপিটি কর্মীদের দিন।"
+
+#: apps/core/guide.py:149
+msgid "When somebody leaves, edit them and untick Active. Their work stays on record; they can no longer sign in. Do not delete them."
+msgstr "কেউ চলে গেলে তাঁকে সম্পাদনা করে সক্রিয় থেকে টিক তুলে দিন। তাঁর কাজের রেকর্ড থেকে যাবে; তিনি আর সাইন ইন করতে পারবেন না। তাঁকে মুছবেন না।"
+
+#: apps/core/guide.py:155
+msgid "Login activity: who signed in, when and from where, and failed attempts."
+msgstr "লগইন কার্যক্রম: কে, কখন, কোথা থেকে সাইন ইন করেছেন, এবং ব্যর্থ চেষ্টাগুলো।"
+
+#: apps/core/guide.py:160
+msgid "Audit trail: every change, who made it, when, and what the record said before and after. Something deleted by mistake can be put back from its line here."
+msgstr "অডিট ট্রেইল: প্রতিটি পরিবর্তন, কে করেছেন, কখন, এবং আগে ও পরে রেকর্ডে কী ছিল। ভুল করে মোছা কিছু এখানে তার লাইন থেকে ফিরিয়ে আনা যায়।"
+
+#: apps/core/guide.py:170
+msgid "A patient's visit, from door to discharge"
+msgstr "রোগীর আসা থেকে ছুটি পর্যন্ত"
+
+#: apps/core/guide.py:172
+msgid "How the departments pass a patient along. Each step is done by the person whose role it is."
+msgstr "বিভাগগুলো কীভাবে রোগীকে এক ধাপ থেকে আরেক ধাপে পাঠায়। প্রতিটি ধাপ করেন সেই কাজের দায়িত্বে থাকা ব্যক্তি।"
+
+#: apps/core/guide.py:177
+msgid "Reception registers the patient: name, phone, age. If a similar patient already exists it is shown: open that one instead of making a second record. The card with the MRN and QR code prints from the patient's page."
+msgstr "রিসেপশন রোগী নিবন্ধন করে: নাম, ফোন, বয়স। একই রকম রোগী আগে থেকে থাকলে তা দেখানো হয়: দ্বিতীয় রেকর্ড না বানিয়ে সেটিই খুলুন। MRN ও QR কোডসহ কার্ড রোগীর পাতা থেকে প্রিন্ট হয়।"
+
+#: apps/core/guide.py:185
+msgid "Book an appointment, or book a walk-in and check them in at once. Checked-in patients get a token and appear in the OPD queue and on the waiting hall board."
+msgstr "অ্যাপয়েন্টমেন্ট বুক করুন, অথবা সরাসরি আসা রোগীকে বুক করে সঙ্গে সঙ্গে চেক ইন করুন। চেক ইন করা রোগী টোকেন পান এবং ওপিডি সারিতে ও অপেক্ষাগারের বোর্ডে দেখা যান।"
+
+#: apps/core/guide.py:192
+msgid "The doctor opens My clinic, calls the next token, writes the notes, diagnosis and prescription, orders tests, and signs. A signed note cannot be changed, only added to."
+msgstr "ডাক্তার আমার ক্লিনিক খোলেন, পরের টোকেন ডাকেন, নোট, রোগনির্ণয় ও প্রেসক্রিপশন লেখেন, পরীক্ষা দেন এবং স্বাক্ষর করেন। স্বাক্ষরিত নোট বদলানো যায় না, শুধু তাতে যোগ করা যায়।"
+
+#: apps/core/guide.py:200
+msgid "Tests go to the lab worklist: collect the sample, enter results, and the pathologist releases the report. Imaging works the same way."
+msgstr "পরীক্ষাগুলো ল্যাবের কাজের তালিকায় যায়: নমুনা নিন, ফল লিখুন, এবং প্যাথলজিস্ট রিপোর্ট প্রকাশ করেন। ইমেজিংও একইভাবে চলে।"
+
+#: apps/core/guide.py:206
+msgid "The prescription reaches the pharmacy, which sells or issues the medicines."
+msgstr "প্রেসক্রিপশন ফার্মেসিতে পৌঁছায়, এবং ফার্মেসি ওষুধ বিক্রি বা সরবরাহ করে।"
+
+#: apps/core/guide.py:211
+msgid "Everything charged collects on one bill. The cashier takes the payment and prints the receipt."
+msgstr "সব খরচ একটি বিলে জমা হয়। ক্যাশিয়ার টাকা নেন এবং রসিদ প্রিন্ট করেন।"
+
+#: apps/core/guide.py:218
+msgid "To admit: Admit a patient, choose the ward and bed. Bed charges are added every night. To discharge, the doctor signs the discharge summary and orders discharge, billing closes the bill, and the desk gives the gate pass, which frees the bed."
+msgstr "ভর্তি করতে: রোগী ভর্তি করুন, ওয়ার্ড ও বেড বেছে নিন। প্রতি রাতে বেড ভাড়া যোগ হয়। ছুটি দিতে ডাক্তার ছুটির সারসংক্ষেপে স্বাক্ষর করে ছুটির নির্দেশ দেন, বিলিং বিল বন্ধ করে, এবং ডেস্ক গেট পাস দেয়; তখনই বেড খালি হয়।"
+
+#: apps/core/guide.py:229
+msgid "Money: counters, bills and the books"
+msgstr "টাকা: কাউন্টার, বিল ও হিসাবের খাতা"
+
+#: apps/core/guide.py:231
+msgid "Every taka is taken at a counter that a named person opened, so the day always adds up."
+msgstr "প্রতিটি টাকা নেওয়া হয় নির্দিষ্ট একজনের খোলা কাউন্টারে, তাই দিনের হিসাব সবসময় মেলে।"
+
+#: apps/core/guide.py:236
+msgid "Each cashier opens their counter at the start of the shift with the cash in the drawer, and closes it at the end by counting. Money cannot be taken on a closed counter."
+msgstr "প্রত্যেক ক্যাশিয়ার শিফটের শুরুতে ড্রয়ারের নগদ টাকা লিখে কাউন্টার খোলেন, এবং শেষে গুনে বন্ধ করেন। বন্ধ কাউন্টারে টাকা নেওয়া যায় না।"
+
+#: apps/core/guide.py:243
+msgid "All counters: see every cashier's shift and any difference when it was closed."
+msgstr "সব কাউন্টার: প্রত্যেক ক্যাশিয়ারের শিফট এবং বন্ধ করার সময় কোনো গরমিল থাকলে তা দেখুন।"
+
+#: apps/core/guide.py:247
+msgid "Daily collection: the day's money by counter and by kind of payment."
+msgstr "দৈনিক আদায়: কাউন্টার ও পরিশোধের ধরন অনুযায়ী দিনের টাকা।"
+
+#: apps/core/guide.py:250
+msgid "Who owes us: unpaid bills, oldest first."
+msgstr "কার কাছে পাওনা: অপরিশোধিত বিল, পুরোনোগুলো আগে।"
+
+#: apps/core/guide.py:252
+msgid "Refunds and credit notes need a reason and are kept on record against the bill."
+msgstr "ফেরত ও ক্রেডিট নোটের জন্য কারণ লিখতে হয়, এবং এগুলো বিলের সঙ্গে রেকর্ডে থাকে।"
+
+#: apps/core/guide.py:257
+msgid "Accounts: the books fill themselves from bills, sales, purchases and salaries. Add other expenses and income here."
+msgstr "হিসাব: বিল, বিক্রি, ক্রয় ও বেতন থেকে খাতা নিজেই পূরণ হয়। অন্যান্য খরচ ও আয় এখানে লিখুন।"
+
+#: apps/core/guide.py:267
+msgid "Pharmacy and store"
+msgstr "ফার্মেসি ও স্টোর"
+
+#: apps/core/guide.py:269
+msgid "Medicines and supplies are counted in and out, batch by batch, so nothing goes missing or out of date."
+msgstr "ওষুধ ও সরবরাহ ব্যাচ ধরে ধরে আসা-যাওয়ার হিসাব রাখা হয়, তাই কিছু হারায় না বা মেয়াদোত্তীর্ণ হয়ে পড়ে থাকে না।"
+
+#: apps/core/guide.py:274
+msgid "Orders and deliveries: order from a supplier, then receive what arrives against the order."
+msgstr "অর্ডার ও ডেলিভারি: সরবরাহকারীকে অর্ডার দিন, তারপর যা আসে তা অর্ডারের বিপরীতে গ্রহণ করুন।"
+
+#: apps/core/guide.py:278
+msgid "Running out: what has fallen below its re-order level."
+msgstr "ফুরিয়ে আসছে: যা পুনরায় অর্ডারের সীমার নিচে নেমেছে।"
+
+#: apps/core/guide.py:279
+msgid "Expiry: what expires soon, so it can be sold first or returned."
+msgstr "মেয়াদ: যার মেয়াদ শিগগির শেষ হবে, যাতে তা আগে বিক্রি বা ফেরত দেওয়া যায়।"
+
+#: apps/core/guide.py:281
+msgid "Stock counts: count the shelf now and then; differences are recorded with a reason."
+msgstr "মজুত গণনা: মাঝে মাঝে তাক গুনুন; গরমিল কারণসহ লেখা থাকে।"
+
+#: apps/core/guide.py:286
+msgid "Store and assets: wards ask for supplies with a requisition, the store issues them, and equipment is kept in the asset register with its repairs."
+msgstr "স্টোর ও সম্পদ: ওয়ার্ড রিকুইজিশন দিয়ে সরবরাহ চায়, স্টোর তা দেয়, এবং যন্ত্রপাতি মেরামতের তথ্যসহ সম্পদ রেজিস্টারে থাকে।"
+
+#: apps/core/guide.py:296
+msgid "Attendance, leave and salaries"
+msgstr "হাজিরা, ছুটি ও বেতন"
+
+#: apps/core/guide.py:297
+msgid "If your plan includes HR and payroll."
+msgstr "আপনার প্ল্যানে এইচআর ও বেতন থাকলে।"
+
+#: apps/core/guide.py:301
+msgid "Staff check in and out with the button on their dashboard, or on the attendance machine."
+msgstr "কর্মীরা ড্যাশবোর্ডের বোতাম বা হাজিরা মেশিনে চেক ইন ও চেক আউট করেন।"
+
+#: apps/core/guide.py:305
+msgid "Leave: staff apply, and the person in charge approves."
+msgstr "ছুটি: কর্মী আবেদন করেন, দায়িত্বপ্রাপ্ত ব্যক্তি অনুমোদন দেন।"
+
+#: apps/core/guide.py:308
+msgid "Payroll: once a month, work the month out, check it, mark it paid, and print the payslips."
+msgstr "বেতন: মাসে একবার মাসের হিসাব করুন, যাচাই করুন, পরিশোধিত চিহ্নিত করুন, এবং বেতন স্লিপ প্রিন্ট করুন।"
+
+#: apps/core/guide.py:313
+msgid "Everyone sees their own days and payslips under My attendance and pay."
+msgstr "সবাই নিজের হাজিরা ও বেতন স্লিপ আমার হাজিরা ও বেতন-এ দেখতে পান।"
+
+#: apps/core/guide.py:319
+msgid "Reports and messages"
+msgstr "রিপোর্ট ও বার্তা"
+
+#: apps/core/guide.py:320
+msgid "Every list and report can be downloaded, printed, or sent by email on a schedule."
+msgstr "প্রতিটি তালিকা ও রিপোর্ট ডাউনলোড, প্রিন্ট, অথবা নির্দিষ্ট সময়ে ইমেইলে পাঠানো যায়।"
+
+#: apps/core/guide.py:324
+msgid "Reports: choose the report and the dates. Download it as Excel, CSV or PDF, or have it emailed every day, week or month."
+msgstr "রিপোর্ট: রিপোর্ট ও তারিখ বেছে নিন। Excel, CSV বা PDF হিসেবে ডাউনলোড করুন, অথবা প্রতিদিন, সপ্তাহে বা মাসে ইমেইলে পাঠানোর ব্যবস্থা করুন।"
+
+#: apps/core/guide.py:331
+msgid "SMS and email accounts: enter your own SMS gateway and email details before switching messages on. Nothing is sent until you do."
+msgstr "এসএমএস ও ইমেইল অ্যাকাউন্ট: বার্তা চালুর আগে নিজের এসএমএস গেটওয়ে ও ইমেইলের তথ্য দিন। তা না দেওয়া পর্যন্ত কিছুই পাঠানো হয় না।"
+
+#: apps/core/guide.py:337
+msgid "What messages say: the wording of appointment reminders, reports ready and bills."
+msgstr "বার্তার ভাষা: অ্যাপয়েন্টমেন্টের রিমাইন্ডার, রিপোর্ট প্রস্তুত ও বিলের বার্তার লেখা।"
+
+#: apps/core/guide.py:342
+msgid "Portal settings: let patients see their reports and bills and book online at your hospital's own address."
+msgstr "পোর্টাল সেটিংস: রোগীরা যাতে আপনার হাসপাতালের নিজস্ব ঠিকানায় অনলাইনে রিপোর্ট ও বিল দেখতে এবং বুক করতে পারেন।"
+
+#: apps/core/guide.py:352
+msgid "On phones and computers"
+msgstr "ফোন ও কম্পিউটারে"
+
+#: apps/core/guide.py:353
+msgid "The system works in any up-to-date browser. It can also be installed as an app."
+msgstr "সিস্টেমটি যেকোনো হালনাগাদ ব্রাউজারে চলে। এটি অ্যাপ হিসেবেও ইনস্টল করা যায়।"
+
+#: apps/core/guide.py:357
+msgid "On a computer, in Chrome or Edge: the install button at the right of the address bar puts it on the desktop as its own window."
+msgstr "কম্পিউটারে Chrome বা Edge-এ: ঠিকানার ঘরের ডান দিকের ইনস্টল বোতাম এটিকে ডেস্কটপে আলাদা উইন্ডো হিসেবে বসিয়ে দেয়।"
+
+#: apps/core/guide.py:364
+msgid "On an Android phone, Chrome's menu → Install app. On an iPhone, Safari's Share → Add to Home Screen."
+msgstr "অ্যান্ড্রয়েড ফোনে Chrome-এর মেনু → অ্যাপ ইনস্টল করুন। আইফোনে Safari-র শেয়ার → হোম স্ক্রিনে যোগ করুন।"
+
+#: apps/core/guide.py:371
+msgid "The Hospital app for staff and the My Hospital app for patients ask once for your server's address; give the same address you use in the browser."
+msgstr "কর্মীদের Hospital অ্যাপ ও রোগীদের My Hospital অ্যাপ একবার আপনার সার্ভারের ঠিকানা চায়; ব্রাউজারে যে ঠিকানা ব্যবহার করেন সেটিই দিন।"
+
+#: apps/core/guide.py:381
+msgid "When something is not right"
+msgstr "কিছু ঠিকমতো না চললে"
+
+#: apps/core/guide.py:382
+msgid "The usual reasons, and what to do."
+msgstr "সাধারণ কারণগুলো, এবং কী করবেন।"
+
+#: apps/core/guide.py:386
+msgid "Somebody cannot see a page: their role does not include it, or your plan does not. Check their role under Roles & permissions."
+msgstr "কেউ কোনো পাতা দেখতে পাচ্ছেন না: তাঁর ভূমিকায় বা আপনার প্ল্যানে সেটি নেই। ভূমিকা ও অনুমতি-তে তাঁর ভূমিকা দেখুন।"
+
+#: apps/core/guide.py:393
+msgid "A red notice says records are read-only: the subscription or the licence has run out. Everything can still be opened and printed; renew to record again."
+msgstr "লাল নোটিশে রেকর্ড শুধু পড়া যাবে বলা হলে: সাবস্ক্রিপশন বা লাইসেন্সের মেয়াদ শেষ। সবকিছু এখনও খোলা ও প্রিন্ট করা যায়; আবার লিখতে নবায়ন করুন।"
+
+#: apps/core/guide.py:400
+msgid "Somebody forgot their password: they use \"Forgotten your password?\" on the sign-in page, or you edit them and type a new one."
+msgstr "কেউ পাসওয়ার্ড ভুলে গেলে: সাইন ইন পাতায় \"পাসওয়ার্ড ভুলে গেছেন?\" ব্যবহার করুন, অথবা আপনি তাঁকে সম্পাদনা করে নতুন পাসওয়ার্ড দিন।"
+
+#: apps/core/guide.py:407
+msgid "A record was changed or deleted by mistake: find it in the audit trail, which shows the old values and can put a deleted record back."
+msgstr "কোনো রেকর্ড ভুল করে বদলানো বা মোছা হলে: অডিট ট্রেইলে খুঁজুন; সেখানে আগের তথ্য দেখা যায় এবং মোছা রেকর্ড ফিরিয়ে আনা যায়।"
 
 #: apps/core/navigation.py:15 apps/core/pages.py:55 apps/core/views.py:55
 msgid "Dashboard"
@@ -6604,435 +6903,439 @@ msgstr "ড্যাশবোর্ড"
 
 #: apps/core/navigation.py:21 apps/reports/library.py:481
 #: apps/reports/views.py:26 templates/lab/turnaround.html:13
-#: templates/portal/base.html:18
+#: templates/portal/base.html:19
 msgid "Reports"
 msgstr "রিপোর্ট"
 
-#: apps/core/navigation.py:67 apps/core/navigation.py:1062
-#: apps/notifications/views.py:332 apps/patients/search.py:22
-#: apps/patients/views.py:89 apps/patients/views.py:120
-#: apps/patients/views.py:177 apps/patients/views.py:239
-#: apps/patients/views.py:360 apps/patients/views.py:424
-#: apps/portal/desk.py:113 apps/reports/library.py:266
-#: apps/reports/library.py:273 apps/reports/library.py:455
-#: templates/branding/_preview_pane.html:14
+#: apps/core/navigation.py:37 apps/core/views.py:126
+msgid "Help & guide"
+msgstr "সহায়তা ও নির্দেশিকা"
+
+#: apps/core/navigation.py:73 apps/core/navigation.py:1068
+#: apps/core/webapp.py:80 apps/notifications/views.py:332
+#: apps/patients/search.py:22 apps/patients/views.py:89
+#: apps/patients/views.py:120 apps/patients/views.py:177
+#: apps/patients/views.py:239 apps/patients/views.py:360
+#: apps/patients/views.py:424 apps/portal/desk.py:113
+#: apps/reports/library.py:266 apps/reports/library.py:273
+#: apps/reports/library.py:455 templates/branding/_preview_pane.html:14
 msgid "Patients"
 msgstr "রোগী"
 
-#: apps/core/navigation.py:71
+#: apps/core/navigation.py:77
 msgid "All patients"
 msgstr "সব রোগী"
 
-#: apps/core/navigation.py:77 apps/patients/views.py:117
+#: apps/core/navigation.py:83 apps/core/webapp.py:79 apps/patients/views.py:117
 #: templates/patients/list.html:6
 msgid "Register a patient"
 msgstr "রোগী নিবন্ধন করুন"
 
-#: apps/core/navigation.py:83 apps/patients/views.py:394
+#: apps/core/navigation.py:89 apps/patients/views.py:394
 #: apps/patients/views.py:425 templates/patients/list.html:5
 msgid "Possible duplicates"
 msgstr "সম্ভাব্য দ্বৈত রেকর্ড"
 
-#: apps/core/navigation.py:101
+#: apps/core/navigation.py:107
 msgid "All appointments"
 msgstr "সব অ্যাপয়েন্টমেন্ট"
 
-#: apps/core/navigation.py:113 templates/appointments/list.html:5
+#: apps/core/navigation.py:119 templates/appointments/list.html:5
 msgid "Calendar"
 msgstr "ক্যালেন্ডার"
 
-#: apps/core/navigation.py:125
+#: apps/core/navigation.py:131
 msgid "Waiting hall board"
 msgstr "অপেক্ষা কক্ষের বোর্ড"
 
-#: apps/core/navigation.py:133 apps/emr/search.py:34
+#: apps/core/navigation.py:139 apps/emr/search.py:34
 #: apps/emr/timeline_sources.py:68 apps/emr/views.py:89 apps/emr/views.py:259
 #: apps/emr/views.py:464
 msgid "Consultations"
 msgstr "পরামর্শ"
 
-#: apps/core/navigation.py:137 apps/emr/views.py:114 templates/emr/list.html:5
+#: apps/core/navigation.py:143 apps/emr/views.py:114 templates/emr/list.html:5
 msgid "My clinic"
 msgstr "আমার চেম্বার"
 
-#: apps/core/navigation.py:143
+#: apps/core/navigation.py:149
 msgid "All consultations"
 msgstr "সব পরামর্শ"
 
-#: apps/core/navigation.py:155 templates/lab/catalogue.html:5
+#: apps/core/navigation.py:161 templates/lab/catalogue.html:5
 #: templates/lab/order_list.html:5 templates/radiology/list.html:5
 msgid "Worklist"
 msgstr "কাজের তালিকা"
 
-#: apps/core/navigation.py:161 apps/lab/search.py:35 apps/lab/views.py:314
+#: apps/core/navigation.py:167 apps/lab/search.py:35 apps/lab/views.py:314
 #: apps/lab/views.py:344
 msgid "Lab orders"
 msgstr "ল্যাব অর্ডার"
 
-#: apps/core/navigation.py:167 apps/lab/views.py:81 apps/lab/views.py:117
+#: apps/core/navigation.py:173 apps/lab/views.py:81 apps/lab/views.py:117
 #: apps/lab/views.py:161
 msgid "Test catalogue"
 msgstr "পরীক্ষার তালিকা"
 
-#: apps/core/navigation.py:179
+#: apps/core/navigation.py:185
 msgid "Imaging worklist"
 msgstr "ইমেজিংয়ের কাজের তালিকা"
 
-#: apps/core/navigation.py:185
+#: apps/core/navigation.py:191
 msgid "Imaging diary"
 msgstr "ইমেজিংয়ের ডায়েরি"
 
-#: apps/core/navigation.py:191
+#: apps/core/navigation.py:197
 msgid "All studies"
 msgstr "সব স্টাডি"
 
-#: apps/core/navigation.py:203
+#: apps/core/navigation.py:209
 msgid "Emergency board"
 msgstr "জরুরি বিভাগের বোর্ড"
 
-#: apps/core/navigation.py:209 apps/emergency/views.py:491
+#: apps/core/navigation.py:215 apps/emergency/views.py:491
 #: templates/emergency/board.html:5
 msgid "Casualty register"
 msgstr "জরুরি বিভাগের রেজিস্টার"
 
-#: apps/core/navigation.py:215 apps/emergency/views.py:409
+#: apps/core/navigation.py:221 apps/emergency/views.py:409
 msgid "Medico-legal register"
 msgstr "মেডিকো-লিগ্যাল রেজিস্টার"
 
-#: apps/core/navigation.py:223 apps/ipd/search.py:27 apps/ipd/views.py:203
+#: apps/core/navigation.py:229 apps/ipd/search.py:27 apps/ipd/views.py:203
 #: apps/ipd/views.py:229 apps/ipd/views.py:347 apps/ipd/views.py:845
 #: apps/ipd/views.py:953 templates/ipd/board.html:5
 msgid "Inpatients"
 msgstr "ভর্তি রোগী"
 
-#: apps/core/navigation.py:227 apps/ipd/views.py:106 templates/ipd/list.html:5
+#: apps/core/navigation.py:233 apps/ipd/views.py:106 templates/ipd/list.html:5
 msgid "Bed board"
 msgstr "বেড বোর্ড"
 
-#: apps/core/navigation.py:233
+#: apps/core/navigation.py:239
 msgid "Patients in the wards"
 msgstr "ওয়ার্ডে থাকা রোগী"
 
-#: apps/core/navigation.py:239 apps/ipd/views.py:227 templates/ipd/board.html:6
+#: apps/core/navigation.py:245 apps/ipd/views.py:227 templates/ipd/board.html:6
 #: templates/ipd/list.html:6
 msgid "Admit a patient"
 msgstr "রোগী ভর্তি করুন"
 
-#: apps/core/navigation.py:245 apps/ipd/views.py:678
+#: apps/core/navigation.py:251 apps/ipd/views.py:678
 msgid "Medicine round"
 msgstr "ওষুধের রাউন্ড"
 
-#: apps/core/navigation.py:251 apps/ipd/views.py:1009 apps/ipd/views.py:1032
+#: apps/core/navigation.py:257 apps/ipd/views.py:1009 apps/ipd/views.py:1032
 msgid "Death register"
 msgstr "মৃত্যু রেজিস্টার"
 
-#: apps/core/navigation.py:259
+#: apps/core/navigation.py:265
 msgid "Operation theatre"
 msgstr "অপারেশন থিয়েটার"
 
-#: apps/core/navigation.py:263 apps/theatre/views.py:59
+#: apps/core/navigation.py:269 apps/theatre/views.py:59
 msgid "Theatre diary"
 msgstr "থিয়েটারের ডায়েরি"
 
-#: apps/core/navigation.py:269 apps/theatre/search.py:27
+#: apps/core/navigation.py:275 apps/theatre/search.py:27
 #: apps/theatre/timeline_sources.py:24 apps/theatre/views.py:113
 msgid "Operations"
 msgstr "অপারেশন"
 
-#: apps/core/navigation.py:275
+#: apps/core/navigation.py:281
 msgid "Operations we do"
 msgstr "আমরা যে অপারেশন করি"
 
-#: apps/core/navigation.py:282
+#: apps/core/navigation.py:288
 msgid "Safety checks"
 msgstr "নিরাপত্তা যাচাই"
 
-#: apps/core/navigation.py:291 apps/pharmacy/timeline_sources.py:24
+#: apps/core/navigation.py:297 apps/pharmacy/timeline_sources.py:24
 #: apps/pharmacy/views.py:78 apps/pharmacy/views.py:128
 #: apps/pharmacy/views_catalog.py:27 apps/reports/kit.py:112
 #: apps/subscriptions/features.py:17 templates/pharmacy/print/order.html:22
 msgid "Pharmacy"
 msgstr "ফার্মেসি"
 
-#: apps/core/navigation.py:295
+#: apps/core/navigation.py:301
 msgid "Pharmacy today"
 msgstr "আজকের ফার্মেসি"
 
-#: apps/core/navigation.py:301 apps/pharmacy/views_till.py:56
+#: apps/core/navigation.py:307 apps/pharmacy/views_till.py:56
 #: templates/pharmacy/till.html:4
 msgid "Till"
 msgstr "বিক্রয় কাউন্টার"
 
-#: apps/core/navigation.py:307 apps/pharmacy/views_till.py:278
+#: apps/core/navigation.py:313 apps/pharmacy/views_till.py:278
 msgid "Cash register"
 msgstr "ক্যাশ রেজিস্টার"
 
-#: apps/core/navigation.py:319 templates/pharmacy/counter.html:6
+#: apps/core/navigation.py:325 templates/pharmacy/counter.html:6
 msgid "Prescriptions"
 msgstr "প্রেসক্রিপশন"
 
-#: apps/core/navigation.py:326 apps/pharmacy/views_shop.py:80
+#: apps/core/navigation.py:332 apps/pharmacy/views_shop.py:80
 msgid "Customers"
 msgstr "ক্রেতা"
 
-#: apps/core/navigation.py:332 apps/pharmacy/views_shop.py:299
+#: apps/core/navigation.py:338 apps/pharmacy/views_shop.py:299
 msgid "Quotations"
 msgstr "কোটেশন"
 
-#: apps/core/navigation.py:338 apps/pharmacy/views_shop.py:244
+#: apps/core/navigation.py:344 apps/pharmacy/views_shop.py:244
 msgid "Promotions"
 msgstr "অফার"
 
-#: apps/core/navigation.py:344 apps/pharmacy/views.py:355
+#: apps/core/navigation.py:350 apps/pharmacy/views.py:355
 #: apps/pharmacy/views.py:388 apps/reports/library.py:857
 #: templates/pharmacy/register.html:27
 msgid "Sales"
 msgstr "বিক্রয়"
 
-#: apps/core/navigation.py:350 apps/pharmacy/views.py:515
+#: apps/core/navigation.py:356 apps/pharmacy/views.py:515
 msgid "Stock"
 msgstr "স্টক"
 
-#: apps/core/navigation.py:356 apps/pharmacy/views.py:650
+#: apps/core/navigation.py:362 apps/pharmacy/views.py:650
 #: templates/hrm/home.html:25 templates/hrm/reports.html:16
 msgid "Running out"
 msgstr "শেষ হয়ে আসছে"
 
-#: apps/core/navigation.py:362 apps/pharmacy/views_shop.py:382
+#: apps/core/navigation.py:368 apps/pharmacy/views_shop.py:382
 msgid "Expiry"
 msgstr "মেয়াদ"
 
-#: apps/core/navigation.py:368 apps/core/navigation.py:653
+#: apps/core/navigation.py:374 apps/core/navigation.py:659
 #: apps/inventory/views.py:579 apps/inventory/views.py:642
 #: apps/pharmacy/views_shop.py:471
 msgid "Stock counts"
 msgstr "স্টক গণনা"
 
-#: apps/core/navigation.py:374 apps/pharmacy/views_shop.py:588
+#: apps/core/navigation.py:380 apps/pharmacy/views_shop.py:588
 msgid "Stock requests"
 msgstr "মজুতের অনুরোধ"
 
-#: apps/core/navigation.py:380 apps/pharmacy/views.py:672
+#: apps/core/navigation.py:386 apps/pharmacy/views.py:672
 msgid "Transfers"
 msgstr "স্থানান্তর"
 
-#: apps/core/navigation.py:386 apps/pharmacy/views.py:807
+#: apps/core/navigation.py:392 apps/pharmacy/views.py:807
 msgid "Orders and deliveries"
 msgstr "অর্ডার ও ডেলিভারি"
 
-#: apps/core/navigation.py:392 apps/pharmacy/views.py:1025
+#: apps/core/navigation.py:398 apps/pharmacy/views.py:1025
 msgid "Supplier bills"
 msgstr "সরবরাহকারীর বিল"
 
-#: apps/core/navigation.py:398 apps/pharmacy/views.py:1122
+#: apps/core/navigation.py:404 apps/pharmacy/views.py:1122
 msgid "Day book"
 msgstr "দৈনিক খাতা"
 
-#: apps/core/navigation.py:404 apps/pharmacy/views.py:1148
+#: apps/core/navigation.py:410 apps/pharmacy/views.py:1148
 msgid "Margins"
 msgstr "মার্জিন"
 
-#: apps/core/navigation.py:416
+#: apps/core/navigation.py:422
 msgid "Controlled drugs"
 msgstr "নিয়ন্ত্রিত ওষুধ"
 
-#: apps/core/navigation.py:429 apps/pharmacy/views_catalog.py:36
+#: apps/core/navigation.py:435 apps/pharmacy/views_catalog.py:36
 msgid "Medicine catalogue"
 msgstr "ওষুধের তালিকা"
 
-#: apps/core/navigation.py:435 apps/pharmacy/views_catalog.py:122
+#: apps/core/navigation.py:441 apps/pharmacy/views_catalog.py:122
 #: apps/pharmacy/views_catalog.py:155
 msgid "Barcode labels"
 msgstr "বারকোড লেবেল"
 
-#: apps/core/navigation.py:441 apps/pharmacy/views_shop.py:330
+#: apps/core/navigation.py:447 apps/pharmacy/views_shop.py:330
 msgid "Till settings"
 msgstr "কাউন্টারের সেটিংস"
 
-#: apps/core/navigation.py:447
+#: apps/core/navigation.py:453
 msgid "Suppliers"
 msgstr "সরবরাহকারী"
 
-#: apps/core/navigation.py:460
+#: apps/core/navigation.py:466
 msgid "Blood bank today"
 msgstr "আজকের ব্লাড ব্যাংক"
 
-#: apps/core/navigation.py:532
+#: apps/core/navigation.py:538
 msgid "What they cost"
 msgstr "এগুলোর খরচ"
 
-#: apps/core/navigation.py:544
+#: apps/core/navigation.py:550
 msgid "Billing desk"
 msgstr "বিলিং ডেস্ক"
 
-#: apps/core/navigation.py:586
+#: apps/core/navigation.py:592
 msgid "My counter"
 msgstr "আমার কাউন্টার"
 
-#: apps/core/navigation.py:592
+#: apps/core/navigation.py:598
 msgid "All counters"
 msgstr "সব কাউন্টার"
 
-#: apps/core/navigation.py:616
+#: apps/core/navigation.py:622
 msgid "Insurers and employers"
 msgstr "বীমা কোম্পানি ও নিয়োগকর্তা"
 
-#: apps/core/navigation.py:625
+#: apps/core/navigation.py:631
 msgid "Store and assets"
 msgstr "স্টোর ও সম্পদ"
 
-#: apps/core/navigation.py:629
+#: apps/core/navigation.py:635
 msgid "Store today"
 msgstr "আজকের স্টোর"
 
-#: apps/core/navigation.py:635 apps/inventory/search.py:57
+#: apps/core/navigation.py:641 apps/inventory/search.py:57
 #: apps/inventory/views.py:423 apps/inventory/views.py:503
 msgid "Requisitions"
 msgstr "চাহিদাপত্র"
 
-#: apps/core/navigation.py:641 apps/inventory/views.py:191
+#: apps/core/navigation.py:647 apps/inventory/views.py:191
 msgid "Store stock"
 msgstr "স্টোরের স্টক"
 
-#: apps/core/navigation.py:647
+#: apps/core/navigation.py:653
 msgid "Store deliveries"
 msgstr "স্টোরের ডেলিভারি"
 
-#: apps/core/navigation.py:659
+#: apps/core/navigation.py:665
 msgid "Use by department"
 msgstr "বিভাগ অনুযায়ী ব্যবহার"
 
-#: apps/core/navigation.py:665 apps/inventory/search.py:54
+#: apps/core/navigation.py:671 apps/inventory/search.py:54
 #: apps/inventory/views.py:771 apps/inventory/views.py:801
 #: apps/inventory/views.py:885
 msgid "Assets"
 msgstr "সম্পদ"
 
-#: apps/core/navigation.py:671
+#: apps/core/navigation.py:677
 msgid "Asset values"
 msgstr "সম্পদের মূল্য"
 
-#: apps/core/navigation.py:677
+#: apps/core/navigation.py:683
 msgid "Repairs"
 msgstr "মেরামত"
 
-#: apps/core/navigation.py:683 apps/inventory/views.py:1017
+#: apps/core/navigation.py:689 apps/inventory/views.py:1017
 #: apps/inventory/views.py:1040
 msgid "Service contracts"
 msgstr "সার্ভিস চুক্তি"
 
-#: apps/core/navigation.py:689 apps/inventory/search.py:52
+#: apps/core/navigation.py:695 apps/inventory/search.py:52
 msgid "Store items"
 msgstr "স্টোরের জিনিস"
 
-#: apps/core/navigation.py:698
+#: apps/core/navigation.py:704
 msgid "Doctors & staff"
 msgstr "ডাক্তার ও কর্মী"
 
-#: apps/core/navigation.py:702 apps/staff/search.py:32 apps/staff/views.py:82
+#: apps/core/navigation.py:708 apps/staff/search.py:32 apps/staff/views.py:82
 #: apps/staff/views.py:128 apps/staff/views.py:158
 msgid "Doctors"
 msgstr "ডাক্তার"
 
-#: apps/core/navigation.py:708 apps/staff/views.py:385
+#: apps/core/navigation.py:714 apps/staff/views.py:385
 msgid "Find a doctor"
 msgstr "ডাক্তার খুঁজুন"
 
-#: apps/core/navigation.py:714 apps/staff/views.py:254
+#: apps/core/navigation.py:720 apps/staff/views.py:254
 #: templates/staff/doctor_list.html:5
 msgid "Duty roster"
 msgstr "ডিউটি রোস্টার"
 
-#: apps/core/navigation.py:722
+#: apps/core/navigation.py:728
 msgid "HR and payroll"
 msgstr "HR ও বেতন"
 
-#: apps/core/navigation.py:726
+#: apps/core/navigation.py:732
 msgid "HR today"
 msgstr "আজকের HR"
 
-#: apps/core/navigation.py:738 apps/hrm/views.py:308 apps/hrm/views.py:461
+#: apps/core/navigation.py:744 apps/hrm/views.py:308 apps/hrm/views.py:461
 #: apps/reports/library.py:1010
 msgid "Attendance"
 msgstr "হাজিরা"
 
-#: apps/core/navigation.py:744 apps/hrm/views.py:423
+#: apps/core/navigation.py:750 apps/hrm/views.py:423
 msgid "Attendance register"
 msgstr "হাজিরা রেজিস্টার"
 
-#: apps/core/navigation.py:750 apps/hrm/models.py:799 apps/hrm/payroll.py:285
+#: apps/core/navigation.py:756 apps/hrm/models.py:799 apps/hrm/payroll.py:285
 #: templates/hrm/print/slip.html:15 templates/hrm/slip.html:14
 msgid "Overtime"
 msgstr "ওভারটাইম"
 
-#: apps/core/navigation.py:756 apps/hrm/views.py:448 apps/hrm/views.py:555
+#: apps/core/navigation.py:762 apps/hrm/views.py:448 apps/hrm/views.py:555
 #: apps/hrm/views.py:570 apps/reports/library.py:1052
 #: templates/hrm/employee.html:5 templates/hrm/register.html:17
 msgid "Leave"
 msgstr "ছুটি"
 
-#: apps/core/navigation.py:762 apps/hrm/views.py:660
+#: apps/core/navigation.py:768 apps/hrm/views.py:660
 msgid "Leave balances"
 msgstr "ছুটির হিসাব"
 
-#: apps/core/navigation.py:768 apps/hrm/views_pay.py:210
+#: apps/core/navigation.py:774 apps/hrm/views_pay.py:210
 #: apps/hrm/views_pay.py:251 apps/hrm/views_pay.py:351
 #: templates/hrm/slip.html:11
 msgid "Payroll"
 msgstr "বেতন"
 
-#: apps/core/navigation.py:774 apps/hrm/views_pay.py:139
+#: apps/core/navigation.py:780 apps/hrm/views_pay.py:139
 #: apps/hrm/views_pay.py:154 apps/hrm/views_pay.py:167
 msgid "Loans and advances"
 msgstr "ঋণ ও অগ্রিম"
 
-#: apps/core/navigation.py:780 apps/hrm/views_pay.py:38
+#: apps/core/navigation.py:786 apps/hrm/views_pay.py:38
 #: apps/hrm/views_pay.py:51
 msgid "Salary structures"
 msgstr "বেতন কাঠামো"
 
-#: apps/core/navigation.py:786 apps/hrm/views.py:705
+#: apps/core/navigation.py:792 apps/hrm/views.py:705
 msgid "HR reports"
 msgstr "HR রিপোর্ট"
 
-#: apps/core/navigation.py:793 apps/hrm/views.py:789 apps/hrm/views.py:791
+#: apps/core/navigation.py:799 apps/hrm/views.py:789 apps/hrm/views.py:791
 msgid "My attendance and pay"
 msgstr "আমার হাজিরা ও বেতন"
 
-#: apps/core/navigation.py:838
+#: apps/core/navigation.py:844
 msgid "Online and messages"
 msgstr "অনলাইন ও বার্তা"
 
-#: apps/core/navigation.py:842 apps/notifications/views.py:102
+#: apps/core/navigation.py:848 apps/notifications/views.py:102
 msgid "Messages sent"
 msgstr "পাঠানো মেসেজ"
 
-#: apps/core/navigation.py:848 apps/notifications/views.py:143
+#: apps/core/navigation.py:854 apps/notifications/views.py:143
 #: apps/notifications/views.py:181
 msgid "What messages say"
 msgstr "বার্তায় যা লেখা থাকে"
 
-#: apps/core/navigation.py:854
+#: apps/core/navigation.py:860
 msgid "SMS and email accounts"
 msgstr "SMS ও ইমেইল অ্যাকাউন্ট"
 
-#: apps/core/navigation.py:860 apps/portal/desk.py:25 apps/portal/desk.py:58
+#: apps/core/navigation.py:866 apps/portal/desk.py:25 apps/portal/desk.py:58
 msgid "Portal accounts"
 msgstr "পোর্টাল অ্যাকাউন্ট"
 
-#: apps/core/navigation.py:866 apps/portal/desk.py:191 apps/portal/desk.py:201
+#: apps/core/navigation.py:872 apps/portal/desk.py:191 apps/portal/desk.py:201
 msgid "Online payments"
 msgstr "অনলাইন পেমেন্ট"
 
-#: apps/core/navigation.py:872 apps/portal/desk.py:236 apps/portal/models.py:78
+#: apps/core/navigation.py:878 apps/portal/desk.py:236 apps/portal/models.py:78
 msgid "Portal settings"
 msgstr "পোর্টালের সেটিংস"
 
-#: apps/core/navigation.py:880
+#: apps/core/navigation.py:886
 msgid "Other systems"
 msgstr "অন্যান্য সিস্টেম"
 
-#: apps/core/navigation.py:904 apps/masters/views.py:62
+#: apps/core/navigation.py:910 apps/masters/views.py:62
 #: apps/masters/views.py:105 apps/masters/views.py:175
 #: apps/masters/views.py:251 apps/masters/views.py:319
 #: apps/masters/views.py:370 apps/masters/views.py:395
@@ -7040,58 +7343,58 @@ msgstr "অন্যান্য সিস্টেম"
 msgid "Master data"
 msgstr "মাস্টার ডেটা"
 
-#: apps/core/navigation.py:908
+#: apps/core/navigation.py:914
 msgid "All lists"
 msgstr "সব তালিকা"
 
-#: apps/core/navigation.py:914
+#: apps/core/navigation.py:920 apps/platform/views.py:935
 msgid "Branches"
 msgstr "শাখা"
 
-#: apps/core/navigation.py:921
+#: apps/core/navigation.py:927
 msgid "Departments"
 msgstr "বিভাগ"
 
-#: apps/core/navigation.py:928
+#: apps/core/navigation.py:934
 msgid "Services & prices"
 msgstr "সেবা ও দাম"
 
-#: apps/core/navigation.py:935 templates/masters/index.html:53
+#: apps/core/navigation.py:941 templates/masters/index.html:53
 msgid "Wards & beds"
 msgstr "ওয়ার্ড ও বেড"
 
-#: apps/core/navigation.py:941 apps/masters/views.py:363
+#: apps/core/navigation.py:947 apps/masters/views.py:363
 #: apps/masters/views.py:371 apps/masters/views.py:396
 #: templates/masters/index.html:47
 msgid "Document numbering"
 msgstr "ডকুমেন্ট নম্বর"
 
-#: apps/core/navigation.py:953 templates/subscriptions/locked.html:4
+#: apps/core/navigation.py:959 templates/subscriptions/locked.html:4
 msgid "Subscription"
 msgstr "সাবস্ক্রিপশন"
 
-#: apps/core/navigation.py:1064 apps/masters/models.py:42
+#: apps/core/navigation.py:1070 apps/masters/models.py:42
 msgid "Clinical"
 msgstr "ক্লিনিক্যাল"
 
-#: apps/core/navigation.py:1067 apps/masters/views.py:320
+#: apps/core/navigation.py:1073 apps/masters/views.py:320
 msgid "Services"
 msgstr "সেবা"
 
-#: apps/core/navigation.py:1068
+#: apps/core/navigation.py:1074
 msgid "Pharmacy & store"
 msgstr "ফার্মেসি ও স্টোর"
 
-#: apps/core/navigation.py:1069 apps/reports/kit.py:111
+#: apps/core/navigation.py:1075 apps/reports/kit.py:111
 #: templates/pharmacy/sale_detail.html:25
 msgid "Money"
 msgstr "টাকা"
 
-#: apps/core/navigation.py:1070 templates/hrm/runs.html:7
+#: apps/core/navigation.py:1076 templates/hrm/runs.html:7
 msgid "People"
 msgstr "জনবল"
 
-#: apps/core/navigation.py:1122 templates/ipd/_board_beds.html:70
+#: apps/core/navigation.py:1129 templates/ipd/_board_beds.html:70
 msgid "More"
 msgstr "আরও"
 
@@ -7142,6 +7445,27 @@ msgstr "ফাইলটি ভাইরাস স্ক্যানে উত্
 #: apps/core/views.py:84
 msgid "Sign-ins"
 msgstr "সাইন-ইন"
+
+#: apps/core/views.py:127
+msgid "How to run the hospital on the system, step by step."
+msgstr "ধাপে ধাপে সিস্টেমে হাসপাতাল চালানোর নিয়ম।"
+
+#: apps/core/webapp.py:45
+#, python-format
+msgid "%(name)s for patients"
+msgstr "রোগীদের জন্য %(name)s"
+
+#: apps/core/webapp.py:59
+msgid "My hospital"
+msgstr "আমার হাসপাতাল"
+
+#: apps/core/webapp.py:61
+msgid "The hospital's own system: patients, clinics, wards, pharmacy, billing and staff."
+msgstr "হাসপাতালের নিজস্ব ব্যবস্থা: রোগী, ক্লিনিক, ওয়ার্ড, ফার্মেসি, বিল ও কর্মী।"
+
+#: apps/core/webapp.py:63
+msgid "Your appointments, reports, prescriptions and bills."
+msgstr "আপনার অ্যাপয়েন্টমেন্ট, রিপোর্ট, প্রেসক্রিপশন ও বিল।"
 
 #: apps/emergency/forms.py:16 templates/emergency/_board.html:10
 msgid "What is wrong"
@@ -7347,7 +7671,7 @@ msgid "Bay 3, resuscitation, corridor."
 msgstr "বে ৩, রিসাসিটেশন, করিডর।"
 
 #: apps/emergency/models.py:96 apps/emergency/models.py:169
-#: apps/masters/models.py:333 apps/platform/models.py:35
+#: apps/masters/models.py:340 apps/platform/models.py:35
 msgid "level"
 msgstr "স্তর"
 
@@ -7651,7 +7975,7 @@ msgstr "একটি মৃত্যু লিখুন"
 msgid "Recorded as %(number)s."
 msgstr "%(number)s হিসেবে লেখা হয়েছে।"
 
-#: apps/emergency/views.py:312 apps/masters/models.py:855
+#: apps/emergency/views.py:312 apps/masters/models.py:862
 msgid "Medico-legal case"
 msgstr "মেডিকো-লিগ্যাল কেস"
 
@@ -8063,7 +8387,7 @@ msgid "prescriptions"
 msgstr "প্রেসক্রিপশন"
 
 #: apps/emr/models.py:541 apps/ipd/models.py:534 apps/ipd/models.py:808
-#: apps/masters/models.py:1180 templates/ipd/_medicine_row.html:2
+#: apps/masters/models.py:1187 templates/ipd/_medicine_row.html:2
 msgid "medicine"
 msgstr "ওষুধ"
 
@@ -8189,7 +8513,7 @@ msgstr "অসুস্থতার ছুটি"
 msgid "Fit to work"
 msgstr "কাজের উপযুক্ত"
 
-#: apps/emr/models.py:741 apps/masters/models.py:842
+#: apps/emr/models.py:741 apps/masters/models.py:849
 msgid "Medical certificate"
 msgstr "মেডিকেল সনদ"
 
@@ -8230,7 +8554,7 @@ msgstr "সনদ"
 msgid "The last day cannot be before the first."
 msgstr "শেষ দিন প্রথম দিনের আগে হতে পারে না।"
 
-#: apps/emr/models.py:805 apps/hrm/models.py:287 apps/masters/models.py:793
+#: apps/emr/models.py:805 apps/hrm/models.py:287 apps/masters/models.py:800
 #: apps/patients/models.py:385 apps/platform/models.py:32
 msgid "title"
 msgstr "শিরোনাম"
@@ -9000,7 +9324,7 @@ msgstr "অনুমোদিত"
 msgid "payroll run"
 msgstr "বেতন প্রক্রিয়া"
 
-#: apps/hrm/models.py:758 apps/masters/models.py:192 apps/staff/models.py:144
+#: apps/hrm/models.py:758 apps/masters/models.py:199 apps/staff/models.py:144
 msgid "department"
 msgstr "বিভাগ"
 
@@ -9587,7 +9911,7 @@ msgstr "ব্যাংক"
 msgid "Account number"
 msgstr "অ্যাকাউন্ট নম্বর"
 
-#: apps/hrm/views_pay.py:307 apps/masters/models.py:876
+#: apps/hrm/views_pay.py:307 apps/masters/models.py:883
 #: templates/hrm/print/slip.html:12
 msgid "Payslip"
 msgstr "বেতন স্লিপ"
@@ -9753,7 +10077,7 @@ msgid "What one of them is when it is handed out. Stock is counted in this."
 msgstr "দেওয়ার সময় এর একটি কী। এতেই স্টক গোনা হয়।"
 
 #: apps/inventory/models.py:125 apps/lab/models.py:608
-#: apps/masters/models.py:1118
+#: apps/masters/models.py:1125
 msgid "barcode"
 msgstr "বারকোড"
 
@@ -9833,7 +10157,7 @@ msgstr "অন্য স্টোররুমে পাঠানো"
 msgid "From another storeroom"
 msgstr "অন্য স্টোররুম থেকে"
 
-#: apps/inventory/models.py:210 apps/masters/models.py:859
+#: apps/inventory/models.py:210 apps/masters/models.py:866
 #: templates/inventory/print/count_sheet.html:6
 msgid "Stock count"
 msgstr "স্টক গণনা"
@@ -10852,7 +11176,7 @@ msgstr "সন্ধ্যা"
 msgid "Night"
 msgstr "রাত"
 
-#: apps/ipd/models.py:414 apps/masters/models.py:245
+#: apps/ipd/models.py:414 apps/masters/models.py:252
 msgid "shift"
 msgstr "শিফট"
 
@@ -10969,7 +11293,7 @@ msgstr "দেওয়া হয়নি"
 msgid "due"
 msgstr "দেওয়ার সময়"
 
-#: apps/ipd/models.py:615 apps/lab/models.py:785 apps/masters/models.py:545
+#: apps/ipd/models.py:615 apps/lab/models.py:785 apps/masters/models.py:552
 #: apps/patients/models.py:422 apps/platform/models.py:172
 #: apps/staff/models.py:355
 msgid "reason"
@@ -11643,7 +11967,7 @@ msgstr "তালিকার একটি"
 msgid "Positive or negative"
 msgstr "পজিটিভ বা নেগেটিভ"
 
-#: apps/lab/models.py:179 apps/lab/models.py:660 apps/masters/models.py:495
+#: apps/lab/models.py:179 apps/lab/models.py:660 apps/masters/models.py:502
 msgid "unit"
 msgstr "একক"
 
@@ -11864,7 +12188,7 @@ msgstr "সীমার উচ্চ"
 msgid "entered"
 msgstr "লেখা হয়েছে"
 
-#: apps/lab/models.py:670 apps/public/models.py:50 apps/tenants/models.py:208
+#: apps/lab/models.py:670 apps/public/models.py:50 apps/tenants/models.py:217
 #: templates/platform/tenant_detail.html:169
 msgid "verified"
 msgstr "যাচাই হয়েছে"
@@ -11959,7 +12283,7 @@ msgstr "বিপজ্জনক"
 msgid "%(n)s abnormal"
 msgstr "%(n)s টি অস্বাভাবিক"
 
-#: apps/lab/timeline_sources.py:32 apps/masters/models.py:840
+#: apps/lab/timeline_sources.py:32 apps/masters/models.py:847
 msgid "Lab order"
 msgstr "ল্যাব অর্ডার"
 
@@ -12038,6 +12362,101 @@ msgstr "কাকে জানানো হয়েছে লেখা হয�
 #: templates/lab/worklist.html:5
 msgid "Turnaround"
 msgstr "সময় লাগা"
+
+#: apps/licensing/forms.py:10
+msgid "Licence key"
+msgstr "লাইসেন্স কী"
+
+#: apps/licensing/forms.py:12
+msgid "Paste the whole key, starting HMS1. Line breaks in it do not matter."
+msgstr "HMS1 দিয়ে শুরু পুরো কী-টি বসান। এর মধ্যে লাইন ভাঙা থাকলে সমস্যা নেই।"
+
+#: apps/licensing/keys.py:67 apps/licensing/keys.py:124
+msgid "This is not a licence key."
+msgstr "এটি লাইসেন্স কী নয়।"
+
+#: apps/licensing/keys.py:127
+msgid "This copy has no vendor key to check licences with."
+msgstr "এই কপিতে লাইসেন্স যাচাই করার মতো সরবরাহকারীর কী নেই।"
+
+#: apps/licensing/keys.py:137
+msgid "This key was not issued for this software, or it has been changed."
+msgstr "এই কী এই সফটওয়্যারের জন্য দেওয়া হয়নি, অথবা এটি বদলানো হয়েছে।"
+
+#: apps/licensing/keys.py:151
+msgid "This key is damaged."
+msgstr "এই কী-টি নষ্ট।"
+
+#: apps/licensing/models.py:13
+msgid "licence key"
+msgstr "লাইসেন্স কী"
+
+#: apps/licensing/models.py:14
+msgid "licensed to"
+msgstr "লাইসেন্সধারী"
+
+#: apps/licensing/models.py:15 apps/pharmacy/models.py:200
+msgid "expires"
+msgstr "মেয়াদ শেষ"
+
+#: apps/licensing/models.py:16
+msgid "installed"
+msgstr "বসানো হয়েছে"
+
+#: apps/licensing/models.py:23
+msgid "installed by"
+msgstr "যিনি বসিয়েছেন"
+
+#: apps/licensing/models.py:28
+msgid "installed licence"
+msgstr "বসানো লাইসেন্স"
+
+#: apps/licensing/models.py:29
+msgid "installed licences"
+msgstr "বসানো লাইসেন্সসমূহ"
+
+#: apps/licensing/state.py:64
+msgid "Not required"
+msgstr "প্রয়োজন নেই"
+
+#: apps/licensing/state.py:66
+msgid "Ending soon"
+msgstr "শিগগির শেষ হবে"
+
+#: apps/licensing/state.py:67
+msgid "Expired, still working"
+msgstr "মেয়াদ শেষ, এখনও চলছে"
+
+#: apps/licensing/state.py:69 templates/platform/licence.html:27
+msgid "No licence"
+msgstr "লাইসেন্স নেই"
+
+#: apps/licensing/state.py:70
+msgid "Not valid"
+msgstr "বৈধ নয়"
+
+#: apps/licensing/state.py:110
+msgid "No licence key has been installed."
+msgstr "কোনো লাইসেন্স কী বসানো হয়নি।"
+
+#: apps/licensing/state.py:179
+#, python-format
+msgid "This copy is licensed for %(limit)s hospitals and already has %(used)s. A licence for more is needed to add another."
+msgstr "এই কপির লাইসেন্স %(limit)sটি হাসপাতালের জন্য, আর ইতিমধ্যে %(used)sটি আছে। আরেকটি যোগ করতে বেশি সংখ্যার লাইসেন্স লাগবে।"
+
+#: apps/licensing/state.py:183
+#, python-format
+msgid "This copy is licensed for %(limit)s branches and already has %(used)s. A licence for more is needed to add another."
+msgstr "এই কপির লাইসেন্স %(limit)sটি শাখার জন্য, আর ইতিমধ্যে %(used)sটি আছে। আরেকটি যোগ করতে বেশি সংখ্যার লাইসেন্স লাগবে।"
+
+#: apps/licensing/state.py:187
+#, python-format
+msgid "This copy is licensed for %(limit)s staff accounts and already has %(used)s in use. Turn off an account nobody uses, or get a licence for more."
+msgstr "এই কপির লাইসেন্স %(limit)sটি কর্মী অ্যাকাউন্টের জন্য, আর %(used)sটি চালু আছে। অব্যবহৃত কোনো অ্যাকাউন্ট বন্ধ করুন, অথবা বেশি সংখ্যার লাইসেন্স নিন।"
+
+#: apps/licensing/state.py:199
+msgid "This copy has no licence in force, so nothing new can be added."
+msgstr "এই কপিতে কার্যকর কোনো লাইসেন্স নেই, তাই নতুন কিছু যোগ করা যাবে না।"
 
 #: apps/masters/branch.py:62
 msgid "That branch is not available."
@@ -12215,627 +12634,627 @@ msgstr "শাখা"
 msgid "branches"
 msgstr "শাখা"
 
-#: apps/masters/models.py:183
+#: apps/masters/models.py:190
 msgid "head of department"
 msgstr "বিভাগীয় প্রধান"
 
-#: apps/masters/models.py:185 apps/masters/models.py:364
+#: apps/masters/models.py:192 apps/masters/models.py:371
 msgid "extension"
 msgstr "এক্সটেনশন"
 
-#: apps/masters/models.py:213
+#: apps/masters/models.py:220
 msgid "rank"
 msgstr "পদমর্যাদা"
 
-#: apps/masters/models.py:213
+#: apps/masters/models.py:220
 msgid "Lower sorts first. Used for seniority ordering."
 msgstr "কম মান আগে আসে। জ্যেষ্ঠতা অনুযায়ী সাজাতে ব্যবহার হয়।"
 
-#: apps/masters/models.py:238
+#: apps/masters/models.py:245
 msgid "grace (minutes)"
 msgstr "ছাড়ের সময় (মিনিট)"
 
-#: apps/masters/models.py:276
+#: apps/masters/models.py:283
 msgid "repeats every year"
 msgstr "প্রতি বছর একই দিনে"
 
-#: apps/masters/models.py:278
+#: apps/masters/models.py:285
 msgid "For fixed-date holidays. Moveable feasts need a row per year."
 msgstr "নির্দিষ্ট তারিখের ছুটির জন্য। চাঁদ-নির্ভর ছুটির জন্য প্রতি বছর আলাদা সারি লাগবে।"
 
-#: apps/masters/models.py:284
+#: apps/masters/models.py:291
 msgid "holiday"
 msgstr "ছুটির দিন"
 
-#: apps/masters/models.py:320
+#: apps/masters/models.py:327
 msgid "block"
 msgstr "ব্লক"
 
-#: apps/masters/models.py:331
+#: apps/masters/models.py:338
 msgid "e.g. Ground, First, Second."
 msgstr "যেমন নিচতলা, দোতলা, তিনতলা।"
 
-#: apps/masters/models.py:333
+#: apps/masters/models.py:340
 msgid "0 is ground. Basements are negative."
 msgstr "০ মানে নিচতলা। বেসমেন্ট ঋণাত্মক।"
 
-#: apps/masters/models.py:341
+#: apps/masters/models.py:348
 msgid "floor"
 msgstr "তলা"
 
-#: apps/masters/models.py:362
+#: apps/masters/models.py:369
 msgid "admits"
 msgstr "যাঁদের ভর্তি করে"
 
-#: apps/masters/models.py:371
+#: apps/masters/models.py:378
 msgid "ward"
 msgstr "ওয়ার্ড"
 
-#: apps/masters/models.py:386
+#: apps/masters/models.py:393
 msgid "room number"
 msgstr "কক্ষ নম্বর"
 
-#: apps/masters/models.py:388
+#: apps/masters/models.py:395
 msgid "attached bathroom"
 msgstr "সংযুক্ত বাথরুম"
 
-#: apps/masters/models.py:395
+#: apps/masters/models.py:402
 msgid "room"
 msgstr "কক্ষ"
 
-#: apps/masters/models.py:417
+#: apps/masters/models.py:424
 msgid "daily charge"
 msgstr "দৈনিক চার্জ"
 
-#: apps/masters/models.py:418
+#: apps/masters/models.py:425
 msgid "The billable service posted once a day while a bed of this type is occupied."
 msgstr "এই ধরনের বেড ভর্তি থাকলে প্রতিদিন একবার যে সেবার বিল হয়।"
 
-#: apps/masters/models.py:426
+#: apps/masters/models.py:433
 msgid "nursing charge"
 msgstr "নার্সিং চার্জ"
 
-#: apps/masters/models.py:427
+#: apps/masters/models.py:434
 msgid "Posted beside the bed each day. Blank when nursing is included in the bed."
 msgstr "প্রতিদিন বেডের পাশাপাশি যোগ হয়। বেডের মধ্যে নার্সিং ধরা থাকলে খালি রাখুন।"
 
-#: apps/masters/models.py:436
+#: apps/masters/models.py:443
 msgid "bed type"
 msgstr "বেডের ধরন"
 
-#: apps/masters/models.py:454
+#: apps/masters/models.py:461
 msgid "bed number"
 msgstr "বেড নম্বর"
 
-#: apps/masters/models.py:464
+#: apps/masters/models.py:471
 msgid "bed"
 msgstr "বেড"
 
-#: apps/masters/models.py:474
+#: apps/masters/models.py:481
 msgid "Somebody is in this bed. Move them first."
 msgstr "এই বেডে কেউ আছেন। আগে তাঁদের সরান।"
 
-#: apps/masters/models.py:488
+#: apps/masters/models.py:495
 msgid "symbol"
 msgstr "চিহ্ন"
 
-#: apps/masters/models.py:507
+#: apps/masters/models.py:514
 msgid "rate (%)"
 msgstr "হার (%)"
 
-#: apps/masters/models.py:513
+#: apps/masters/models.py:520
 msgid "price includes this tax"
 msgstr "দামের মধ্যে এই কর ধরা আছে"
 
-#: apps/masters/models.py:515
+#: apps/masters/models.py:522
 msgid "Tick when the listed price already contains the tax."
 msgstr "তালিকার দামে কর আগেই ধরা থাকলে টিক দিন।"
 
-#: apps/masters/models.py:524
+#: apps/masters/models.py:531
 msgid "taxes"
 msgstr "কর"
 
-#: apps/masters/models.py:548
+#: apps/masters/models.py:555
 msgid "maximum (%)"
 msgstr "সর্বোচ্চ (%)"
 
-#: apps/masters/models.py:554
+#: apps/masters/models.py:561
 msgid "needs approval"
 msgstr "অনুমোদন লাগে"
 
-#: apps/masters/models.py:561
+#: apps/masters/models.py:568
 msgid "discount reason"
 msgstr "ছাড়ের কারণ"
 
-#: apps/masters/models.py:582
+#: apps/masters/models.py:589
 msgid "reference required"
 msgstr "রেফারেন্স লাগবে"
 
-#: apps/masters/models.py:584
+#: apps/masters/models.py:591
 msgid "Tick for cards and transfers, where a transaction number must be recorded."
 msgstr "কার্ড ও ট্রান্সফারের জন্য টিক দিন, যেখানে লেনদেন নম্বর লিখতে হয়।"
 
-#: apps/masters/models.py:592
+#: apps/masters/models.py:599
 msgid "payment mode"
 msgstr "পেমেন্টের মাধ্যম"
 
-#: apps/masters/models.py:602
+#: apps/masters/models.py:609
 msgid "Insurance company"
 msgstr "বীমা কোম্পানি"
 
-#: apps/masters/models.py:603
+#: apps/masters/models.py:610
 msgid "Administrator for insurers (TPA)"
 msgstr "বীমার প্রশাসক (TPA)"
 
-#: apps/masters/models.py:604
+#: apps/masters/models.py:611
 msgid "Employer or organisation"
 msgstr "নিয়োগকর্তা বা প্রতিষ্ঠান"
 
-#: apps/masters/models.py:617 apps/pharmacy/models.py:148
+#: apps/masters/models.py:624 apps/pharmacy/models.py:148
 msgid "contact"
 msgstr "যোগাযোগ"
 
-#: apps/masters/models.py:622 apps/pharmacy/models.py:153
+#: apps/masters/models.py:629 apps/pharmacy/models.py:153
 msgid "days to pay"
 msgstr "পরিশোধের দিন"
 
-#: apps/masters/models.py:622
+#: apps/masters/models.py:629
 msgid "After this a claim is listed as late."
 msgstr "এরপর দাবিটি দেরি হিসেবে তালিকায় আসে।"
 
-#: apps/masters/models.py:625
+#: apps/masters/models.py:632
 msgid "has to agree beforehand"
 msgstr "আগে রাজি হতে হয়"
 
-#: apps/masters/models.py:627
+#: apps/masters/models.py:634
 msgid "Tick if they refuse claims they did not approve first."
 msgstr "আগে অনুমোদন না দেওয়া দাবি তাঁরা প্রত্যাখ্যান করলে টিক দিন।"
 
-#: apps/masters/models.py:635
+#: apps/masters/models.py:642
 msgid "insurer or employer"
 msgstr "বীমা কোম্পানি বা নিয়োগকর্তা"
 
-#: apps/masters/models.py:636
+#: apps/masters/models.py:643
 msgid "insurers and employers"
 msgstr "বীমা কোম্পানি ও নিয়োগকর্তা"
 
-#: apps/masters/models.py:655
+#: apps/masters/models.py:662
 msgid "service category"
 msgstr "সেবার শ্রেণি"
 
-#: apps/masters/models.py:656
+#: apps/masters/models.py:663
 msgid "service categories"
 msgstr "সেবার শ্রেণি"
 
-#: apps/masters/models.py:677
+#: apps/masters/models.py:684
 msgid "standard price"
 msgstr "সাধারণ দাম"
 
-#: apps/masters/models.py:682
+#: apps/masters/models.py:689
 msgid "Charged wherever a branch has no price of its own."
 msgstr "যে শাখার নিজস্ব দাম নেই সেখানে এটি নেওয়া হয়।"
 
-#: apps/masters/models.py:684
+#: apps/masters/models.py:691
 msgid "taxable"
 msgstr "করযোগ্য"
 
-#: apps/masters/models.py:685
+#: apps/masters/models.py:692
 msgid "discount allowed"
 msgstr "ছাড় দেওয়া যায়"
 
-#: apps/masters/models.py:692
+#: apps/masters/models.py:699
 msgid "service"
 msgstr "সেবা"
 
-#: apps/masters/models.py:726
+#: apps/masters/models.py:733
 msgid "in force from"
 msgstr "যেদিন থেকে কার্যকর"
 
-#: apps/masters/models.py:730
+#: apps/masters/models.py:737
 msgid "branch price"
 msgstr "শাখার দাম"
 
-#: apps/masters/models.py:756
+#: apps/masters/models.py:763
 msgid "medicine category"
 msgstr "ওষুধের শ্রেণি"
 
-#: apps/masters/models.py:757
+#: apps/masters/models.py:764
 msgid "medicine categories"
 msgstr "ওষুধের শ্রেণি"
 
-#: apps/masters/models.py:770
+#: apps/masters/models.py:777
 msgid "That would make the category its own parent."
 msgstr "এতে শ্রেণিটি নিজেরই মূল শ্রেণি হয়ে যাবে।"
 
-#: apps/masters/models.py:792
+#: apps/masters/models.py:799
 msgid "ICD-10 code"
 msgstr "ICD-10 কোড"
 
-#: apps/masters/models.py:794
+#: apps/masters/models.py:801
 msgid "chapter"
 msgstr "অধ্যায়"
 
-#: apps/masters/models.py:796 apps/pharmacy/models.py:984
+#: apps/masters/models.py:803 apps/pharmacy/models.py:984
 msgid "category"
 msgstr "ক্যাটাগরি"
 
-#: apps/masters/models.py:796
+#: apps/masters/models.py:803
 msgid "The three-character parent, e.g. J18."
 msgstr "তিন অক্ষরের মূল কোড, যেমন J18।"
 
-#: apps/masters/models.py:799
+#: apps/masters/models.py:806
 msgid "billable"
 msgstr "বিলযোগ্য"
 
-#: apps/masters/models.py:801
+#: apps/masters/models.py:808
 msgid "Category headings are not codeable on their own."
 msgstr "শ্রেণির শিরোনাম নিজে কোড হিসেবে ব্যবহার করা যায় না।"
 
-#: apps/masters/models.py:813
+#: apps/masters/models.py:820
 msgid "diagnosis (ICD-10)"
 msgstr "রোগনির্ণয় (ICD-10)"
 
-#: apps/masters/models.py:814
+#: apps/masters/models.py:821
 msgid "diagnoses (ICD-10)"
 msgstr "রোগনির্ণয় (ICD-10)"
 
-#: apps/masters/models.py:833
+#: apps/masters/models.py:840
 msgid "Patient registration number (MRN)"
 msgstr "রোগীর নিবন্ধন নম্বর (MRN)"
 
-#: apps/masters/models.py:834
+#: apps/masters/models.py:841
 msgid "OPD visit"
 msgstr "OPD ভিজিট"
 
-#: apps/masters/models.py:835
+#: apps/masters/models.py:842
 msgid "IPD admission"
 msgstr "IPD ভর্তি"
 
-#: apps/masters/models.py:836
+#: apps/masters/models.py:843
 msgid "OPD bill"
 msgstr "OPD বিল"
 
-#: apps/masters/models.py:837
+#: apps/masters/models.py:844
 msgid "IPD bill"
 msgstr "IPD বিল"
 
-#: apps/masters/models.py:838
+#: apps/masters/models.py:845
 msgid "Payment receipt"
 msgstr "পেমেন্টের রসিদ"
 
-#: apps/masters/models.py:839
+#: apps/masters/models.py:846
 msgid "Consultation note"
 msgstr "পরামর্শের নোট"
 
-#: apps/masters/models.py:841
+#: apps/masters/models.py:848
 msgid "Lab sample barcode"
 msgstr "ল্যাব নমুনার বারকোড"
 
-#: apps/masters/models.py:843
+#: apps/masters/models.py:850
 msgid "Radiology order"
 msgstr "রেডিওলজি অর্ডার"
 
-#: apps/masters/models.py:844 apps/portal/views.py:512
+#: apps/masters/models.py:851 apps/portal/views.py:512
 #: templates/emr/detail.html:10 templates/emr/detail.html:96
 #: templates/emr/edit.html:133 templates/emr/print/consultation.html:47
 msgid "Prescription"
 msgstr "প্রেসক্রিপশন"
 
-#: apps/masters/models.py:845 templates/ipd/print/death_certificate.html:6
+#: apps/masters/models.py:852 templates/ipd/print/death_certificate.html:6
 msgid "Death certificate"
 msgstr "মৃত্যু সনদ"
 
-#: apps/masters/models.py:846 templates/ipd/_tab_leaving.html:76
+#: apps/masters/models.py:853 templates/ipd/_tab_leaving.html:76
 #: templates/ipd/print/gate_pass.html:6
 msgid "Gate pass"
 msgstr "গেট পাস"
 
-#: apps/masters/models.py:847 templates/pharmacy/print/order.html:7
+#: apps/masters/models.py:854 templates/pharmacy/print/order.html:7
 msgid "Purchase order"
 msgstr "ক্রয় আদেশ"
 
-#: apps/masters/models.py:848
+#: apps/masters/models.py:855
 msgid "Goods received note"
 msgstr "পণ্য প্রাপ্তির নোট"
 
-#: apps/masters/models.py:850
+#: apps/masters/models.py:857
 msgid "Pharmacy return"
 msgstr "ফার্মেসি ফেরত"
 
-#: apps/masters/models.py:851
+#: apps/masters/models.py:858
 msgid "Return to supplier"
 msgstr "সরবরাহকারীকে ফেরত"
 
-#: apps/masters/models.py:852
+#: apps/masters/models.py:859
 msgid "Stock transfer"
 msgstr "স্টক স্থানান্তর"
 
-#: apps/masters/models.py:854
+#: apps/masters/models.py:861
 msgid "Emergency visit"
 msgstr "জরুরি বিভাগে আগমন"
 
-#: apps/masters/models.py:856 templates/inventory/print/issue.html:10
+#: apps/masters/models.py:863 templates/inventory/print/issue.html:10
 msgid "Requisition"
 msgstr "চাহিদাপত্র"
 
-#: apps/masters/models.py:857
+#: apps/masters/models.py:864
 msgid "Store issue note"
 msgstr "স্টোর প্রদান নোট"
 
-#: apps/masters/models.py:858
+#: apps/masters/models.py:865
 msgid "Store delivery"
 msgstr "স্টোর ডেলিভারি"
 
-#: apps/masters/models.py:860
+#: apps/masters/models.py:867
 msgid "Asset tag"
 msgstr "সম্পদ ট্যাগ"
 
-#: apps/masters/models.py:861 templates/billing/print/receipt.html:7
+#: apps/masters/models.py:868 templates/billing/print/receipt.html:7
 msgid "Deposit receipt"
 msgstr "অগ্রিমের রসিদ"
 
-#: apps/masters/models.py:862
+#: apps/masters/models.py:869
 msgid "Refund voucher"
 msgstr "রিফান্ড ভাউচার"
 
-#: apps/masters/models.py:864
+#: apps/masters/models.py:871
 msgid "Insurance claim"
 msgstr "বীমা দাবি"
 
-#: apps/masters/models.py:865
+#: apps/masters/models.py:872
 msgid "Settlement from an insurer"
 msgstr "বীমা কোম্পানির নিষ্পত্তি"
 
-#: apps/masters/models.py:866
+#: apps/masters/models.py:873
 msgid "Counter shift"
 msgstr "কাউন্টার শিফট"
 
-#: apps/masters/models.py:867
+#: apps/masters/models.py:874
 msgid "Doctor's commission statement"
 msgstr "ডাক্তারের কমিশন বিবরণী"
 
-#: apps/masters/models.py:868
+#: apps/masters/models.py:875
 msgid "Blood donor"
 msgstr "রক্তদাতা"
 
-#: apps/masters/models.py:869
+#: apps/masters/models.py:876
 msgid "Blood bag"
 msgstr "রক্তের ব্যাগ"
 
-#: apps/masters/models.py:870
+#: apps/masters/models.py:877
 msgid "Blood request"
 msgstr "রক্তের অনুরোধ"
 
-#: apps/masters/models.py:871
+#: apps/masters/models.py:878
 msgid "Blood issue"
 msgstr "রক্ত প্রদান"
 
-#: apps/masters/models.py:872 templates/ambulance/print/trip.html:6
+#: apps/masters/models.py:879 templates/ambulance/print/trip.html:6
 msgid "Ambulance trip"
 msgstr "অ্যাম্বুলেন্স ট্রিপ"
 
-#: apps/masters/models.py:873
+#: apps/masters/models.py:880
 msgid "Employee number"
 msgstr "কর্মী নম্বর"
 
-#: apps/masters/models.py:874
+#: apps/masters/models.py:881
 msgid "Staff loan or advance"
 msgstr "কর্মী ঋণ বা অগ্রিম"
 
-#: apps/masters/models.py:875
+#: apps/masters/models.py:882
 msgid "Payroll run"
 msgstr "বেতন প্রক্রিয়া"
 
-#: apps/masters/models.py:877
+#: apps/masters/models.py:884
 msgid "Payment of a customer's dues"
 msgstr "ক্রেতার বাকি পরিশোধ"
 
-#: apps/masters/models.py:878
+#: apps/masters/models.py:885
 msgid "Pharmacy quotation"
 msgstr "ফার্মেসির কোটেশন"
 
-#: apps/masters/models.py:879
+#: apps/masters/models.py:886
 msgid "Pharmacy stock count"
 msgstr "ফার্মেসির মজুত গণনা"
 
-#: apps/masters/models.py:880
+#: apps/masters/models.py:887
 msgid "Pharmacy stock request"
 msgstr "ফার্মেসির মজুতের অনুরোধ"
 
-#: apps/masters/models.py:881
+#: apps/masters/models.py:888
 msgid "Journal entry"
 msgstr "জাবেদা এন্ট্রি"
 
-#: apps/masters/models.py:882
+#: apps/masters/models.py:889
 msgid "Expense voucher"
 msgstr "খরচের ভাউচার"
 
-#: apps/masters/models.py:883
+#: apps/masters/models.py:890
 msgid "Income voucher"
 msgstr "আয়ের ভাউচার"
 
-#: apps/masters/models.py:884
+#: apps/masters/models.py:891
 msgid "Money moved between accounts"
 msgstr "হিসাবের মধ্যে টাকা স্থানান্তর"
 
-#: apps/masters/models.py:954
+#: apps/masters/models.py:961
 msgid "document"
 msgstr "কাগজ"
 
-#: apps/masters/models.py:955
+#: apps/masters/models.py:962
 msgid "prefix"
 msgstr "প্রিফিক্স"
 
-#: apps/masters/models.py:956
+#: apps/masters/models.py:963
 msgid "suffix"
 msgstr "শেষাংশ"
 
-#: apps/masters/models.py:958
+#: apps/masters/models.py:965
 msgid "digits"
 msgstr "অঙ্ক"
 
-#: apps/masters/models.py:960
+#: apps/masters/models.py:967
 msgid "next number"
 msgstr "পরের নম্বর"
 
-#: apps/masters/models.py:961
+#: apps/masters/models.py:968
 msgid "include the year"
 msgstr "বছর যোগ করুন"
 
-#: apps/masters/models.py:962
+#: apps/masters/models.py:969
 msgid "include the branch code"
 msgstr "শাখার কোড যোগ করুন"
 
-#: apps/masters/models.py:963
+#: apps/masters/models.py:970
 msgid "separator"
 msgstr "বিভাজক"
 
-#: apps/masters/models.py:965
+#: apps/masters/models.py:972
 msgid "restart numbering"
 msgstr "নম্বর আবার শুরু"
 
-#: apps/masters/models.py:967
+#: apps/masters/models.py:974
 msgid "last restarted"
 msgstr "শেষবার আবার শুরু"
 
-#: apps/masters/models.py:971 apps/masters/models.py:972
+#: apps/masters/models.py:978 apps/masters/models.py:979
 msgid "document series"
 msgstr "কাগজের সিরিজ"
 
-#: apps/masters/models.py:978
+#: apps/masters/models.py:985
 msgid "all branches"
 msgstr "সব শাখা"
 
-#: apps/masters/models.py:1054
+#: apps/masters/models.py:1061
 msgid "Tablet"
 msgstr "ট্যাবলেট"
 
-#: apps/masters/models.py:1055
+#: apps/masters/models.py:1062
 msgid "Capsule"
 msgstr "ক্যাপসুল"
 
-#: apps/masters/models.py:1056
+#: apps/masters/models.py:1063
 msgid "Syrup"
 msgstr "সিরাপ"
 
-#: apps/masters/models.py:1057 templates/public/terms.html:14
+#: apps/masters/models.py:1064 templates/public/terms.html:14
 msgid "Suspension"
 msgstr "সাসপেনশন"
 
-#: apps/masters/models.py:1058
+#: apps/masters/models.py:1065
 msgid "Injection"
 msgstr "ইনজেকশন"
 
-#: apps/masters/models.py:1059
+#: apps/masters/models.py:1066
 msgid "IV infusion"
 msgstr "IV ইনফিউশন"
 
-#: apps/masters/models.py:1060
+#: apps/masters/models.py:1067
 msgid "Drops"
 msgstr "ড্রপস"
 
-#: apps/masters/models.py:1061
+#: apps/masters/models.py:1068
 msgid "Inhaler"
 msgstr "ইনহেলার"
 
-#: apps/masters/models.py:1062
+#: apps/masters/models.py:1069
 msgid "Cream or ointment"
 msgstr "ক্রিম বা মলম"
 
-#: apps/masters/models.py:1063
+#: apps/masters/models.py:1070
 msgid "Suppository"
 msgstr "সাপোজিটরি"
 
-#: apps/masters/models.py:1064
+#: apps/masters/models.py:1071
 msgid "Sachet"
 msgstr "স্যাশে"
 
-#: apps/masters/models.py:1065
+#: apps/masters/models.py:1072
 msgid "Device or consumable"
 msgstr "যন্ত্র বা ভোগ্যপণ্য"
 
-#: apps/masters/models.py:1103
+#: apps/masters/models.py:1110
 msgid "generic name"
 msgstr "জেনেরিক নাম"
 
-#: apps/masters/models.py:1105
+#: apps/masters/models.py:1112
 msgid "e.g. 500 mg, 125 mg/5 ml"
 msgstr "যেমন 500 mg, 125 mg/5 ml"
 
-#: apps/masters/models.py:1118
+#: apps/masters/models.py:1125
 msgid "Scan the pack into this box."
 msgstr "প্যাকটি এই বাক্সে স্ক্যান করুন।"
 
-#: apps/masters/models.py:1121 apps/pharmacy/models.py:359
+#: apps/masters/models.py:1128 apps/pharmacy/models.py:359
 #: apps/pharmacy/models.py:491
 msgid "units in a pack"
 msgstr "এক প্যাকে একক"
 
-#: apps/masters/models.py:1124
+#: apps/masters/models.py:1131
 msgid "Tablets in the box the supplier sells. Stock is counted in single units."
 msgstr "সরবরাহকারী যে বাক্স বিক্রি করেন তাতে কয়টি ট্যাবলেট। স্টক একক হিসেবে গোনা হয়।"
 
-#: apps/masters/models.py:1130
+#: apps/masters/models.py:1137
 msgid "pieces in a strip"
 msgstr "এক পাতায় কয়টি"
 
-#: apps/masters/models.py:1134
+#: apps/masters/models.py:1141
 msgid "Leave empty if it is not sold by the strip."
 msgstr "পাতা হিসেবে বিক্রি না হলে খালি রাখুন।"
 
-#: apps/masters/models.py:1137
+#: apps/masters/models.py:1144
 msgid "usual price of one"
 msgstr "একটির সাধারণ দাম"
 
-#: apps/masters/models.py:1142
+#: apps/masters/models.py:1149
 msgid "Filled in on a new delivery. Each batch keeps its own price."
 msgstr "নতুন চালানে এটি বসে যায়। প্রতিটি ব্যাচের নিজের দাম থাকে।"
 
-#: apps/masters/models.py:1151
+#: apps/masters/models.py:1158
 msgid "catalogue entry"
 msgstr "তালিকার এন্ট্রি"
 
-#: apps/masters/models.py:1157
+#: apps/masters/models.py:1164
 msgid "controlled drug"
 msgstr "নিয়ন্ত্রিত ওষুধ"
 
-#: apps/masters/models.py:1159
+#: apps/masters/models.py:1166
 msgid "Needs a register entry when dispensed."
 msgstr "দেওয়ার সময় রেজিস্টারে লিখতে হয়।"
 
-#: apps/masters/models.py:1162 apps/masters/models.py:1231
+#: apps/masters/models.py:1169 apps/masters/models.py:1238
 msgid "high alert"
 msgstr "উচ্চ সতর্কতা"
 
-#: apps/masters/models.py:1164
+#: apps/masters/models.py:1171
 msgid "Insulin, anticoagulants, concentrated electrolytes and the like."
 msgstr "ইনসুলিন, রক্ত পাতলা করার ওষুধ, ঘন ইলেক্ট্রোলাইট ইত্যাদি।"
 
-#: apps/masters/models.py:1167 apps/masters/models.py:1233
+#: apps/masters/models.py:1174 apps/masters/models.py:1240
 msgid "no longer stocked"
 msgstr "আর রাখা হয় না"
 
-#: apps/masters/models.py:1169
+#: apps/masters/models.py:1176
 msgid "usual dose"
 msgstr "সাধারণ ডোজ"
 
-#: apps/masters/models.py:1170
+#: apps/masters/models.py:1177
 msgid "usual frequency"
 msgstr "সাধারণত কতবার"
 
-#: apps/masters/models.py:1171
+#: apps/masters/models.py:1178
 msgid "usual duration"
 msgstr "সাধারণত কতদিন"
 
-#: apps/masters/models.py:1172
+#: apps/masters/models.py:1179
 msgid "usual instruction"
 msgstr "সাধারণ নির্দেশনা"
 
-#: apps/masters/models.py:1181 apps/pharmacy/models.py:976
+#: apps/masters/models.py:1188 apps/pharmacy/models.py:976
 msgid "medicines"
 msgstr "ওষুধ"
 
-#: apps/masters/models.py:1229
+#: apps/masters/models.py:1236
 msgid "controlled"
 msgstr "নিয়ন্ত্রিত"
 
@@ -14077,6 +14496,7 @@ msgstr "ব্যাচ"
 #: templates/pharmacy/receipt_detail.html:22
 #: templates/pharmacy/sale_detail.html:44 templates/pharmacy/stock_card.html:43
 #: templates/pharmacy/transfer_detail.html:12
+#: templates/platform/licence.html:19 templates/platform/licence.html:82
 msgid "Expires"
 msgstr "মেয়াদ শেষ"
 
@@ -14340,10 +14760,6 @@ msgstr "তাকের নিয়ম"
 #: apps/pharmacy/models.py:199 apps/pharmacy/models.py:213
 msgid "batch"
 msgstr "ব্যাচ"
-
-#: apps/pharmacy/models.py:200
-msgid "expires"
-msgstr "মেয়াদ শেষ"
 
 #: apps/pharmacy/models.py:200
 msgid "The last day it may be used."
@@ -15211,7 +15627,7 @@ msgstr "সরবরাহকারীর একটি বিল লিখুন
 msgid "Entered. It is due %(day)s."
 msgstr "লেখা হয়েছে। এর শেষ তারিখ %(day)s।"
 
-#: apps/pharmacy/views.py:1112 apps/platform/views.py:531
+#: apps/pharmacy/views.py:1112 apps/platform/views.py:534
 msgid "Payment recorded."
 msgstr "পেমেন্ট লেখা হয়েছে।"
 
@@ -15601,90 +16017,104 @@ msgstr "ছদ্মবেশে দেখা"
 msgid "impersonations"
 msgstr "ছদ্মবেশে দেখা"
 
-#: apps/platform/views.py:238
+#: apps/platform/views.py:241
 #, python-format
 msgid "%(name)s is ready. Send %(email)s a password-reset link to let them in."
 msgstr "%(name)s প্রস্তুত। তাঁদের ঢুকতে দিতে %(email)s এ একটি পাসওয়ার্ড রিসেট লিংক পাঠান।"
 
-#: apps/platform/views.py:295
+#: apps/platform/views.py:298
 #, python-format
 msgid "%s is suspended."
 msgstr "%s স্থগিত করা হয়েছে।"
 
-#: apps/platform/views.py:305
+#: apps/platform/views.py:308
 #, python-format
 msgid "%s is active again."
 msgstr "%s আবার সক্রিয়।"
 
-#: apps/platform/views.py:320
+#: apps/platform/views.py:323
 msgid "Plan changed."
 msgstr "প্ল্যান বদলানো হয়েছে।"
 
-#: apps/platform/views.py:336
+#: apps/platform/views.py:339
 #, python-format
 msgid "Paid until %s."
 msgstr "%s পর্যন্ত পরিশোধিত।"
 
-#: apps/platform/views.py:357
+#: apps/platform/views.py:360
 #, python-format
 msgid "%d module(s) updated."
 msgstr "%d টি মডিউল হালনাগাদ হয়েছে।"
 
-#: apps/platform/views.py:357
+#: apps/platform/views.py:360
 msgid "No change."
 msgstr "কোনো পরিবর্তন নেই।"
 
-#: apps/platform/views.py:366
+#: apps/platform/views.py:369
 #, python-format
 msgid "%s is cancelled."
 msgstr "%s বাতিল করা হয়েছে।"
 
-#: apps/platform/views.py:380
+#: apps/platform/views.py:383
 #, python-format
 msgid "%s now points at this hospital."
 msgstr "%s এখন এই হাসপাতালকে নির্দেশ করে।"
 
-#: apps/platform/views.py:382
+#: apps/platform/views.py:385
 msgid "That hostname is already taken."
 msgstr "এই হোস্টনেম আগেই নেওয়া হয়েছে।"
 
-#: apps/platform/views.py:424
+#: apps/platform/views.py:427
 #, python-format
 msgid "Invoice %s created."
 msgstr "ইনভয়েস %s তৈরি হয়েছে।"
 
-#: apps/platform/views.py:546
+#: apps/platform/views.py:549
 msgid "This invoice has payments against it; refund them first."
 msgstr "এই ইনভয়েসে পেমেন্ট আছে; আগে সেগুলো ফেরত দিন।"
 
-#: apps/platform/views.py:551
+#: apps/platform/views.py:554
 msgid "Invoice voided."
 msgstr "ইনভয়েস বাতিল হয়েছে।"
 
-#: apps/platform/views.py:737
+#: apps/platform/views.py:740
 msgid "Reply sent."
 msgstr "উত্তর পাঠানো হয়েছে।"
 
-#: apps/platform/views.py:739
+#: apps/platform/views.py:742
 msgid "Write something first."
 msgstr "আগে কিছু লিখুন।"
 
-#: apps/platform/views.py:752
+#: apps/platform/views.py:755
 msgid "Ticket updated."
 msgstr "টিকিট হালনাগাদ হয়েছে।"
 
-#: apps/platform/views.py:790
+#: apps/platform/views.py:793
 #, python-format
 msgid "You are viewing %s. Nothing you do here can change their records."
 msgstr "আপনি %s দেখছেন। এখানে আপনি যা-ই করুন তাদের রেকর্ড বদলাবে না।"
 
-#: apps/platform/views.py:807
+#: apps/platform/views.py:810
 msgid "Stopped viewing."
 msgstr "দেখা বন্ধ হয়েছে।"
 
-#: apps/platform/views.py:872
+#: apps/platform/views.py:875
 msgid "Marked as handled."
 msgstr "নিষ্পত্তি হয়েছে বলে চিহ্নিত।"
+
+#: apps/platform/views.py:934 templates/platform/home.html:6
+#: templates/platform/plan_list.html:16 templates/platform/tenant_list.html:7
+msgid "Hospitals"
+msgstr "হাসপাতাল"
+
+#: apps/platform/views.py:936
+msgid "Staff accounts"
+msgstr "কর্মী অ্যাকাউন্ট"
+
+#: apps/platform/views.py:961
+#, python-format
+msgid "Licence installed: %(name)s, until %(date)s."
+msgstr "লাইসেন্স বসানো হয়েছে: %(name)s, %(date)s পর্যন্ত।"
 
 #: apps/portal/accounts.py:80
 msgid "Enter a telephone number or an email address."
@@ -16209,7 +16639,7 @@ msgstr "কার রেকর্ড"
 msgid "You can now see the records of %(name)s."
 msgstr "আপনি এখন %(name)s এর রেকর্ড দেখতে পারবেন।"
 
-#: apps/portal/views.py:318 templates/portal/base.html:16
+#: apps/portal/views.py:318 templates/portal/base.html:17
 msgid "Home"
 msgstr "হোম"
 
@@ -16272,7 +16702,7 @@ msgid "Your payment"
 msgstr "আপনার পেমেন্ট"
 
 #: apps/portal/views.py:672 templates/accounts/profile.html:7
-#: templates/portal/base.html:21
+#: templates/portal/base.html:22
 msgid "My details"
 msgstr "আমার তথ্য"
 
@@ -16378,40 +16808,40 @@ msgstr "ডেমোর অনুরোধ"
 msgid "demo requests"
 msgstr "ডেমোর অনুরোধ"
 
-#: apps/public/views.py:108
+#: apps/public/views.py:109
 msgid "Thank you -- we will be in touch."
 msgstr "ধন্যবাদ -- আমরা যোগাযোগ করব।"
 
-#: apps/public/views.py:154
+#: apps/public/views.py:155
 msgid "Shop name"
 msgstr "দোকানের নাম"
 
-#: apps/public/views.py:155
+#: apps/public/views.py:156
 msgid "Green Life Pharmacy"
 msgstr "গ্রিন লাইফ ফার্মেসি"
 
-#: apps/public/views.py:156
+#: apps/public/views.py:157
 msgid "green-life"
 msgstr "green-life"
 
-#: apps/public/views.py:158
+#: apps/public/views.py:159
 msgid "Business name"
 msgstr "প্রতিষ্ঠানের নাম"
 
-#: apps/public/views.py:159
+#: apps/public/views.py:160
 msgid "Rahman Traders"
 msgstr "রহমান ট্রেডার্স"
 
-#: apps/public/views.py:160
+#: apps/public/views.py:161
 msgid "rahman-traders"
 msgstr "rahman-traders"
 
-#: apps/public/views.py:172
+#: apps/public/views.py:173
 #, python-format
 msgid "Confirm your email to finish setting up %(name)s"
 msgstr "%(name)s তৈরি শেষ করতে আপনার ইমেইল নিশ্চিত করুন"
 
-#: apps/public/views.py:174
+#: apps/public/views.py:175
 #, python-format
 msgid ""
 "Hello %(name)s,\n"
@@ -16430,29 +16860,29 @@ msgstr ""
 "\n"
 "আপনি এটি না চেয়ে থাকলে এই বার্তা উপেক্ষা করুন -- কিছুই তৈরি হয়নি।\n"
 
-#: apps/public/views.py:195
+#: apps/public/views.py:196
 msgid "That hospital is already set up. Sign in to carry on."
 msgstr "এই হাসপাতাল আগেই তৈরি। চালিয়ে যেতে সাইন ইন করুন।"
 
-#: apps/public/views.py:198
+#: apps/public/views.py:199
 msgid "That signup was not accepted. Please contact us."
 msgstr "এই সাইন-আপ গ্রহণ করা হয়নি। অনুগ্রহ করে আমাদের সাথে যোগাযোগ করুন।"
 
-#: apps/public/views.py:214
+#: apps/public/views.py:215
 msgid "This hospital is already set up."
 msgstr "এই হাসপাতাল আগেই তৈরি।"
 
-#: apps/public/views.py:253
+#: apps/public/views.py:257
 #, python-format
 msgid "%(problem)s Try '%(suggestion)s' -- go back and change the address."
 msgstr "%(problem)s '%(suggestion)s' চেষ্টা করুন -- ফিরে গিয়ে ঠিকানা বদলান।"
 
-#: apps/public/views.py:265
+#: apps/public/views.py:269
 #, python-format
 msgid "Welcome to %s. Everything below is yours to change."
 msgstr "%s এ স্বাগতম। নিচের সবকিছু আপনি বদলাতে পারবেন।"
 
-#: apps/public/views.py:273
+#: apps/public/views.py:277
 msgid "Give an address."
 msgstr "একটি ঠিকানা দিন।"
 
@@ -18066,6 +18496,21 @@ msgstr ", %(n)s টি আগেই ছিল"
 msgid "Taken off the rota."
 msgstr "রোস্টার থেকে সরানো হয়েছে।"
 
+#: apps/subscriptions/context_processors.py:17
+#: apps/subscriptions/middleware.py:91
+msgid "This copy of the system has no licence in force, so records are read-only. Ask whoever runs the server to install a licence key."
+msgstr "এই কপিতে কার্যকর কোনো লাইসেন্স নেই, তাই রেকর্ড শুধু পড়া যাবে। যিনি সার্ভার চালান তাঁকে লাইসেন্স কী বসাতে বলুন।"
+
+#: apps/subscriptions/context_processors.py:25
+#, python-format
+msgid "The licence has expired. Everything keeps working until %(date)s; renew it before then."
+msgstr "লাইসেন্সের মেয়াদ শেষ হয়েছে। %(date)s পর্যন্ত সবকিছু চলবে; তার আগে নবায়ন করুন।"
+
+#: apps/subscriptions/context_processors.py:32
+#, python-format
+msgid "The licence ends on %(date)s."
+msgstr "লাইসেন্স %(date)s তারিখে শেষ হবে।"
+
 #: apps/subscriptions/features.py:12
 msgid "OPD & appointments"
 msgstr "OPD ও অ্যাপয়েন্টমেন্ট"
@@ -18158,7 +18603,7 @@ msgstr "REST API"
 msgid "Token access for integrations and mobile apps."
 msgstr "ইন্টিগ্রেশন ও মোবাইল অ্যাপের জন্য টোকেন প্রবেশাধিকার।"
 
-#: apps/subscriptions/middleware.py:88
+#: apps/subscriptions/middleware.py:99
 msgid "This hospital's subscription has expired, so records are read-only. Renew to start recording again."
 msgstr "এই হাসপাতালের সাবস্ক্রিপশনের মেয়াদ শেষ, তাই রেকর্ড শুধু পড়া যাবে। আবার লিখতে নবায়ন করুন।"
 
@@ -18391,19 +18836,19 @@ msgstr "Phase 0 এর পুরনো সুইচ। এখন `lifecycle` আ
 msgid "Say why, so support can answer the hospital."
 msgstr "কারণ লিখুন, যাতে সাপোর্ট হাসপাতালকে উত্তর দিতে পারে।"
 
-#: apps/tenants/models.py:205
+#: apps/tenants/models.py:214
 msgid "hostname"
 msgstr "হোস্টনেম"
 
-#: apps/tenants/models.py:208
+#: apps/tenants/models.py:217
 msgid "A custom domain is trusted only once DNS is confirmed."
 msgstr "DNS নিশ্চিত হলেই কেবল কাস্টম ডোমেইন বিশ্বাসযোগ্য হয়।"
 
-#: apps/tenants/models.py:213
+#: apps/tenants/models.py:222
 msgid "domain"
 msgstr "ডোমেইন"
 
-#: apps/tenants/models.py:214
+#: apps/tenants/models.py:223
 msgid "domains"
 msgstr "ডোমেইন"
 
@@ -18908,7 +19353,7 @@ msgid "Time out"
 msgstr "টাইম আউট"
 
 #: apps/theatre/views.py:178 templates/partials/_topbar.html:72
-#: templates/platform/base.html:47 templates/portal/base.html:12
+#: templates/platform/base.html:47 templates/portal/base.html:13
 #: templates/subscriptions/locked.html:32
 msgid "Sign out"
 msgstr "সাইন আউট"
@@ -19169,6 +19614,11 @@ msgstr "এই সময়ে কিছু নেই।"
 msgid "Cash taken to the bank, bKash brought to the drawer, or money the owner put in or took out."
 msgstr "ব্যাংকে নেওয়া নগদ, ড্রয়ারে আনা বিকাশের টাকা, বা মালিকের দেওয়া বা তোলা টাকা।"
 
+#: templates/accounts/_auth_base.html:16 templates/core/change_server.html:4
+#: templates/core/change_server.html:13
+msgid "Use another server"
+msgstr "অন্য সার্ভার ব্যবহার করুন"
+
 #: templates/accounts/login.html:5
 msgid "Sign in to continue"
 msgstr "চালিয়ে যেতে সাইন ইন করুন"
@@ -19212,7 +19662,7 @@ msgid "Send reset link"
 msgstr "রিসেট লিংক পাঠান"
 
 #: templates/accounts/password_reset.html:15
-#: templates/accounts/password_reset_done.html:6 templates/portal/form.html:14
+#: templates/accounts/password_reset_done.html:6 templates/portal/form.html:15
 msgid "Back to sign in"
 msgstr "সাইন ইনে ফিরে যান"
 
@@ -21507,8 +21957,56 @@ msgstr "সিস্টেমের সাথে আসে, সব হাসপ�
 msgid "Clone"
 msgstr "কপি"
 
+#: templates/core/change_server.html:14
+msgid "Opening the app's first page..."
+msgstr "অ্যাপের প্রথম পাতা খোলা হচ্ছে..."
+
+#: templates/core/change_server.html:15
+msgid "Continue"
+msgstr "চালিয়ে যান"
+
+#: templates/core/change_server.html:18
+msgid "This is for the hospital app"
+msgstr "এটি হাসপাতালের অ্যাপের জন্য"
+
+#: templates/core/change_server.html:19
+msgid "In a browser, type another address in the address bar instead."
+msgstr "ব্রাউজারে বরং ঠিকানার ঘরে অন্য ঠিকানা লিখুন।"
+
+#: templates/core/guide.html:6 templates/core/guide.html:8
+msgid "Chapters"
+msgstr "অধ্যায়"
+
+#: templates/core/guide.html:14
+msgid "Print the guide"
+msgstr "নির্দেশিকা প্রিন্ট করুন"
+
+#: templates/core/guide.html:32
+msgid "In the menu:"
+msgstr "মেনুতে:"
+
+#: templates/core/guide.html:42
+msgid "A page you cannot open is not in your role or your hospital's plan. Your hospital's administrator can change roles."
+msgstr "যে পাতা খুলতে পারছেন না, তা আপনার ভূমিকা বা হাসপাতালের প্ল্যানে নেই। হাসপাতালের অ্যাডমিনিস্ট্রেটর ভূমিকা বদলাতে পারেন।"
+
+#: templates/core/offline.html:4
+msgid "No connection"
+msgstr "সংযোগ নেই"
+
+#: templates/core/offline.html:13
+msgid "The hospital's server cannot be reached"
+msgstr "হাসপাতালের সার্ভারে পৌঁছানো যাচ্ছে না"
+
+#: templates/core/offline.html:14
+msgid "Check the Wi-Fi or mobile data. Nothing you had open is kept on this device, so the page comes back once the connection does."
+msgstr "ওয়াই-ফাই বা মোবাইল ডেটা দেখুন। খোলা কোনো তথ্য এই যন্ত্রে রাখা হয় না, তাই সংযোগ ফিরলেই পাতাটি ফিরে আসবে।"
+
+#: templates/core/offline.html:15
+msgid "Try again"
+msgstr "আবার চেষ্টা করুন"
+
 #: templates/dashboard/base.html:53 templates/emr/print/_letterhead.html:14
-#: templates/portal/base.html:35
+#: templates/portal/base.html:36
 msgid "Hotline"
 msgstr "হটলাইন"
 
@@ -21933,7 +22431,7 @@ msgstr "ইতিহাস"
 msgid "Past"
 msgstr "অতীত"
 
-#: templates/emr/detail.html:58 templates/portal/base.html:20
+#: templates/emr/detail.html:58 templates/portal/base.html:21
 msgid "Family"
 msgstr "পরিবার"
 
@@ -24795,7 +25293,7 @@ msgstr "খালি করুন"
 msgid "Select..."
 msgstr "বাছাই করুন..."
 
-#: templates/partials/_js_text.html:20 templates/portal/base.html:15
+#: templates/partials/_js_text.html:20 templates/portal/base.html:16
 msgid "Pages"
 msgstr "পেজ"
 
@@ -26405,11 +26903,6 @@ msgstr "\"%(name)s\" মুছে ফেলা হবে। এটি ফির�
 msgid "Keep it"
 msgstr "রেখে দিন"
 
-#: templates/platform/home.html:6 templates/platform/plan_list.html:16
-#: templates/platform/tenant_list.html:7
-msgid "Hospitals"
-msgstr "হাসপাতাল"
-
 #: templates/platform/home.html:8
 msgid "working normally"
 msgstr "স্বাভাবিকভাবে চলছে"
@@ -26568,6 +27061,77 @@ msgstr "সব অবস্থা"
 #: templates/subscriptions/overview.html:71
 msgid "Invoice"
 msgstr "ইনভয়েস"
+
+#: templates/platform/licence.html:6
+msgid "Licences are not enforced on this copy (LICENCE_REQUIRED is off). What a key says is shown all the same."
+msgstr "এই কপিতে লাইসেন্স বাধ্যতামূলক নয় (LICENCE_REQUIRED বন্ধ)। তবু কী-তে যা আছে তা দেখানো হলো।"
+
+#: templates/platform/licence.html:12
+msgid "Licence in force"
+msgstr "কার্যকর লাইসেন্স"
+
+#: templates/platform/licence.html:18 templates/platform/licence.html:82
+msgid "Licensed to"
+msgstr "লাইসেন্সধারী"
+
+#: templates/platform/licence.html:19
+#, python-format
+msgid "%(days)s day left"
+msgid_plural "%(days)s days left"
+msgstr[0] "%(days)s দিন বাকি"
+msgstr[1] "%(days)s দিন বাকি"
+
+#: templates/platform/licence.html:20
+msgid "Works until"
+msgstr "চলবে যতদিন"
+
+#: templates/platform/licence.html:22
+msgid "Key number"
+msgstr "কী নম্বর"
+
+#: templates/platform/licence.html:24
+msgid "Given by"
+msgstr "যেখান থেকে"
+
+#: templates/platform/licence.html:24
+msgid "the LICENCE_KEY setting on the server"
+msgstr "সার্ভারের LICENCE_KEY সেটিং"
+
+#: templates/platform/licence.html:29
+msgid "Until a key is installed, every hospital on this copy can read and print its records but cannot record anything new."
+msgstr "কী বসানো না হওয়া পর্যন্ত এই কপির প্রতিটি হাসপাতাল তার রেকর্ড পড়তে ও প্রিন্ট করতে পারবে, কিন্তু নতুন কিছু লিখতে পারবে না।"
+
+#: templates/platform/licence.html:35
+msgid "Allowed and in use"
+msgstr "অনুমোদিত ও ব্যবহৃত"
+
+#: templates/platform/licence.html:42
+msgid "no limit"
+msgstr "সীমা নেই"
+
+#: templates/platform/licence.html:56
+msgid "Install a new key"
+msgstr "নতুন কী বসান"
+
+#: templates/platform/licence.html:56
+msgid "Install a key"
+msgstr "কী বসান"
+
+#: templates/platform/licence.html:58
+msgid "The server's LICENCE_KEY setting is in force and wins over a key installed here. Change it on the server instead."
+msgstr "সার্ভারের LICENCE_KEY সেটিং কার্যকর আছে এবং এখানে বসানো কী-র চেয়ে সেটিই প্রাধান্য পায়। বরং সার্ভারে সেটি বদলান।"
+
+#: templates/platform/licence.html:70
+msgid "Install"
+msgstr "বসান"
+
+#: templates/platform/licence.html:79
+msgid "Keys installed"
+msgstr "বসানো কী"
+
+#: templates/platform/licence.html:82
+msgid "Installed"
+msgstr "বসানো হয়েছে"
 
 #: templates/platform/plan_form.html:37
 msgid "Save plan"
@@ -26845,11 +27409,11 @@ msgstr "অনুগ্রহ করে আমাদের ফোন করু�
 msgid "Nothing yet. Reports show up here as soon as they are finished."
 msgstr "এখনো কিছু নেই। রিপোর্ট শেষ হলেই এখানে দেখা যাবে।"
 
-#: templates/portal/base.html:28
+#: templates/portal/base.html:29
 msgid "Showing"
 msgstr "দেখানো হচ্ছে"
 
-#: templates/portal/base.html:35
+#: templates/portal/base.html:36
 msgid "In an emergency do not use this page. Ring us, or come straight in."
 msgstr "জরুরি অবস্থায় এই পেজ ব্যবহার করবেন না। আমাদের ফোন করুন, অথবা সরাসরি চলে আসুন।"
 
@@ -26861,15 +27425,15 @@ msgstr "কোনো বিল নেই।"
 msgid "deposit"
 msgstr "অগ্রিম"
 
-#: templates/portal/closed.html:5
+#: templates/portal/closed.html:6
 msgid "The patient portal is not open"
 msgstr "রোগী পোর্টাল খোলা নেই"
 
-#: templates/portal/closed.html:6
+#: templates/portal/closed.html:7
 msgid "This hospital does not offer it just now."
 msgstr "এই হাসপাতাল এখন এটি দিচ্ছে না।"
 
-#: templates/portal/closed.html:6
+#: templates/portal/closed.html:7
 msgid "Please ring"
 msgstr "অনুগ্রহ করে ফোন করুন"
 
@@ -27012,11 +27576,11 @@ msgstr "আগামী সপ্তাহগুলোতে কোনো চে
 msgid "Cancel this appointment?"
 msgstr "এই অ্যাপয়েন্টমেন্ট বাতিল করবেন?"
 
-#: templates/portal/which.html:4
+#: templates/portal/which.html:5
 msgid "Which hospital?"
 msgstr "কোন হাসপাতাল?"
 
-#: templates/portal/which.html:5
+#: templates/portal/which.html:6
 msgid "Each hospital has its own address for its patient portal. It is on your bill, or the front desk can give it to you."
 msgstr "প্রতিটি হাসপাতালের রোগী পোর্টালের নিজস্ব ঠিকানা আছে। এটি আপনার বিলে আছে, অথবা ফ্রন্ট ডেস্ক দিতে পারে।"
 

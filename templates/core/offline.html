@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "No connection" %}{% endblock %}
+{% block vendor_css %}{% endblock %}
+{% block vendor_js %}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card card app-notice">
+    <div class="card-body">
+      <img class="app-notice-icon" src="{% static 'icons/staff-192.png' %}" alt="" width="64" height="64">
+      <h1>{% trans "The hospital's server cannot be reached" %}</h1>
+      <p>{% trans "Check the Wi-Fi or mobile data. Nothing you had open is kept on this device, so the page comes back once the connection does." %}</p>
+      <button class="btn btn-primary" type="button" onclick="location.reload()">{% trans "Try again" %}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

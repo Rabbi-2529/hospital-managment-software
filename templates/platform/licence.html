@@ -1,0 +1,97 @@
+{% extends "platform/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if not_required %}
+  <div class="alert alert-info">{% trans "Licences are not enforced on this copy (LICENCE_REQUIRED is off). What a key says is shown all the same." %}</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{% trans "Licence in force" %}</h2>
+      {% if licence %}<span class="badge {{ badge }}">{{ status.label }}</span>{% endif %}
+    </div>
+    <div class="card-body">
+      {% if licence %}
+        <dl class="detail-list">
+          <dt>{% trans "Licensed to" %}</dt><dd>{{ licence.licensee }}</dd>
+          <dt>{% trans "Expires" %}</dt><dd>{{ licence.expires|date:"d M Y" }}{% if status.days_left is not None and status.days_left >= 0 %} <span class="muted">({% blocktrans count days=status.days_left %}{{ days }} day left{% plural %}{{ days }} days left{% endblocktrans %})</span>{% endif %}</dd>
+          {% if status.state == "grace" or status.state == "expired" %}<dt>{% trans "Works until" %}</dt><dd>{{ status.grace_ends|date:"d M Y" }}</dd>{% endif %}
+          <dt>{% trans "Issued" %}</dt><dd>{{ licence.issued|date:"d M Y" }}</dd>
+          <dt>{% trans "Key number" %}</dt><dd>{{ licence.id }}</dd>
+          {% if licence.note %}<dt>{% trans "Note" %}</dt><dd>{{ licence.note }}</dd>{% endif %}
+          {% if from_setting %}<dt>{% trans "Given by" %}</dt><dd>{% trans "the LICENCE_KEY setting on the server" %}</dd>{% endif %}
+        </dl>
+      {% else %}
+        <p><span class="badge badge-danger">{% trans "No licence" %}</span></p>
+        <p>{{ status.problem }}</p>
+        <p class="muted">{% trans "Until a key is installed, every hospital on this copy can read and print its records but cannot record anything new." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2 class="card-title">{% trans "Allowed and in use" %}</h2></div>
+    <div class="card-body">
+      <table class="table table-plain">
+        <tbody>
+        {% for row in limits %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td class="text-end{% if row.over %} over-limit{% endif %}">{{ row.used }} / {% if row.limit %}{{ row.limit }}{% else %}{% trans "no limit" %}{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p>
+        {% for label, allowed in modules %}<span class="chip{% if not allowed %} chip-off{% endif %}">{{ label }}</span> {% endfor %}
+      </p>
+    </div>
+  </div>
+</div>
+
+{% if can_install %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% if licence %}{% trans "Install a new key" %}{% else %}{% trans "Install a key" %}{% endif %}</h2></div>
+  <div class="card-body">
+    {% if from_setting %}<div class="alert alert-warning">{% trans "The server's LICENCE_KEY setting is in force and wins over a key installed here. Change it on the server instead." %}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-row span-all">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Install" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if history %}
+<div class="card">
+  <div class="card-head"><h2 class="card-title">{% trans "Keys installed" %}</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>{% trans "Installed" %}</th><th>{% trans "Licensed to" %}</th><th>{% trans "Expires" %}</th><th>{% trans "By" %}</th></tr></thead>
+      <tbody>
+      {% for row in history %}
+        <tr>
+          <td>{{ row.installed_at|date:"d M Y H:i" }}</td>
+          <td>{{ row.licensee }}</td>
+          <td>{{ row.expires|date:"d M Y"|default:"--" }}</td>
+          <td>{{ row.installed_by.full_name|default:"--" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

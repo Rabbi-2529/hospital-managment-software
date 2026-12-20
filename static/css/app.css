@@ -2079,3 +2079,38 @@ div.dt-container .dt-paging .dt-paging-button.disabled .page-link { color: var(-
 .patient-panel .card-body { padding-block: .35rem .5rem; }
 .patient-panel:has(.panel-empty) .card-body { padding-block: 0 .45rem; }
 .patient-panel .panel-empty { padding: 0; }
+
+/* The installed app's own pages: no connection, and going back to give another server. */
+.app-notice .card-body { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+.app-notice h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.app-notice p { margin: 0; color: var(--text-muted); font-size: .9rem; }
+.app-notice-icon { border-radius: var(--radius-lg); }
+.app-switch { margin: 1rem 0 0; text-align: center; font-size: .82rem; }
+.app-switch a { color: var(--text-muted); }
+
+/* ------------------------------------------------------------ help & guide (core/guide.html) */
+.guide-layout { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.guide-toc { position: sticky; top: calc(64px + 1rem); }
+.guide-toc-title { font-weight: 600; margin: 0 0 .5rem; color: var(--text-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.guide-toc ol { list-style: none; margin: 0 0 .85rem; padding: 0; display: grid; gap: .15rem; }
+.guide-toc a { display: flex; gap: .5rem; align-items: center; padding: .35rem .5rem; border-radius: var(--radius-sm); color: var(--text-primary); text-decoration: none; font-size: .9rem; }
+.guide-toc a:hover { background: var(--surface-alt-bg); color: var(--primary); }
+.guide-print { width: 100%; }
+.guide-main { display: grid; gap: 1.1rem; }
+.guide-chapter { scroll-margin-top: calc(64px + 1rem); }
+.guide-chapter .card-title .bi { color: var(--primary); margin-right: .25rem; }
+.guide-intro { margin: 0 0 1rem; color: var(--text-muted); max-width: 70ch; }
+.guide-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: .85rem; }
+.guide-steps li::marker { color: var(--primary); font-weight: 600; }
+.guide-steps p { margin: 0; max-width: 75ch; }
+.guide-where { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; margin-top: .25rem !important; font-size: .85rem; }
+.guide-foot { margin: 0; font-size: .85rem; }
+@media (max-width: 900px) {
+  .guide-layout { grid-template-columns: 1fr; }
+  .guide-toc { position: static; }
+}
+@media print {
+  .guide-toc { display: none; }
+  .guide-layout { display: block; }
+  .guide-chapter { break-inside: avoid-page; margin-bottom: 1rem; }
+}

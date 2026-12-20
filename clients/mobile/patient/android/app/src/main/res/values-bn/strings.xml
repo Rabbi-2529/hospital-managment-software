@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">আমার হাসপাতাল</string>
+    <string name="title_activity_main">আমার হাসপাতাল</string>
+    <string name="hms_downloading">%1$s ডাউনলোড ফোল্ডারে রাখা হচ্ছে</string>
+    <string name="hms_cannot_download">এই ফাইলটি অ্যাপ থেকে রাখা যায় না। কম্পিউটারে পাতাটি খুলুন।</string>
+</resources>

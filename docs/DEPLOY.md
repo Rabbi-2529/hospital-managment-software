@@ -40,7 +40,12 @@ cp .env.production.example .env.production   # then edit it
 docker compose build
 docker compose up -d
 docker compose exec web python manage.py createsuperuser   # the platform owner
+docker compose exec web python manage.py install_licence <key>   # or LICENCE_KEY in .env.production
 ```
+
+**A licence key.** A copy records nothing until a key is in force: every page opens, nothing new
+is saved, and no hospital can be created. Put the key you were given in `LICENCE_KEY`, run
+`install_licence`, or paste it in the console under **Operations → Licence**.
 
 Services: `db` (PostgreSQL 16), `redis`, `web` (gunicorn; migrates on start), `worker`, `beat`,
 `backup` (nightly `backup_db --media`), `caddy` (ports 80 and 443). `docker compose --profile scan
@@ -55,6 +60,14 @@ issues each hospital subdomain its own certificate on first visit, which works t
 container at a time; the web container migrates before it starts answering.
 
 ## 3b. systemd on a VM (Ubuntu 24.04)
+
+**Shortcut for a server shared with other sites:** `deploy/server/hms-iglweb.sh` does everything
+below for one domain (edit `DOMAIN` and `PORT` at its top for another server). It fetches the code
+from GitHub; put the licence key in `hms-licence.txt` beside it, then run
+`bash hms-iglweb.sh you@example.com`. Run it again to update.
+
+Set `MEDIA_ROOT=/srv/hms/media` and `STATIC_ROOT=/srv/hms/staticfiles` in `.env.production`: the
+nginx site serves them from there, and they then survive a new release.
 
 ```bash
 sudo apt install python3.12-venv postgresql redis-server nginx certbot python3-certbot-dns-cloudflare
@@ -76,6 +89,7 @@ sudo -u hms -E /srv/hms/venv/bin/python manage.py seed_plans
 sudo -u hms -E /srv/hms/venv/bin/python manage.py collectstatic --noinput
 sudo -u hms -E /srv/hms/venv/bin/python manage.py translations compile
 sudo -u hms -E /srv/hms/venv/bin/python manage.py createsuperuser
+sudo -u hms -E /srv/hms/venv/bin/python manage.py install_licence <key>
 sudo cp deploy/systemd/hms-* /etc/systemd/system/ && sudo systemctl daemon-reload
 sudo systemctl enable --now hms-web hms-worker hms-beat hms-backup.timer
 ```

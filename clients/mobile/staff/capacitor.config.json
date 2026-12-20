@@ -1,0 +1,20 @@
+{
+  "appId": "app.hms.staff",
+  "appName": "Hospital",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"],
+    "errorPath": "error.html"
+  },
+  "android": {
+    "appendUserAgent": "HMSApp/1 (staff; android)",
+    "captureInput": true
+  },
+  "ios": {
+    "appendUserAgent": "HMSApp/1 (staff; ios)",
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

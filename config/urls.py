@@ -4,12 +4,20 @@ from django.urls import include, path
 
 from apps.core import media as core_media
 from apps.core import views as core_views
+from apps.core import webapp
 from apps.pharmacy import views_shop as pharmacy_shop
 from apps.tenants import hosts as tenant_hosts
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("healthz", core_views.healthz, name="healthz"),
+    # Installing the site as an app, on a phone or a computer, and our own apps finding it.
+    path("manifest.webmanifest", webapp.staff_manifest, name="webapp_manifest"),
+    path("portal/manifest.webmanifest", webapp.patient_manifest, name="webapp_portal_manifest"),
+    path("sw.js", webapp.service_worker, name="webapp_sw"),
+    path("offline/", webapp.offline, name="webapp_offline"),
+    path("app/change-server/", webapp.change_server, name="webapp_change_server"),
+    path(".well-known/hms-app.json", webapp.hello, name="webapp_hello"),
     path("accounts/", include("apps.accounts.urls")),
     path("settings/", include("apps.branding.urls")),
     path("subscription/", include("apps.subscriptions.urls")),

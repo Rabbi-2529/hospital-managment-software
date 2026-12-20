@@ -1,0 +1,22 @@
+{
+  "name": "hms-mobile",
+  "private": true,
+  "description": "The hospital system's Android and iPhone apps: one for staff, one for patients.",
+  "scripts": {
+    "prepare:staff": "node ../tools/prepare.mjs staff staff/www",
+    "prepare:patient": "node ../tools/prepare.mjs patient patient/www",
+    "sync": "npm run prepare:staff && npm run prepare:patient && npx --workspace staff cap sync && npx --workspace patient cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  },
+  "workspaces": [
+    "staff",
+    "patient"
+  ]
+}

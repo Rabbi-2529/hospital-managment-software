@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block body %}
 <div class="auth-wrap"{% if brand.login_bg %} style="background-image:url('{{ brand.login_bg.url }}');background-size:cover;background-position:center"{% endif %}>
@@ -11,6 +12,9 @@
         <p>{% block auth_subtitle %}{{ brand.tagline }}{% endblock %}</p>
       </div>
       {% block auth_content %}{% endblock %}
+      {% if "HMSApp/" in request.META.HTTP_USER_AGENT %}
+        <p class="app-switch"><a href="{% url 'webapp_change_server' %}">{% trans "Use another server" %}</a></p>
+      {% endif %}
     </div>
   </div>
 </div>

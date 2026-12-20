@@ -21,3 +21,6 @@ EVENTS_RAISE = True
 # A posting rule that does not balance fails the test rather than being logged.
 BOOKS_STRICT = True
 AUDIT_STRICT = True
+# Licences are tested where they are switched on (tests/test_licensing.py).
+LICENCE_REQUIRED = False
+LICENCE_KEY = ""

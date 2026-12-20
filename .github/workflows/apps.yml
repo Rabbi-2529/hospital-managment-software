@@ -1,0 +1,116 @@
+# Builds the phone and desktop apps (clients/). Each build is kept as a download on the run's
+# page: Actions -> this run -> Artifacts. None of them is signed for a store yet; see
+# clients/README.md for signing and publishing.
+name: apps
+
+on:
+  push:
+    branches: [main]
+    paths: ["clients/**", "static/icons/**", ".github/workflows/apps.yml"]
+  pull_request:
+    paths: ["clients/**", "static/icons/**", ".github/workflows/apps.yml"]
+  workflow_dispatch:
+    inputs:
+      server:
+        description: "Address the apps start with (blank: they ask)"
+        required: false
+        default: ""
+
+env:
+  HMS_SERVER_URL: ${{ github.event.inputs.server }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [staff, patient]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: clients/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Packages
+        working-directory: clients/mobile
+        run: npm ci
+      - name: Start page and native sync
+        working-directory: clients/mobile
+        run: |
+          node ../tools/prepare.mjs ${{ matrix.app }} ${{ matrix.app }}/www
+          cd ${{ matrix.app }} && npx cap sync android
+      - name: Build
+        working-directory: clients/mobile/${{ matrix.app }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.app }}
+          path: clients/mobile/${{ matrix.app }}/android/app/build/outputs/apk/debug/*.apk
+
+  ios:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        app: [staff, patient]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: clients/mobile/package-lock.json
+      - name: Packages
+        working-directory: clients/mobile
+        run: npm ci
+      - name: Start page and native sync
+        working-directory: clients/mobile
+        run: |
+          node ../tools/prepare.mjs ${{ matrix.app }} ${{ matrix.app }}/www
+          cd ${{ matrix.app }} && npx cap sync ios
+      - name: Build for the simulator
+        working-directory: clients/mobile/${{ matrix.app }}/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../App-simulator.zip App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-${{ matrix.app }}-simulator
+          path: clients/mobile/${{ matrix.app }}/ios/App/App-simulator.zip
+
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: clients/desktop/package-lock.json
+      - name: Packages
+        working-directory: clients/desktop
+        run: npm ci
+      - name: Build
+        working-directory: clients/desktop
+        run: npm run dist -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            clients/desktop/dist/*.exe
+            clients/desktop/dist/*.dmg
+            clients/desktop/dist/*.AppImage
+          if-no-files-found: error

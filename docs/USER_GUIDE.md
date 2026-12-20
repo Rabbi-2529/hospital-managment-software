@@ -1,5 +1,7 @@
 # User guide
 
+The same help, step by step, is inside the system: **Help & guide** in the menu.
+
 What each person in the hospital does with the system, by role. Everybody sees only the parts
 their role allows and their hospital's plan includes; the menu leaves out the rest. The language
 switch (English / বাংলা) is at the top of every page.

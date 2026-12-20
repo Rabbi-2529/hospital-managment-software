@@ -104,8 +104,13 @@ def provision_hospital(
 
     Returns `(tenant, admin_user)`.
     """
+    from apps.licensing.state import check_room
+
     User = get_user_model()
     slug = check_slug(slug or name)
+    # A new hospital brings a main branch and an administrator: all three must fit the licence.
+    for limit in ("hospitals", "branches", "users"):
+        check_room(limit)
 
     if User.objects.filter(email__iexact=admin_email).exists():
         raise ValueError(f"{admin_email} is already in use.")

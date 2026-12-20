@@ -736,6 +736,23 @@
     show();
   };
 
+  /* In the Android app a page's Print goes to the phone's printing (HmsNative comes from the
+     app's MainActivity, written by clients/tools/native_setup.py). */
+  if (window.HmsNative && typeof window.HmsNative.print === "function") {
+    window.print = function () { window.HmsNative.print(); };
+  }
+
+  /* ------------------------------------------------------------ installable */
+  /* The service worker keeps the stylesheet, scripts and a "no connection" page, never a
+     page of anybody's data (templates/core/sw.js). */
+  function initServiceWorker() {
+    const url = document.body.dataset.swUrl;
+    if (!url || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register(url, { scope: "/" }).catch(function () {
+      /* a browser that refuses still has the whole site */
+    });
+  }
+
   /* ------------------------------------------------------------ boot */
   document.addEventListener("DOMContentLoaded", function () {
     const choice = document.body.dataset.themeMode || "light";
@@ -757,6 +774,7 @@
     HMS.initDatePickers(document);
     HMS.applyChartTheme();
     initCharts();
+    initServiceWorker();
     // The menu is longer than the window. Show the part that says where you are,
     // moving the menu only: scrollIntoView would move the page as well.
     // The menu is longer than the window. Show the part that says where you are,

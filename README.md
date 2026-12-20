@@ -504,6 +504,9 @@ run these from cron instead. Not both.
 | Every ten minutes | `python manage.py check_online_payments` |
 | Each hour from 6 to 9 in the morning | `python manage.py send_reports` |
 | Once a morning | `python manage.py send_daily_messages` |
+| 00:15 each night | `python manage.py post_ipd_charges` |
+| 00:20 each night | `python manage.py close_staff_accounts` |
+| Every three hours | `python manage.py tidy_blood_bank` |
 
 A hospital that existed before these modules needs its stores, its theatre, the new document
 numbers and the new permissions once:
@@ -572,6 +575,53 @@ python manage.py seed_demo --tenants 3
 
 makes three furnished demo hospitals (`lakeview`, `greenvalley`, `sunrise`): 40 staff, 500 patients,
 a month of clinics, lab orders, bills and stock each. Never on a live database.
+
+## Licence keys
+
+Every copy of the system needs a licence key in force. A key is signed with a private key
+only the vendor holds and checked by the copy itself, with no internet needed. It says who
+the copy is licensed to, until when, which modules, and how many hospitals, branches and
+staff accounts it may have.
+
+| Licence | What happens |
+| --- | --- |
+| In force | Everything the key allows; a notice in its last 30 days |
+| Expired, within `LICENCE_GRACE_DAYS` (14) | Still works, with a warning to renew |
+| Expired longer, missing, or not valid | **Read only**: every record opens and prints, nothing new is saved, no hospital can be added |
+| A module not on the key | Gone for every hospital on the copy |
+| At a limit | Adding one more hospital, branch or staff account is refused with a reason |
+
+Install a key in the console (**Operations → Licence**), with `manage.py install_licence <key>`,
+or by setting `LICENCE_KEY`. A development copy runs without one (`LICENCE_REQUIRED` is off in
+`config/settings/dev.py`).
+
+**Issuing keys (the vendor only).** Once, make the signing key; it is written outside the
+project and its public half goes into `apps/licensing/vendor.pub`, which ships with every copy:
+
+```powershell
+python manage.py licence_keypair
+```
+
+Then a key per installation:
+
+```powershell
+python manage.py issue_licence --to "City Hospital" --months 12 --hospitals 1 --users 80 --modules opd,ipd,lab,pharmacy,billing
+```
+
+`--modules all` (the default) gives every module; a limit of 0 means none. Keep the signing key
+backed up offline: lose it and no copy already out there can be given a new key; leak it and
+anyone can issue them. A key cannot be cancelled once given, only left to expire, so issue
+them for a year or less. And a key stops honest misuse, not someone who changes the code.
+
+## Apps for phones and computers
+
+The site installs as an app from the browser: staff get the whole system, patients the
+portal, each with its own icon. `clients/` holds the store apps built on it: **Hospital**
+and **My Hospital** for Android and iPhone, and **Hospital** for Windows, macOS and Linux.
+They open on a page that asks for the server's address, then show the hospital's own
+pages, with printing, downloads and the camera. GitHub builds all of them
+(`.github/workflows/apps.yml`); `clients/README.md` covers building, signing and the
+stores.
 
 ## Status
 

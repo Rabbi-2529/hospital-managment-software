@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="guide-layout">
+  <nav class="guide-toc card" aria-label="{% trans 'Chapters' %}">
+    <div class="card-body">
+      <p class="guide-toc-title">{% trans "Chapters" %}</p>
+      <ol>
+        {% for chapter in chapters %}
+          <li><a href="#{{ chapter.id }}"><i class="bi {{ chapter.icon }}"></i> {{ chapter.title }}</a></li>
+        {% endfor %}
+      </ol>
+      <button type="button" class="btn btn-ghost btn-sm guide-print" data-print>{% trans "Print the guide" %}</button>
+    </div>
+  </nav>
+
+  <div class="guide-main">
+    {% for chapter in chapters %}
+      <section class="card guide-chapter" id="{{ chapter.id }}">
+        <div class="card-head">
+          <h2 class="card-title"><i class="bi {{ chapter.icon }}"></i> {{ forloop.counter }}. {{ chapter.title }}</h2>
+        </div>
+        <div class="card-body">
+          <p class="guide-intro">{{ chapter.intro }}</p>
+          <ol class="guide-steps">
+            {% for step in chapter.steps %}
+              <li>
+                <p>{{ step.text }}</p>
+                {% if step.where %}
+                  <p class="guide-where">
+                    <span class="muted">{% trans "In the menu:" %} {{ step.where }}</span>
+                    {% if step.href %}<a class="row-open" href="{{ step.href }}">{% trans "Open" %} <i class="bi bi-chevron-right"></i></a>{% endif %}
+                  </p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+    {% endfor %}
+    <p class="muted guide-foot">{% trans "A page you cannot open is not in your role or your hospital's plan. Your hospital's administrator can change roles." %}</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll("[data-print]").forEach(function (button) {
+    button.addEventListener("click", function () { window.print(); });
+  });
+</script>
+{% endblock %}

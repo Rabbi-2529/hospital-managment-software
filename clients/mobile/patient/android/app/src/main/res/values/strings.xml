@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">My Hospital</string>
+    <string name="title_activity_main">My Hospital</string>
+    <string name="package_name">app.hms.patient</string>
+    <string name="custom_url_scheme">app.hms.patient</string>
+    <string name="hms_downloading">Saving %1$s to Downloads</string>
+    <string name="hms_cannot_download">This file cannot be saved from the app. Open the page on a computer.</string>
+</resources>

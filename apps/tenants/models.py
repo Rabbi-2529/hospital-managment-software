@@ -128,7 +128,10 @@ class Tenant(TimeStampedModel):
 
     @property
     def is_read_only(self):
-        return self.access_state in READ_ONLY_STATES
+        """Expired, or the copy's licence is not in force (apps/licensing/state.py)."""
+        from apps.licensing.state import allows_writing
+
+        return self.access_state in READ_ONLY_STATES or (not self.is_locked and not allows_writing())
 
     @property
     def is_locked(self):
@@ -157,7 +160,9 @@ class Tenant(TimeStampedModel):
         Override first, then the plan. A hospital with no plan gets nothing, which is
         the safe default for a half-provisioned account.
         """
-        if self.is_locked:
+        from apps.licensing.state import allows_module
+
+        if self.is_locked or not allows_module(module_key):
             return False
         override = (self.feature_overrides or {}).get(module_key)
         if override is not None:
@@ -172,6 +177,10 @@ class Tenant(TimeStampedModel):
         taking their screens away would be a surprise. Nor is a locked hospital emptied
         out here: the lock has its own screen, and an expired one must still read.
         """
+        from apps.licensing.state import allows_module
+
+        if not allows_module(module_key):
+            return False
         override = (self.feature_overrides or {}).get(module_key)
         if override is not None:
             return bool(override)

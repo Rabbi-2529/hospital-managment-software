@@ -58,6 +58,7 @@ CONSOLE_PAGES = [
     "platform:impersonation_log",
     "platform:usage",
     "platform:signup_list",
+    "platform:licence",
 ]
 
 

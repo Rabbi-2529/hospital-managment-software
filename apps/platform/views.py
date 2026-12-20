@@ -20,6 +20,9 @@ from django.views.generic import CreateView, DeleteView, FormView, TemplateView,
 
 from apps.core.datatables import DataTableColumn
 from apps.core.tenancy import bypass_tenant, tenant_context
+from apps.licensing import state as licensing
+from apps.licensing.forms import InstallForm
+from apps.licensing.models import InstalledLicence
 from apps.subscriptions import services as billing
 from apps.subscriptions.features import MODULES
 from apps.subscriptions.models import InvoiceStatus, Plan, PlatformInvoice, SubscriptionEvent
@@ -889,3 +892,73 @@ def chart_data(request):
             "plans": snapshot["plans"],
         }
     )
+
+
+# ============================================================================= licence
+class LicenceView(PlatformPermissionMixin, FormView):
+    """The copy's licence: what is in force, what it allows against what is used, and a
+    place to paste a new key. Installing needs `licensing.add_installedlicence` too."""
+
+    template_name = "platform/licence.html"
+    permission_required = "licensing.view_installedlicence"
+    form_class = InstallForm
+    page_title = "Licence"
+    active_menu = "platform_licence"
+    breadcrumbs = [{"label": "Licence"}]
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        current = licensing.status()
+        if current.state == licensing.OFF:
+            # Not enforced here, but whoever opens this page wants to know what a key says.
+            current = licensing.evaluate(*licensing._key_in_force())
+            context["not_required"] = True
+        licence = current.licence
+        used = licensing.counts()
+        context.update(
+            status=current,
+            licence=licence,
+            badge={
+                licensing.ACTIVE: "badge-success",
+                licensing.ENDING: "badge-info",
+                licensing.GRACE: "badge-warning",
+            }.get(current.state, "badge-danger"),
+            limits=[
+                {
+                    "label": label,
+                    "used": used[name],
+                    "limit": licence.limit(name) if licence else 0,
+                    "over": bool(licence and licence.limit(name) and used[name] > licence.limit(name)),
+                }
+                for name, label in (
+                    ("hospitals", _("Hospitals")),
+                    ("branches", _("Branches")),
+                    ("users", _("Staff accounts")),
+                )
+            ],
+            modules=[
+                (label, licence is None or licence.allows_module(key)) for key, (label, _d) in MODULES.items()
+            ],
+            history=InstalledLicence.objects.select_related("installed_by")[:10],
+            can_install=self.request.user.has_perm("licensing.add_installedlicence"),
+            from_setting=current.source == "setting",
+        )
+        return context
+
+    def form_valid(self, form):
+        if not self.request.user.has_perm("licensing.add_installedlicence"):
+            raise PermissionDenied
+        licence = form.licence
+        InstalledLicence.objects.create(
+            key=form.cleaned_data["key"],
+            licensee=licence.licensee,
+            expires=licence.expires,
+            installed_by=self.request.user,
+        )
+        licensing.forget()
+        messages.success(
+            self.request,
+            _("Licence installed: %(name)s, until %(date)s.")
+            % {"name": licence.licensee, "date": licence.expires.strftime("%d %b %Y")},
+        )
+        return redirect("platform:licence")

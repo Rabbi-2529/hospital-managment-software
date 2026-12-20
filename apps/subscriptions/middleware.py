@@ -22,6 +22,8 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.licensing.state import allows_writing
+
 #: URL namespaces that stay reachable whatever the subscription says. The patient portal asks
 #: for itself: it is about the hospital whose portal it is, not the one whose staff member
 #: happens to be signed in on the same computer. So does the API, which knows its hospital only
@@ -82,6 +84,15 @@ class SubscriptionGateMiddleware:
             return redirect(reverse("subscription:locked"))
 
         if tenant.is_read_only and request.method not in SAFE_METHODS:
+            if not allows_writing():
+                messages.error(
+                    request,
+                    _(
+                        "This copy of the system has no licence in force, so records are read-only. "
+                        "Ask whoever runs the server to install a licence key."
+                    ),
+                )
+                return redirect(reverse("core:dashboard"))
             messages.error(
                 request,
                 _(

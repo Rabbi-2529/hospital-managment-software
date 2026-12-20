@@ -8,6 +8,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ brand.site_name }}{% endblock %}</title>
   {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon.url }}">{% endif %}
+  {% comment %}
+    Installable as an app. Staff install the whole system; the portal names its own manifest
+    (templates/portal/base.html), so a patient installs only the portal. apps/core/webapp.py.
+  {% endcomment %}
+  {% block app_head %}
+    <link rel="manifest" href="{% url 'webapp_manifest' %}">
+    {% if not brand.favicon %}<link rel="icon" href="{% static 'icons/staff-32.png' %}">{% endif %}
+    <link rel="apple-touch-icon" href="{% static 'icons/staff-apple-180.png' %}">
+  {% endblock %}
+  <meta name="theme-color" content="{{ theme.primary }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{ brand.site_short_name|default:brand.site_name }}">
 
   {% comment %}
     Avoids a flash of the wrong theme by applying the stored choice before first paint.
@@ -44,6 +58,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body data-theme-mode="{{ theme_mode|default:'light' }}"
+      data-sw-url="{% url 'webapp_sw' %}"
       data-theme-key="hms-theme-mode:{% if user.is_authenticated %}{{ user.pk }}{% else %}anon{% endif %}"
       data-theme-toggle-url="{% if user.is_authenticated %}{% url 'accounts:toggle_theme_mode' %}{% endif %}">
 

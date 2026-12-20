@@ -1,0 +1,10 @@
+{
+  "_readme": "Settings every app is built with. See clients/README.md.",
+  "server": "",
+  "appIdPrefix": "app.hms",
+  "names": {
+    "staff": "Hospital",
+    "patient": "My Hospital"
+  },
+  "allowNavigation": ["*"]
+}

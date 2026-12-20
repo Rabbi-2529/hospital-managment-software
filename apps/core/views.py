@@ -114,3 +114,47 @@ def server_error(request):
         said = {"code": "our_fault", "message": "Something broke on our side. It has been written down."}
         return JsonResponse({"error": said}, status=500)
     return render(request, "errors/500.html", status=500)
+
+
+class GuideView(DashboardMixin, TemplateView):
+    """How to run the system, for everybody signed in, written for the hospital's administrator.
+
+    Each step says where it is in the menu, and links there only if the reader may open it.
+    """
+
+    template_name = "core/guide.html"
+    page_title = _("Help & guide")
+    page_subtitle = _("How to run the hospital on the system, step by step.")
+    active_menu = "guide"
+
+    def get_context_data(self, **kwargs):
+        from django.utils.translation import gettext
+
+        from .guide import GUIDE
+        from .navigation import MENU
+
+        context = super().get_context_data(**kwargs)
+        where = {}
+        for section in MENU:
+            for child in section.get("children", []):
+                where[child.get("key")] = f"{gettext(section['label'])} → {gettext(child['label'])}"
+            if section.get("key"):
+                where[section["key"]] = gettext(section["label"])
+        mine = {}
+        for section in build_menu(self.request.user):
+            for item in section.get("children") or [section]:
+                if item.get("key") and item.get("href"):
+                    mine[item["key"]] = item["href"]
+        context["chapters"] = [
+            {
+                **chapter,
+                "title": gettext(chapter["title"]),
+                "intro": gettext(chapter["intro"]),
+                "steps": [
+                    {"text": gettext(text), "where": where.get(key, ""), "href": mine.get(key)}
+                    for text, key in chapter["steps"]
+                ],
+            }
+            for chapter in GUIDE
+        ]
+        return context

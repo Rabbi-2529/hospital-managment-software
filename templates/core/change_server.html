@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Use another server" %}{% endblock %}
+{% block vendor_css %}{% endblock %}
+{% block vendor_js %}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card card app-notice">
+    <div class="card-body">
+      {% if start %}
+        <h1>{% trans "Use another server" %}</h1>
+        <p>{% trans "Opening the app's first page..." %}</p>
+        <a class="btn btn-primary" id="app-start" href="{{ start }}">{% trans "Continue" %}</a>
+        <script>location.replace(document.getElementById("app-start").href);</script>
+      {% else %}
+        <h1>{% trans "This is for the hospital app" %}</h1>
+        <p>{% trans "In a browser, type another address in the address bar instead." %}</p>
+        <a class="btn btn-primary" href="/">{% trans "Back" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

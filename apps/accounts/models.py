@@ -88,6 +88,16 @@ class User(AbstractBaseUser, PermissionsMixin):
             raise ValidationError({"tenant": _("Platform staff must not belong to a hospital.")})
         if not self.is_platform_staff and not self.tenant_id:
             raise ValidationError({"tenant": _("Hospital staff must belong to a hospital.")})
+        if not self.is_platform_staff and self.is_active and self._takes_a_seat():
+            from apps.licensing.state import validate_room
+
+            validate_room("users")
+
+    def _takes_a_seat(self):
+        """New, or turned back on: either way one more staff account in use."""
+        if self._state.adding or not self.pk:
+            return True
+        return not type(self)._base_manager.filter(pk=self.pk, is_active=True).exists()
 
     def get_full_name(self):
         return self.full_name

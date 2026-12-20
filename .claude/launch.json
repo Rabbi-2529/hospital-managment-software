@@ -6,6 +6,12 @@
       "runtimeExecutable": "./venv/Scripts/python.exe",
       "runtimeArgs": ["manage.py", "runserver", "8746"],
       "port": 8746
+    },
+    {
+      "name": "app-start",
+      "runtimeExecutable": "./venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "http.server", "8750", "--bind", "127.0.0.1", "--directory", "clients/desktop/start"],
+      "port": 8750
     }
   ]
 }

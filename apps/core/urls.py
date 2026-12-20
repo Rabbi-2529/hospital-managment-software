@@ -9,6 +9,7 @@ app_name = "core"
 urlpatterns = [
     path("home/", views.home, name="home"),
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
+    path("guide/", views.GuideView.as_view(), name="guide"),
     path("select2/<str:key>/", select2_view, name="select2"),
     path("search/", omnisearch_view, name="omnisearch"),
 ]

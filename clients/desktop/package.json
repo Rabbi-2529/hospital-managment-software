@@ -1,0 +1,31 @@
+{
+  "name": "hms-desktop",
+  "productName": "Hospital",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The hospital system as a desktop app for Windows, macOS and Linux.",
+  "main": "main.js",
+  "author": "Hospital Management System",
+  "scripts": {
+    "prepare-start": "node ../tools/prepare.mjs staff start",
+    "start": "npm run prepare-start && electron .",
+    "dist": "npm run prepare-start && electron-builder",
+    "dist:win": "npm run prepare-start && electron-builder --win",
+    "dist:mac": "npm run prepare-start && electron-builder --mac",
+    "dist:linux": "npm run prepare-start && electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.hms.desktop",
+    "productName": "Hospital",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "start/**/*"],
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false },
+    "mac": { "target": ["dmg"], "category": "public.app-category.medical", "icon": "build/icon.png" },
+    "linux": { "target": ["AppImage"], "category": "Office", "icon": "build/icon.png" }
+  }
+}

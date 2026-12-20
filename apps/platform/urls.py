@@ -6,6 +6,7 @@ app_name = "platform"
 
 urlpatterns = [
     path("", views.ConsoleHome.as_view(), name="home"),
+    path("licence/", views.LicenceView.as_view(), name="licence"),
     path("charts/", views.chart_data, name="chart_data"),
     # hospitals
     path("hospitals/", views.TenantListView.as_view(), name="tenant_list"),

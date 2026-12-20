@@ -2,3 +2,6 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
 deploy/** text eol=lf
+# Gradle wrappers: the Unix one runs on Linux and macOS builders.
+gradlew text eol=lf
+gradlew.bat text eol=crlf

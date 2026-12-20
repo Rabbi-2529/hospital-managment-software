@@ -41,3 +41,8 @@ desktop.ini
 # Backups and hospital exports: never in the repository.
 backups/
 exports/
+
+# Licence signing keys belong to the vendor alone (manage.py licence_keypair writes them
+# outside the project); never let one in by accident.
+*.pem
+signing-key*

@@ -18,6 +18,7 @@ from django.utils.translation import gettext as _
 from django.views.generic import CreateView, FormView, TemplateView
 
 from apps.branding.services import resolve_branding
+from apps.licensing.state import LicenceLimit
 from apps.subscriptions.features import MODULES
 from apps.subscriptions.models import Plan
 from apps.tenants.services import SlugUnavailable, provision_hospital, suggest_slug
@@ -245,6 +246,9 @@ class SignupSetupView(PublicPageMixin, FormView):
                 phone=data.get("phone", "") or self.signup.phone,
                 address=data.get("address", ""),
             )
+        except LicenceLimit as exc:
+            form.add_error(None, str(exc))
+            return self.form_invalid(form)
         except (SlugUnavailable, ValueError) as exc:
             # Somebody took the address between signing up and finishing. Offer a free one
             # rather than dead-ending them.
