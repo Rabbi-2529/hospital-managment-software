@@ -150,8 +150,9 @@ for unit in hms-web.service hms-worker.service hms-beat.service hms-backup.servi
 done
 sudo systemctl daemon-reload
 if systemctl is-active --quiet hms-web; then
-    sudo systemctl reload hms-web
-    sudo systemctl restart hms-worker hms-beat
+    # A restart, not a reload: gunicorn keeps the folder it started in, so a
+    # reload would go on serving the previous release.
+    sudo systemctl restart hms-web hms-worker hms-beat
 else
     sudo systemctl enable --now hms-web hms-worker hms-beat hms-backup.timer
 fi
