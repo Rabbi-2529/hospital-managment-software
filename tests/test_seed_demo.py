@@ -33,3 +33,31 @@ def test_a_demo_hospital_is_furnished(settings, tmp_path, capsys):
     call_command("seed_demo", tenants=1, staff=12, patients=30, days=3)  # a second run leaves it be
     with tenant_context(hospitals[0]):
         assert Patient.objects.count() == 30
+
+
+def test_an_existing_hospital_can_be_filled(settings, tmp_path, capsys):
+    from django.core.management.base import CommandError
+
+    from apps.tenants.services import provision_hospital
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    call_command("seed_plans", verbosity=0)
+    tenant, admin = provision_hospital(
+        name="IGL Hospital",
+        slug="igl",
+        admin_email="info@igl.test",
+        admin_password="Igl-pass-2026!",
+        trial_days=30,
+    )
+    call_command("seed_demo", into="igl", staff=12, patients=25, days=3)
+    with tenant_context(tenant):
+        assert Patient.objects.count() == 25
+        assert Appointment.objects.exists() and LabOrder.objects.exists()
+        assert Bill.objects.exists() and Batch.objects.exists()
+    admin.refresh_from_db()
+    assert admin.check_password("Igl-pass-2026!")  # its own administrator is left alone
+    assert "Password for every demo staff sign-in" in capsys.readouterr().out
+    with pytest.raises(CommandError, match="already has demo records"):
+        call_command("seed_demo", into="igl", staff=12, patients=25, days=3)
+    with pytest.raises(CommandError, match="No hospital"):
+        call_command("seed_demo", into="nowhere")

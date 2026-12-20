@@ -2,6 +2,7 @@
 
     manage.py seed_demo --tenants 3
     manage.py seed_demo --tenants 1 --patients 100 --staff 15   # quicker
+    manage.py seed_demo --into igl --patients 150 --staff 20     # fill a hospital that exists
 
 Each hospital gets its own palette and a logo drawn here. Everything goes through the same
 services the app uses, so the numbers, the books and the reports agree with each other. Run it
@@ -125,12 +126,20 @@ class Command(BaseCommand):
         parser.add_argument("--days", type=int, default=30, help="How many days of clinics behind today.")
         parser.add_argument("--password", help="For every demo sign-in. Default: a fresh one, printed once.")
         parser.add_argument("--seed", type=int, default=23, help="The same seed makes the same people.")
+        parser.add_argument(
+            "--into",
+            metavar="SLUG",
+            help="Fill this existing hospital with demo records instead of making new demo hospitals.",
+        )
 
     def handle(self, *args, **options):
         if not 1 <= options["tenants"] <= len(HOSPITALS):
             raise CommandError(f"--tenants must be between 1 and {len(HOSPITALS)}.")
         self.random = random.Random(options["seed"])
         password = options["password"] or secrets.token_urlsafe(12)
+        if options["into"]:
+            self.fill_existing(options["into"], options, password)
+            return
         call_command("seed_plans", verbosity=0)
         for name, slug, palette, colour in HOSPITALS[: options["tenants"]]:
             if Tenant.objects.filter(slug=slug).exists():
@@ -143,6 +152,31 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"{name}: sign in at admin@{slug}.demo"))
         if not options["password"]:
             self.stdout.write(f"Password for every demo sign-in: {password}")
+
+    def fill_existing(self, slug, options, password):
+        """Demo records in a hospital somebody already made: the staff it adds sign in with
+        `<role><n>@<slug>.demo` and one shared password; its own administrator is left alone."""
+        tenant = Tenant.objects.filter(slug=slug).first()
+        if tenant is None:
+            raise CommandError(f"No hospital with the address {slug!r}.")
+        User = get_user_model()
+        if User.objects.filter(tenant=tenant, email__iendswith=f"@{slug}.demo").exists():
+            raise CommandError(f"{tenant.name} already has demo records: left as it is.")
+        admin = (
+            User.objects.filter(tenant=tenant, is_active=True, roles__name="Hospital Admin")
+            .order_by("pk")
+            .first()
+            or User.objects.filter(tenant=tenant, is_active=True).order_by("pk").first()
+        )
+        if admin is None:
+            raise CommandError(f"{tenant.name} has no active account to record the demo work under.")
+        call_command("seed_masters", slug, "--demo", verbosity=0)
+        with capture.paused(), transaction.atomic(), tenant_context(tenant):
+            self.furnish(tenant, admin, options, password)
+        self.stdout.write(self.style.SUCCESS(f"{tenant.name}: demo records added."))
+        self.stdout.write(f"Demo staff sign in as e.g. doctor1@{slug}.demo, cashier...@{slug}.demo")
+        if not options["password"]:
+            self.stdout.write(f"Password for every demo staff sign-in: {password}")
 
     # ------------------------------------------------------------------------ hospital
 
