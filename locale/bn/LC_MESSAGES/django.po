@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HMS VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:21+0600\n"
+"POT-Creation-Date: 2026-12-21 16:00+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: bn\n"
@@ -471,7 +471,7 @@ msgstr "ক্রেডিট"
 #: apps/pharmacy/models.py:466 apps/pharmacy/models.py:564
 #: apps/pharmacy/models.py:893 apps/pharmacy/models.py:939
 #: apps/pharmacy/models.py:1076 apps/pharmacy/models.py:1149
-#: apps/platform/models.py:307 apps/radiology/models.py:442
+#: apps/platform/models.py:318 apps/radiology/models.py:442
 #: apps/staff/models.py:277 apps/staff/models.py:356 apps/staff/models.py:405
 #: apps/subscriptions/models.py:189 apps/subscriptions/models.py:270
 msgid "note"
@@ -2685,7 +2685,7 @@ msgstr "বন্ধ"
 msgid "Out of date"
 msgstr "মেয়াদোত্তীর্ণ"
 
-#: apps/api/models.py:85 apps/platform/models.py:298
+#: apps/api/models.py:85 apps/platform/models.py:309
 msgid "app"
 msgstr "অ্যাপ"
 
@@ -8588,7 +8588,7 @@ msgid "title"
 msgstr "শিরোনাম"
 
 #: apps/emr/models.py:807 apps/hrm/models.py:292 apps/patients/models.py:390
-#: apps/platform/models.py:299 apps/radiology/models.py:438
+#: apps/platform/models.py:310 apps/radiology/models.py:438
 msgid "file"
 msgstr "ফাইল"
 
@@ -16124,51 +16124,63 @@ msgstr "কনসোলের গাঢ় মেনুতে দেখানো
 msgid "For the browser tab and a phone's home screen. Square, at least 192 x 192. Leave empty to use the logo."
 msgstr "ব্রাউজারের ট্যাব ও ফোনের হোম স্ক্রিনের জন্য। বর্গাকার, অন্তত ১৯২ x ১৯২। লোগো ব্যবহার করতে খালি রাখুন।"
 
-#: apps/platform/models.py:250 apps/platform/models.py:251
+#: apps/platform/models.py:245
+msgid "website video"
+msgstr "ওয়েবসাইটের ভিডিও"
+
+#: apps/platform/models.py:249
+msgid "A tour of the system, shown on the public website. Put in place with manage.py site_video."
+msgstr "সিস্টেমের একটি পরিচিতি, পাবলিক ওয়েবসাইটে দেখানো হয়। manage.py site_video দিয়ে বসানো হয়।"
+
+#: apps/platform/models.py:253
+msgid "picture before the video plays"
+msgstr "ভিডিও চালু হওয়ার আগের ছবি"
+
+#: apps/platform/models.py:261 apps/platform/models.py:262
 msgid "system name and logo"
 msgstr "সিস্টেমের নাম ও লোগো"
 
-#: apps/platform/models.py:272
+#: apps/platform/models.py:283
 msgid "Staff app for Android"
 msgstr "অ্যান্ড্রয়েডের জন্য স্টাফ অ্যাপ"
 
-#: apps/platform/models.py:273
+#: apps/platform/models.py:284
 msgid "Staff app for Windows"
 msgstr "উইন্ডোজের জন্য স্টাফ অ্যাপ"
 
-#: apps/platform/models.py:274
+#: apps/platform/models.py:285
 msgid "Staff app for macOS"
 msgstr "macOS-এর জন্য স্টাফ অ্যাপ"
 
-#: apps/platform/models.py:275
+#: apps/platform/models.py:286
 msgid "Staff app for Linux"
 msgstr "লিনাক্সের জন্য স্টাফ অ্যাপ"
 
-#: apps/platform/models.py:276 templates/core/get_app.html:61
+#: apps/platform/models.py:287 templates/core/get_app.html:61
 msgid "Patient app for Android"
 msgstr "অ্যান্ড্রয়েডের জন্য রোগীর অ্যাপ"
 
-#: apps/platform/models.py:301
+#: apps/platform/models.py:312
 msgid "or a link to it"
 msgstr "অথবা এর লিংক"
 
-#: apps/platform/models.py:304
+#: apps/platform/models.py:315
 msgid "Where it can be downloaded instead, for a file too big to upload here."
 msgstr "এখানে আপলোডের জন্য খুব বড় ফাইল হলে, যেখান থেকে ডাউনলোড করা যায়।"
 
-#: apps/platform/models.py:306
+#: apps/platform/models.py:317
 msgid "version"
 msgstr "সংস্করণ"
 
-#: apps/platform/models.py:307
+#: apps/platform/models.py:318
 msgid "Shown under the button."
 msgstr "বোতামের নিচে দেখানো হয়।"
 
-#: apps/platform/models.py:314
+#: apps/platform/models.py:325
 msgid "app to download"
 msgstr "ডাউনলোডের অ্যাপ"
 
-#: apps/platform/models.py:315
+#: apps/platform/models.py:326
 msgid "apps to download"
 msgstr "ডাউনলোডের অ্যাপ"
 
@@ -16977,40 +16989,40 @@ msgstr "ডেমোর অনুরোধ"
 msgid "demo requests"
 msgstr "ডেমোর অনুরোধ"
 
-#: apps/public/views.py:109
+#: apps/public/views.py:112
 msgid "Thank you -- we will be in touch."
 msgstr "ধন্যবাদ -- আমরা যোগাযোগ করব।"
 
-#: apps/public/views.py:155
+#: apps/public/views.py:158
 msgid "Shop name"
 msgstr "দোকানের নাম"
 
-#: apps/public/views.py:156
+#: apps/public/views.py:159
 msgid "Green Life Pharmacy"
 msgstr "গ্রিন লাইফ ফার্মেসি"
 
-#: apps/public/views.py:157
+#: apps/public/views.py:160
 msgid "green-life"
 msgstr "green-life"
 
-#: apps/public/views.py:159
+#: apps/public/views.py:162
 msgid "Business name"
 msgstr "প্রতিষ্ঠানের নাম"
 
-#: apps/public/views.py:160
+#: apps/public/views.py:163
 msgid "Rahman Traders"
 msgstr "রহমান ট্রেডার্স"
 
-#: apps/public/views.py:161
+#: apps/public/views.py:164
 msgid "rahman-traders"
 msgstr "rahman-traders"
 
-#: apps/public/views.py:173
+#: apps/public/views.py:176
 #, python-format
 msgid "Confirm your email to finish setting up %(name)s"
 msgstr "%(name)s তৈরি শেষ করতে আপনার ইমেইল নিশ্চিত করুন"
 
-#: apps/public/views.py:175
+#: apps/public/views.py:178
 #, python-format
 msgid ""
 "Hello %(name)s,\n"
@@ -17029,29 +17041,29 @@ msgstr ""
 "\n"
 "আপনি এটি না চেয়ে থাকলে এই বার্তা উপেক্ষা করুন -- কিছুই তৈরি হয়নি।\n"
 
-#: apps/public/views.py:196
+#: apps/public/views.py:199
 msgid "That hospital is already set up. Sign in to carry on."
 msgstr "এই হাসপাতাল আগেই তৈরি। চালিয়ে যেতে সাইন ইন করুন।"
 
-#: apps/public/views.py:199
+#: apps/public/views.py:202
 msgid "That signup was not accepted. Please contact us."
 msgstr "এই সাইন-আপ গ্রহণ করা হয়নি। অনুগ্রহ করে আমাদের সাথে যোগাযোগ করুন।"
 
-#: apps/public/views.py:215
+#: apps/public/views.py:218
 msgid "This hospital is already set up."
 msgstr "এই হাসপাতাল আগেই তৈরি।"
 
-#: apps/public/views.py:257
+#: apps/public/views.py:260
 #, python-format
 msgid "%(problem)s Try '%(suggestion)s' -- go back and change the address."
 msgstr "%(problem)s '%(suggestion)s' চেষ্টা করুন -- ফিরে গিয়ে ঠিকানা বদলান।"
 
-#: apps/public/views.py:269
+#: apps/public/views.py:272
 #, python-format
 msgid "Welcome to %s. Everything below is yours to change."
 msgstr "%s এ স্বাগতম। নিচের সবকিছু আপনি বদলাতে পারবেন।"
 
-#: apps/public/views.py:277
+#: apps/public/views.py:280
 msgid "Give an address."
 msgstr "একটি ঠিকানা দিন।"
 
@@ -27449,7 +27461,7 @@ msgstr "প্রতি মাসে"
 
 #: templates/platform/plan_list.html:16
 #: templates/platform/tenant_detail.html:36
-#: templates/platform/tenant_detail.html:93 templates/public/home.html:39
+#: templates/platform/tenant_detail.html:93 templates/public/home.html:55
 msgid "Modules"
 msgstr "মডিউল"
 
@@ -27995,13 +28007,13 @@ msgid "Features"
 msgstr "বৈশিষ্ট্য"
 
 #: templates/public/base.html:21 templates/public/base.html:46
-#: templates/public/home.html:117 templates/public/pricing.html:4
+#: templates/public/home.html:133 templates/public/pricing.html:4
 #: templates/public/pricing.html:8
 msgid "Pricing"
 msgstr "মূল্য"
 
 #: templates/public/base.html:22 templates/public/contact.html:4
-#: templates/public/home.html:17 templates/public/home.html:141
+#: templates/public/home.html:20 templates/public/home.html:157
 msgid "Book a demo"
 msgstr "ডেমো বুক করুন"
 
@@ -28095,159 +28107,171 @@ msgstr "পুরো হাসপাতাল।"
 msgid "Outpatients, wards, theatre, laboratory, pharmacy and billing -- in one place, in your hospital's own colours, on your own address."
 msgstr "বহির্বিভাগ, ওয়ার্ড, থিয়েটার, ল্যাব, ফার্মেসি ও বিলিং -- এক জায়গায়, আপনার হাসপাতালের নিজের রঙে, নিজের ঠিকানায়।"
 
-#: templates/public/home.html:16 templates/public/home.html:140
+#: templates/public/home.html:16 templates/public/home.html:156
 msgid "Start a free trial"
 msgstr "ফ্রি ট্রায়াল শুরু করুন"
 
-#: templates/public/home.html:19
+#: templates/public/home.html:18
+msgid "Watch the tour"
+msgstr "পরিচিতি দেখুন"
+
+#: templates/public/home.html:23
 msgid "No card needed. Your hospital is ready in a couple of minutes."
 msgstr "কার্ড লাগবে না। দুই-এক মিনিটে আপনার হাসপাতাল প্রস্তুত।"
 
-#: templates/public/home.html:20 templates/public/home.html:21
+#: templates/public/home.html:24 templates/public/home.html:25
 msgid "Works on"
 msgstr "যেখানে চলে"
 
-#: templates/public/home.html:22
+#: templates/public/home.html:26
 msgid "Web"
 msgstr "ওয়েব"
 
-#: templates/public/home.html:29
+#: templates/public/home.html:33
 msgid "Departments in one system"
 msgstr "বিভাগ এক সিস্টেমে"
 
-#: templates/public/home.html:30
+#: templates/public/home.html:34
 msgid "Languages: English and Bangla"
 msgstr "ভাষা: ইংরেজি ও বাংলা"
 
-#: templates/public/home.html:31
+#: templates/public/home.html:35
 msgid "On phones, tablets and computers"
 msgstr "ফোন, ট্যাবলেট ও কম্পিউটারে"
 
-#: templates/public/home.html:40
+#: templates/public/home.html:42
+msgid "Video tour"
+msgstr "ভিডিও পরিচিতি"
+
+#: templates/public/home.html:43
+msgid "See it in three minutes."
+msgstr "তিন মিনিটে দেখে নিন।"
+
+#: templates/public/home.html:56
 msgid "Everything a hospital runs on."
 msgstr "হাসপাতাল চালাতে যা কিছু লাগে।"
 
-#: templates/public/home.html:42
+#: templates/public/home.html:58
 msgid "Every department works in the same records, so a patient registered at the front desk is the same patient in the ward, the laboratory and the bill."
 msgstr "প্রতিটি বিভাগ একই রেকর্ডে কাজ করে, তাই ফ্রন্ট ডেস্কে নিবন্ধিত রোগী ওয়ার্ড, ল্যাবরেটরি ও বিলে একই রোগী।"
 
-#: templates/public/home.html:58
+#: templates/public/home.html:74
 msgid "Getting started"
 msgstr "শুরু করা"
 
-#: templates/public/home.html:59
+#: templates/public/home.html:75
 msgid "From sign-up to first patient."
 msgstr "সাইন-আপ থেকে প্রথম রোগী।"
 
-#: templates/public/home.html:60
+#: templates/public/home.html:76
 msgid "No installation and no waiting for a technician: the hospital is set up from the browser."
 msgstr "কোনো ইনস্টলেশন নেই, টেকনিশিয়ানের অপেক্ষা নেই: হাসপাতাল ব্রাউজার থেকেই সেট আপ হয়।"
 
-#: templates/public/home.html:63
+#: templates/public/home.html:79
 msgid "Sign up"
 msgstr "সাইন আপ"
 
-#: templates/public/home.html:63
+#: templates/public/home.html:79
 msgid "Your hospital gets its own address and its own administrator account."
 msgstr "আপনার হাসপাতাল পায় নিজস্ব ঠিকানা ও নিজস্ব অ্যাডমিনিস্ট্রেটর অ্যাকাউন্ট।"
 
-#: templates/public/home.html:64
+#: templates/public/home.html:80
 msgid "Make it yours"
 msgstr "নিজের মতো করুন"
 
-#: templates/public/home.html:64
+#: templates/public/home.html:80
 msgid "Add your logo and choose your colours: every screen and printed report follows."
 msgstr "আপনার লোগো যোগ করুন ও রং বেছে নিন: প্রতিটি স্ক্রিন ও প্রিন্ট করা রিপোর্ট তা অনুসরণ করে।"
 
-#: templates/public/home.html:65
+#: templates/public/home.html:81
 msgid "Add your people"
 msgstr "আপনার লোকজন যোগ করুন"
 
-#: templates/public/home.html:65
+#: templates/public/home.html:81
 msgid "Doctors, nurses, cashiers and the rest, each seeing only what their work needs."
 msgstr "ডাক্তার, নার্স, ক্যাশিয়ার ও অন্যরা, প্রত্যেকে শুধু নিজের কাজের যা দরকার তা-ই দেখেন।"
 
-#: templates/public/home.html:66
+#: templates/public/home.html:82
 msgid "Start seeing patients"
 msgstr "রোগী দেখা শুরু করুন"
 
-#: templates/public/home.html:66
+#: templates/public/home.html:82
 msgid "Register, book, treat, test, dispense and bill, from the first day."
 msgstr "প্রথম দিন থেকেই নিবন্ধন, বুকিং, চিকিৎসা, পরীক্ষা, ওষুধ প্রদান ও বিল।"
 
-#: templates/public/home.html:74
+#: templates/public/home.html:90
 msgid "Apps"
 msgstr "অ্যাপ"
 
-#: templates/public/home.html:75
+#: templates/public/home.html:91
 msgid "On every screen your staff use."
 msgstr "আপনার স্টাফ যে স্ক্রিনই ব্যবহার করুন।"
 
-#: templates/public/home.html:77
+#: templates/public/home.html:93
 msgid "The same hospital, the same records and the same sign-in, in the browser, on Android, on iPhone and on the computer."
 msgstr "একই হাসপাতাল, একই রেকর্ড ও একই সাইন-ইন: ব্রাউজারে, অ্যান্ড্রয়েডে, iPhone-এ ও কম্পিউটারে।"
 
-#: templates/public/home.html:82
+#: templates/public/home.html:98
 msgid "Web application"
 msgstr "ওয়েব অ্যাপ্লিকেশন"
 
-#: templates/public/home.html:83
+#: templates/public/home.html:99
 msgid "Any browser, nothing to install. Add it to the home screen or the desktop and it opens like an app."
 msgstr "যেকোনো ব্রাউজার, কিছু ইনস্টল করতে হয় না। হোম স্ক্রিন বা ডেস্কটপে যোগ করলে এটি অ্যাপের মতো খোলে।"
 
-#: templates/public/home.html:87
+#: templates/public/home.html:103
 msgid "Android app"
 msgstr "অ্যান্ড্রয়েড অ্যাপ"
 
-#: templates/public/home.html:88
+#: templates/public/home.html:104
 msgid "For staff and for patients, on Android phones and tablets."
 msgstr "স্টাফ ও রোগীদের জন্য, অ্যান্ড্রয়েড ফোন ও ট্যাবলেটে।"
 
-#: templates/public/home.html:93
+#: templates/public/home.html:109
 msgid "Open the web app in Safari, then Share and Add to Home Screen: its own icon, full screen."
 msgstr "Safari-তে ওয়েব অ্যাপ খুলুন, তারপর Share ও Add to Home Screen: নিজস্ব আইকন, পূর্ণ স্ক্রিন।"
 
-#: templates/public/home.html:97
+#: templates/public/home.html:113
 msgid "Windows, macOS and Linux"
 msgstr "Windows, macOS ও Linux"
 
-#: templates/public/home.html:98
+#: templates/public/home.html:114
 msgid "A desktop app in its own window, with printing as in the browser."
 msgstr "নিজস্ব উইন্ডোতে ডেস্কটপ অ্যাপ, প্রিন্ট ব্রাউজারের মতোই।"
 
-#: templates/public/home.html:105
+#: templates/public/home.html:121
 msgid "Your brand"
 msgstr "আপনার ব্র্যান্ড"
 
-#: templates/public/home.html:106
+#: templates/public/home.html:122
 msgid "It looks like your hospital, not like our software"
 msgstr "এটি আপনার হাসপাতালের মতো দেখায়, আমাদের সফটওয়্যারের মতো নয়"
 
-#: templates/public/home.html:108
+#: templates/public/home.html:124
 msgid "Your logo, your name and your colours drive every screen, every chart and every printed report. Change a palette and the whole system follows -- no developer, no wait."
 msgstr "আপনার লোগো, নাম ও রং প্রতিটি স্ক্রিন, চার্ট ও ছাপা রিপোর্টে থাকে। একটি প্যালেট বদলালে পুরো সিস্টেম বদলে যায় -- কোনো ডেভেলপার নয়, কোনো অপেক্ষা নয়।"
 
-#: templates/public/home.html:118
+#: templates/public/home.html:134
 msgid "Simple plans"
 msgstr "সহজ প্ল্যান"
 
-#: templates/public/home.html:120
+#: templates/public/home.html:136
 msgid "Compare every plan"
 msgstr "সব প্ল্যান তুলনা করুন"
 
-#: templates/public/home.html:128 templates/public/pricing.html:25
+#: templates/public/home.html:144 templates/public/pricing.html:25
 msgid "Start trial"
 msgstr "ট্রায়াল শুরু করুন"
 
-#: templates/public/home.html:137
+#: templates/public/home.html:153
 msgid "Ready when"
 msgstr "আমরা প্রস্তুত,"
 
-#: templates/public/home.html:137
+#: templates/public/home.html:153
 msgid "your hospital is."
 msgstr "আপনার হাসপাতাল প্রস্তুত হলেই।"
 
-#: templates/public/home.html:138
+#: templates/public/home.html:154
 msgid "Try every department free, or let us walk you through it."
 msgstr "প্রতিটি বিভাগ বিনামূল্যে চেষ্টা করুন, অথবা আমরা আপনাকে ঘুরিয়ে দেখাই।"
 

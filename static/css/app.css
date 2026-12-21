@@ -754,6 +754,16 @@ table.dataTable > thead > tr > th.dt-orderable-desc:hover { background: var(--bo
 .cta-band { text-align: center; }
 .cta-band .hero-actions { justify-content: center; margin: 2rem 0 0; }
 
+/* The tour video: wide, framed like the other panels, with the glow behind it. */
+.tour { text-align: center; }
+.tour-frame {
+  position: relative; margin-top: 2rem; padding: .6rem; border-radius: 1.5rem;
+  background: radial-gradient(40rem 22rem at 50% 0%, color-mix(in srgb, var(--site-accent) 30%, transparent), transparent 70%), var(--site-panel);
+  border: 1px solid var(--site-line);
+}
+.tour-frame video { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 1.1rem; background: var(--site-black); }
+.site .btn .bi-play-circle { margin: 0 .3rem 0 0; }
+
 /* Where it runs: a row of platform logos under the hero buttons, and a tile per app. */
 .works-on {
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem;

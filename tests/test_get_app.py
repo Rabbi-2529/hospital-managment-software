@@ -115,3 +115,40 @@ def test_the_public_website_shows_the_apps_without_download_buttons(client, db):
     page = client.get(reverse("public:home")).content.decode()
     assert "bi-android2" in page and "Web application" in page and "Android app" in page
     assert "example.com/hospital.apk" not in page and "Download" not in page
+
+
+WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 64
+
+
+def test_the_tour_video_goes_on_the_public_website(client, db, tmp_path, media, capsys):
+    page = client.get(reverse("public:home")).content.decode()
+    assert "<video" not in page and 'href="#tour"' not in page
+
+    video = tmp_path / "tour.webm"
+    video.write_bytes(WEBM)
+    call_command("site_video", "put", str(video))
+    page = client.get(reverse("public:home")).content.decode()
+    assert "<video" in page and 'href="#tour"' in page and "platform/video/tour" in page
+
+    from apps.platform.models import PlatformIdentity
+
+    url = PlatformIdentity.objects.get().demo_video.url
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response["Content-Type"] == "video/webm"
+    assert response["Content-Disposition"].startswith("inline")
+    response.close()
+
+    call_command("site_video", "remove")
+    assert "<video" not in client.get(reverse("public:home")).content.decode()
+
+
+def test_only_a_real_video_goes_on_the_website(db, tmp_path):
+    fake = tmp_path / "tour.webm"
+    fake.write_bytes(b"MZ not a video")
+    with pytest.raises(CommandError):
+        call_command("site_video", "put", str(fake))
+    wrong = tmp_path / "tour.exe"
+    wrong.write_bytes(WEBM)
+    with pytest.raises(CommandError):
+        call_command("site_video", "put", str(wrong))

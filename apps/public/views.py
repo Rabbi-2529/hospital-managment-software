@@ -19,6 +19,7 @@ from django.views.generic import CreateView, FormView, TemplateView
 
 from apps.branding.services import resolve_branding
 from apps.licensing.state import LicenceLimit
+from apps.platform.models import PlatformIdentity
 from apps.subscriptions.features import MODULES
 from apps.subscriptions.models import Plan
 from apps.tenants.services import SlugUnavailable, provision_hospital, suggest_slug
@@ -67,6 +68,8 @@ class HomeView(PublicPageMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["plans"] = Plan.objects.filter(is_active=True, is_public=True)[:3]
+        identity = PlatformIdentity.current()
+        context["tour"] = identity if identity and identity.demo_video else None
         return context
 
 

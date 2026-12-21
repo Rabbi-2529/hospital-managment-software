@@ -14,7 +14,11 @@
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary btn-lg" href="{% url 'public:signup' %}">{% trans "Start a free trial" %} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-      <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
+      {% if tour %}
+        <a class="btn btn-ghost btn-lg" href="#tour"><i class="bi bi-play-circle" aria-hidden="true"></i> {% trans "Watch the tour" %}</a>
+      {% else %}
+        <a class="btn btn-ghost btn-lg" href="{% url 'public:contact' %}">{% trans "Book a demo" %}</a>
+      {% endif %}
     </div>
     <p class="muted small">{% trans "No card needed. Your hospital is ready in a couple of minutes." %}</p>
     <ul class="works-on" aria-label="{% trans 'Works on' %}">
@@ -32,6 +36,18 @@
     </dl>
   </div>
 </section>
+
+{% if tour %}
+<section class="section tour" id="tour">
+  <p class="eyebrow">{% trans "Video tour" %}</p>
+  <h2>{% trans "See it in three minutes." %}</h2>
+  <div class="tour-frame">
+    <video controls preload="metadata" playsinline{% if tour.demo_poster %} poster="{{ tour.demo_poster.url }}"{% endif %}>
+      <source src="{{ tour.demo_video.url }}"{% if tour.demo_video.name|slice:"-4:" == ".mp4" %} type="video/mp4"{% else %} type="video/webm"{% endif %}>
+    </video>
+  </div>
+</section>
+{% endif %}
 
 <section class="section">
   <div class="section-head">

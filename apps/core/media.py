@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET
 
 OPEN_TO_ALL = ("branding", "doctors")
 #: Shown in the browser; anything else is downloaded, never rendered on this site.
-INLINE = {"image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"}
+INLINE = {"image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "video/webm", "video/mp4"}
 
 
 def _owner_slug(path):
@@ -39,9 +39,12 @@ def _owner_slug(path):
 #: The system's own logo (the console's "System name & logo"): on the sign-in page, so open to all.
 #: The apps (the console's "Apps to download"): staff download them, and patients are sent the
 #: patient app's link. Nothing in an app is secret; every one asks for the server and a sign-in.
-PLATFORM_OPEN = ("platform/branding/", "platform/apps/")
+#: The website's tour video, played by anyone who opens the public home page.
+PLATFORM_OPEN = ("platform/branding/", "platform/apps/", "platform/video/")
 #: So a phone offers to install the Android app instead of only saving a file.
 mimetypes.add_type("application/vnd.android.package-archive", ".apk")
+mimetypes.add_type("video/webm", ".webm")
+mimetypes.add_type("video/mp4", ".mp4")
 
 
 def may_have(request, path):

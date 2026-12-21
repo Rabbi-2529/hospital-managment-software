@@ -241,6 +241,17 @@ class PlatformIdentity(models.Model):
             "Leave empty to use the logo."
         ),
     )
+    demo_video = models.FileField(
+        _("website video"),
+        upload_to="platform/video/",
+        blank=True,
+        help_text=_(
+            "A tour of the system, shown on the public website. Put in place with manage.py site_video."
+        ),
+    )
+    demo_poster = models.ImageField(
+        _("picture before the video plays"), upload_to="platform/video/", blank=True
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
